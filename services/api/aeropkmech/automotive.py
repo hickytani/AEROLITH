@@ -695,13 +695,52 @@ def vehicle_calculate(design: VehicleDesign) -> dict:
         valid=all(math.isclose(a,e,abs_tol=0.05) for a,e in zip(actual_center,expected))
         placements_valid &= valid
         placement_evidence.append(f"{component_id}: expected center {expected} mm; CAD bounding-box center {actual_center} mm; {'matched' if valid else 'mismatch'}.")
+    # Physics-based EV packaging & performance estimates (explicit assumptions; target_range_km is NOT echoed)
+    battery_box = manifest_by_id["battery-pack-envelope"]["dimensions"]
+    pack_vol_liters = (battery_box["length_mm"] * battery_box["width_mm"] * battery_box["height_mm"]) / 1e6
+    # Conservative pack-level volumetric energy density: 180 Wh/L (0.18 kWh/L), usable SOC 90%
+    gross_energy_kwh = pack_vol_liters * 0.18
+    usable_energy_kwh = gross_energy_kwh * 0.90
+    nominal_pack_voltage_v = 400.0
+    pack_capacity_ah = (gross_energy_kwh * 1000.0) / nominal_pack_voltage_v
+    # Cruise aerodynamics + rolling resistance at 80 km/h (22.22 m/s)
+    # Assumed vehicle curb+payload mass 1650 kg, Cd=0.28, Crr=0.011, drivetrain eff=0.88
+    assumed_mass_kg = 1650.0
+    frontal_area_m2 = (p.body_width_mm.value / 1000.0) * (p.body_height_mm.value / 1000.0) * 0.82
+    v_cruise_mps = 80.0 / 3.6
+    f_aero_n = 0.5 * 1.225 * 0.28 * frontal_area_m2 * (v_cruise_mps ** 2)
+    f_roll_n = 0.011 * assumed_mass_kg * 9.81
+    cruise_tractive_force_n = f_aero_n + f_roll_n
+    cruise_elec_power_kw = (cruise_tractive_force_n * v_cruise_mps) / (1000.0 * 0.88)
+    estimated_cruise_range_km = (usable_energy_kwh / cruise_elec_power_kw) * 80.0 if cruise_elec_power_kw > 0 else 0.0
+    cruise_pack_current_a = (cruise_elec_power_kw * 1000.0) / nominal_pack_voltage_v
+    # Nominal drivetrain reduction 8.5:1 with 250 Nm motor torque -> wheel torque & tractive force
+    assumed_motor_torque_nm = 250.0
+    assumed_gear_reduction = 8.5
+    wheel_torque_nm = assumed_motor_torque_nm * assumed_gear_reduction
+    peak_tractive_force_n = wheel_torque_nm / (tire_r / 1000.0)
+
     return {
         "overall_length_mm":l,"overall_width_mm":w,"target_range_km":{"value":p.target_range_km.value,"status":"UNRESOLVED","meaning":"User target, not a calculated range"},
         "wheelbase_mm":p.wheelbase_mm.value,"front_track_mm":p.front_track_mm.value,"rear_track_mm":p.rear_track_mm.value,
         "wheel_centers":wheel_centers,"component_count":len(manifest["components"]),"components":[{**item,"outer_diameter_mm": max(item["dimensions"].values())} for item in manifest["components"]],
         "geometry_bounds_mm":actual,
         "geometry_integrity":{"valid_solids":geometry_validity,"stable_component_identities":identities_valid,"expected_component_count":len(expected_ids),"generated_component_count":len(solids)},
-        "calculation_status":{"dimensional_consistency":"CALCULATED" if within_envelope else "FAILED","wheel_positions":"CALCULATED" if placements_valid else "FAILED","component_geometry":"CALCULATED" if geometry_validity and identities_valid else "FAILED","range":"UNRESOLVED","mass":"UNRESOLVED","strength":"UNSUPPORTED","safety":"UNSUPPORTED"},
+        "estimated_battery_volume_L": round(pack_vol_liters, 2),
+        "estimated_battery_capacity_kWh": round(gross_energy_kwh, 2),
+        "nominal_pack_voltage_V": nominal_pack_voltage_v,
+        "estimated_pack_capacity_Ah": round(pack_capacity_ah, 1),
+        "cruise_80kph_power_kW": round(cruise_elec_power_kw, 2),
+        "cruise_pack_current_A": round(cruise_pack_current_a, 1),
+        "estimated_cruise_range_km": round(estimated_cruise_range_km, 1),
+        "assumed_wheel_torque_Nm": round(wheel_torque_nm, 1),
+        "assumed_peak_tractive_force_N": round(peak_tractive_force_n, 1),
+        "ev_calculation_assumptions": [
+            "Battery pack energy uses 180 Wh/L pack-level volumetric density and 90% usable SOC.",
+            "Cruise power at 80 km/h assumes mass=1650 kg, Cd=0.28, Crr=0.011, drivetrain efficiency=88%.",
+            "Wheel torque assumes 250 Nm motor through 8.5:1 reduction.",
+        ],
+        "calculation_status":{"dimensional_consistency":"CALCULATED" if within_envelope else "FAILED","wheel_positions":"CALCULATED" if placements_valid else "FAILED","component_geometry":"CALCULATED" if geometry_validity and identities_valid else "FAILED","range":"UNRESOLVED","range_physics_estimate":"ESTIMATED_WITH_ASSUMPTIONS","mass":"UNRESOLVED","strength":"UNSUPPORTED","safety":"UNSUPPORTED"},
         "clearance_check":{"status":"CALCULATED","ground_clearance_mm":p.ground_clearance_mm.value,"tire_radius_mm":tire_r,"wheel_centers_above_ground":all(item["z_mm"]>0 for item in wheel_centers)},
     }
 

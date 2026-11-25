@@ -26,6 +26,11 @@ from io import BytesIO
 
 from . import cad, store
 from . import artifacts as artifact_store
+from . import assistant as assistant_engine
+from . import costing as costing_engine
+from . import materials as materials_lib
+from . import mechanical as mech_domain
+from . import orchestration as orch_engine
 from .assemblies import build_assembly_evidence
 from .domain import Design, EditRequest, InterpretRequest
 from .automotive import (COMPONENT_INFO, VEHICLE_DRAWING_VERSION, VEHICLE_EDITABLE_PARAMETERS, VEHICLE_GENERATOR_VERSION, VehicleDesign, VehicleGenerationRequest, VehicleParameterEditRequest, make_vehicle_design, propagate_vehicle_edits, vehicle_bom, vehicle_manifest, vehicle_verification, vehicle_component_solids, export_vehicle_drawing_pdf, export_vehicle_component_stl, export_vehicle_step, export_vehicle_stl)
@@ -82,7 +87,10 @@ def response(design: Design | VehicleDesign, assembly_evidence=None) -> dict:
     family.validate_state(design)
     verification = {key: item.model_dump(mode="json") if hasattr(item, "model_dump") else item for key, item in family.verify(design).items()}
     result = {**design.model_dump(mode="json"), "derived": family.calculate(design), "verification": verification,
-              "assembly_verification": assembly_evidence if assembly_evidence is not None else build_assembly_evidence(design)}
+              "assembly_verification": assembly_evidence if assembly_evidence is not None else (
+                  build_assembly_evidence(design) if design.family in {"spur_gear_pair", "electric_vehicle"}
+                  else {"family_id": design.family, "revision": design.revision, "overall_state": "PARTIAL", "checks": []}
+              )}
     if design.family == "spur_gear_pair":
         hub_refs = ["hub_diameter_mm", "hub_length_mm"] if getattr(design.requirements, "hub_diameter_mm", None) is not None else []
         bore_refs = (["bore_diameter_mm"] if getattr(design.requirements, "bore_diameter_mm", None) is not None else []) + (["keyway_width_mm", "keyway_depth_mm"] if getattr(design.requirements, "keyway_width_mm", None) is not None else [])
@@ -100,6 +108,8 @@ def response(design: Design | VehicleDesign, assembly_evidence=None) -> dict:
                 offset=design.source_prompt.find(evidence)
                 if offset>=0: item["source_span"]={"start":offset,"end":offset+len(evidence),"text":evidence}
         return {**result, "requirement_traceability":{"source_prompt":design.source_prompt,"components":{key:refs for key,refs in component_refs.items()},"parameters":trace}, "calculations": calculation_details(design), "validation": validate(design)}
+    if design.family == "mechanical_assembly":
+        return {**result, "calculations": {"provenance": {"method_version": mech_domain.MECHANICAL_GENERATOR_VERSION, "design_revision": design.revision}, "results": []}, "validation": []}
     result["editable_parameters"]={name:{**metadata,"value":getattr(design.requirements,name).value,"source":getattr(design.requirements,name).source,"evidence":getattr(design.requirements,name).evidence} for name,metadata in VEHICLE_EDITABLE_PARAMETERS.items()}
     return {**result, "calculations":{"provenance":{"method_version":VEHICLE_GENERATOR_VERSION,"design_revision":design.revision},"results":[]}, "validation":{"state":"PARTIAL","issues":["Conceptual packaging geometry only; range and safety remain unresolved."]}}
 
@@ -912,6 +922,9 @@ def export_stl():
         if design.family == "electric_vehicle":
             export_vehicle_stl(design, temporary)
             generator_version = VEHICLE_GENERATOR_VERSION
+        elif design.family == "mechanical_assembly":
+            mech_domain.export_mechanical_stl(design, temporary)
+            generator_version = mech_domain.MECHANICAL_GENERATOR_VERSION
         else:
             cad.export_stl(design, temporary)
             generator_version = cad.GENERATOR_VERSION
@@ -935,6 +948,9 @@ def export_step():
         if design.family == "electric_vehicle":
             export_vehicle_step(design, temporary)
             generator_version = VEHICLE_GENERATOR_VERSION
+        elif design.family == "mechanical_assembly":
+            mech_domain.export_mechanical_step(design, temporary)
+            generator_version = mech_domain.MECHANICAL_GENERATOR_VERSION
         else:
             cad.export_step(design, temporary)
             generator_version = cad.GENERATOR_VERSION
@@ -956,6 +972,8 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
         raise HTTPException(status_code=404, detail=f"Unknown spur-gear component '{component_id}'.")
     if design.family == "electric_vehicle" and component_id not in {item["id"] for item in vehicle_manifest(design)["components"]}:
         raise HTTPException(status_code=404, detail=f"Unknown vehicle component '{component_id}'.")
+    if design.family == "mechanical_assembly" and component_id not in {c.id for c in design.components}:
+        raise HTTPException(status_code=404, detail=f"Unknown mechanical component '{component_id}'.")
     if revision is not None and revision != design.revision:
         raise HTTPException(
             status_code=409,
@@ -967,6 +985,8 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
     try:
         if design.family == "electric_vehicle":
             export_vehicle_component_stl(design, component_id, temporary)
+        elif design.family == "mechanical_assembly":
+            mech_domain.export_mechanical_component_stl(design, component_id, temporary)
         else:
             cad.export_component_stl(design, component_id, temporary)
         latest = store.load()
@@ -976,7 +996,10 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
                 detail=f"Design changed from revision {design.revision} to {latest.revision} while geometry was generated.",
                 headers={"X-Design-Revision": str(latest.revision)},
             )
-        generator_version = VEHICLE_GENERATOR_VERSION if design.family == "electric_vehicle" else cad.GENERATOR_VERSION
+        generator_version = (
+            VEHICLE_GENERATOR_VERSION if design.family == "electric_vehicle"
+            else (mech_domain.MECHANICAL_GENERATOR_VERSION if design.family == "mechanical_assembly" else cad.GENERATOR_VERSION)
+        )
         path, metadata = artifact_store.publish(temporary.read_bytes(), ARTIFACTS, design, component_id, "stl", generator_version)
     except HTTPException:
         raise
@@ -1189,6 +1212,196 @@ def download_artifact(filename: str):
     media_type = {".stl": "model/stl", ".step": "model/step", ".html": "text/html", ".pdf": "application/pdf", ".json":"application/json"}.get(path.suffix, "application/octet-stream")
     headers = artifact_headers(metadata, metadata["revision"], stale=metadata["stale"])
     return FileResponse(path, media_type=media_type, filename=path.name, headers=headers)
+
+
+# ---------------------------------------------------------------------------
+# Phase 1-4 Platform Extensions: Materials, Orchestration, Multi-Project,
+# Mechanical Assembly, Costing, and AI Engineering Assistant
+# ---------------------------------------------------------------------------
+
+class MaterialAssignRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    material_id: str = Field(min_length=1, max_length=80)
+    expected_revision: int | None = Field(default=None, ge=1)
+
+
+class OrchestrateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=4000)
+    family_id: str | None = Field(default=None, max_length=80)
+
+
+class ProjectCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    project_id: str = Field(min_length=1, max_length=80)
+    family_id: str = Field(default="spur_gear_pair", min_length=1, max_length=80)
+    material_id: str | None = Field(default=None, max_length=80)
+
+
+class MechanicalEditRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    expected_revision: int = Field(ge=1)
+    material_id: str | None = None
+    baseplate_length_mm: float | None = Field(default=None, ge=80.0, le=1000.0)
+    baseplate_width_mm: float | None = Field(default=None, ge=50.0, le=600.0)
+    baseplate_thickness_mm: float | None = Field(default=None, ge=4.0, le=80.0)
+    shaft_diameter_mm: float | None = Field(default=None, ge=8.0, le=120.0)
+    shaft_length_mm: float | None = Field(default=None, ge=80.0, le=1200.0)
+    housing_center_height_mm: float | None = Field(default=None, ge=20.0, le=300.0)
+    housing_width_mm: float | None = Field(default=None, ge=16.0, le=200.0)
+    coupling_outer_diameter_mm: float | None = Field(default=None, ge=20.0, le=250.0)
+    coupling_length_mm: float | None = Field(default=None, ge=12.0, le=150.0)
+    fastener_diameter_mm: float | None = Field(default=None, ge=4.0, le=30.0)
+    transmitted_torque_Nm: float | None = Field(default=None, gt=0.0, le=50000.0)
+    radial_load_N: float | None = Field(default=None, ge=0.0, le=500000.0)
+    speed_rpm: float | None = Field(default=None, gt=0.0, le=30000.0)
+    bearing_dynamic_load_C_kN: float | None = Field(default=None, gt=0.0, le=1000.0)
+
+
+class AssistantChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    message: str = Field(min_length=1, max_length=4000)
+
+
+class AssistantConfirmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action_type: Literal["update_gear_parameters", "update_mechanical_parameters", "set_material"]
+    parameters: dict
+    expected_revision: int = Field(ge=1)
+
+
+@app.get("/api/v1/materials")
+def list_materials_endpoint():
+    return {
+        "version": materials_lib.MATERIALS_DB_VERSION,
+        "materials": [m.model_dump(mode="json") for m in materials_lib.list_materials()],
+    }
+
+
+@app.post("/api/v1/project/material")
+def assign_project_material(body: MaterialAssignRequest):
+    design = store.load()
+    expected_rev = body.expected_revision if body.expected_revision is not None else design.revision
+    if expected_rev != design.revision:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Revision conflict: expected {expected_rev}, current {design.revision}.",
+            headers={"X-Design-Revision": str(design.revision)},
+        )
+    try:
+        mat = materials_lib.get_material(body.material_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not hasattr(design, "material_id"):
+        raise HTTPException(status_code=422, detail=f"Family '{design.family}' does not support top-level material assignment.")
+    data = design.model_dump(mode="json")
+    data["material_id"] = mat.id
+    data["revision"] = design.revision + 1
+    data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    candidate = type(design).model_validate(data)
+    save_candidate_at_revision(candidate, design.revision)
+    return response(candidate)
+
+
+@app.post("/api/v1/orchestrate/interpret")
+def orchestrate_interpret_endpoint(body: OrchestrateRequest):
+    try:
+        return orch_engine.orchestrate_prompt(body.text, explicit_family=body.family_id).model_dump(mode="json")
+    except UnsupportedDesignFamily as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/projects")
+def list_projects_endpoint():
+    return {"projects": orch_engine.list_saved_projects()}
+
+
+@app.post("/api/v1/projects", status_code=201)
+def create_project_endpoint(body: ProjectCreateRequest):
+    try:
+        design = orch_engine.create_named_project(body.project_id, body.family_id, body.material_id)
+    except (ValueError, UnsupportedDesignFamily) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return response(design)
+
+
+@app.post("/api/v1/projects/{project_id}/activate")
+def activate_project_endpoint(project_id: str):
+    try:
+        design = orch_engine.switch_active_project(project_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return response(design)
+
+
+@app.patch("/api/v1/project/mechanical")
+def patch_mechanical_project(body: MechanicalEditRequest):
+    design = store.load()
+    if design.family != "mechanical_assembly":
+        raise HTTPException(status_code=409, detail="Active project is not a mechanical_assembly.")
+    if body.expected_revision != design.revision:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Revision conflict: expected {body.expected_revision}, current {design.revision}.",
+            headers={"X-Design-Revision": str(design.revision)},
+        )
+    updates = body.model_dump(exclude={"expected_revision"}, exclude_none=True)
+    if not updates:
+        raise HTTPException(status_code=422, detail="Provide at least one mechanical parameter to update.")
+    try:
+        candidate = mech_domain.apply_mechanical_edit(design, updates)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    save_candidate_at_revision(candidate, design.revision)
+    return response(candidate)
+
+
+@app.get("/api/v1/project/costing")
+def project_costing_endpoint(
+    batch_size: int = Query(default=1, ge=1, le=100000),
+    material_rate_inr_per_kg: float | None = Query(default=None, gt=0),
+    machining_rate_inr_per_hr: float = Query(default=850.0, gt=0),
+):
+    design = store.load()
+    return costing_engine.estimate_project_cost(
+        design,
+        batch_size=batch_size,
+        custom_material_rate_inr_per_kg=material_rate_inr_per_kg,
+        custom_machining_rate_inr_per_hr=machining_rate_inr_per_hr,
+    ).model_dump(mode="json")
+
+
+@app.get("/api/v1/assistant/tools")
+def assistant_tools_endpoint():
+    return {"tools": list(assistant_engine.ASSISTANT_TOOL_REGISTRY)}
+
+
+@app.post("/api/v1/assistant/chat")
+def assistant_chat_endpoint(body: AssistantChatRequest):
+    design = store.load()
+    return assistant_engine.handle_assistant_query(body.message, design).model_dump(mode="json")
+
+
+@app.post("/api/v1/assistant/confirm")
+def assistant_confirm_endpoint(body: AssistantConfirmRequest):
+    design = store.load()
+    if body.expected_revision != design.revision:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Revision conflict: expected {body.expected_revision}, current {design.revision}.",
+            headers={"X-Design-Revision": str(design.revision)},
+        )
+    if body.action_type == "set_material":
+        return assign_project_material(
+            MaterialAssignRequest(material_id=body.parameters["material_id"], expected_revision=body.expected_revision)
+        )
+    if body.action_type == "update_mechanical_parameters":
+        return patch_mechanical_project(
+            MechanicalEditRequest(expected_revision=body.expected_revision, **body.parameters)
+        )
+    # update_gear_parameters
+    edit_req = EditRequest(**body.parameters)
+    return patch_project(edit_req)
 
 
 @app.get("/{path:path}")

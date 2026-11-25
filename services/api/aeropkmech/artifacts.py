@@ -76,11 +76,11 @@ def publish(data: bytes, directory: Path, design: Design, kind: str, extension: 
         "artifact_id": f"{kind}:r{design.revision}:{digest[:16]}",
         "kind": kind,
         "filename": filename,
-        "project_id": design.id,
-        "family_id": design.family,
-        "design_schema_version": design.schema_version,
+        "project_id": getattr(design, "id", "unnamed"),
+        "family_id": getattr(design, "family", "unknown"),
+        "design_schema_version": getattr(design, "schema_version", "1.0"),
         "revision": design.revision,
-        "parameter_ids": sorted(record.id for record in design.parameter_records.values()),
+        "parameter_ids": sorted(record.id for record in getattr(design, "parameter_records", {}).values()) if hasattr(design, "parameter_records") and design.parameter_records else [],
         "design_sha256": hashlib.sha256(design.model_dump_json().encode("utf-8")).hexdigest(),
         "sha256": digest,
         "generator_version": generator_version,
@@ -110,6 +110,8 @@ def _dependencies(design: Design, kind: str) -> list[dict[str, str | int]]:
         else:
             from .automotive import VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES
             keys = [*(f"vehicle_parameter:{name}" for name in VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES.get(kind, ())), f"component_geometry:{kind}", "coordinate_frames"]
+    elif family == "mechanical_assembly":
+        keys = ["mechanical_assembly:requirements", "mechanical_geometry", "engineering_calculations"]
     elif kind in {"assembly", "report", "gear-reference-drawing", "gear-bom"}:
         keys = ["spur_gear_pair:requirements", "assembly_geometry", "engineering_calculations"]
     else:

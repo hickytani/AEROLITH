@@ -5,6 +5,7 @@ import math
 from pint import UnitRegistry
 
 from .domain import Design
+from .materials import get_material
 
 import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
@@ -93,6 +94,41 @@ def derive(design: Design) -> dict:
     p_specs = component_geometry_specs(design, "pinion")
     g_specs = component_geometry_specs(design, "gear")
 
+    # Optional material-dependent calculations: Hertzian contact stress, static yield SF, mass
+    mat = None
+    if getattr(design, "material_id", None):
+        try:
+            mat = get_material(design.material_id)
+        except KeyError:
+            mat = None
+
+    contact_stress_MPa: float | None = None
+    pinion_safety_factor: float | None = None
+    gear_safety_factor: float | None = None
+    estimated_mass_kg: float | None = None
+    if mat is not None:
+        e_mpa = mat.elastic_modulus_GPa * 1000.0
+        nu = mat.poissons_ratio
+        # Elastic coefficient C_p = sqrt(1 / (pi * 2 * (1 - nu^2) / E)) for like materials
+        cp = math.sqrt(1.0 / (math.pi * (2.0 * (1.0 - nu ** 2) / e_mpa)))
+        # AGMA geometry factor I = (sin(alpha)*cos(alpha)/2) * (u / (u + 1)) for external spur pair
+        geom_i = (math.sin(pressure) * math.cos(pressure) / 2.0) * (ratio / (ratio + 1.0))
+        if req.face_width_mm > 0 and d1_val > 0 and geom_i > 0:
+            contact_stress_MPa = round(cp * math.sqrt(tangential_load_N / (req.face_width_mm * d1_val * geom_i)), 3)
+        if mat.yield_strength_MPa is not None:
+            if sigma_b1 and sigma_b1 > 0:
+                pinion_safety_factor = round(mat.yield_strength_MPa / sigma_b1, 3)
+            if sigma_b2 and sigma_b2 > 0:
+                gear_safety_factor = round(mat.yield_strength_MPa / sigma_b2, 3)
+        # Approximate cylindrical blank mass (pitch cylinder minus bore)
+        p_bore = p_specs["bore_diameter_mm"] or 0.0
+        g_bore = g_specs["bore_diameter_mm"] or 0.0
+        vol_mm3 = (
+            math.pi * ((d1_val / 2.0) ** 2 - (p_bore / 2.0) ** 2) * req.face_width_mm
+            + math.pi * ((d2_val / 2.0) ** 2 - (g_bore / 2.0) ** 2) * req.face_width_mm
+        )
+        estimated_mass_kg = round(max(0.0, vol_mm3) * 1e-9 * mat.density_kg_m3, 4)
+
     result = {
         "gear_ratio": ratio,
         "center_distance_mm": ((d1 + d2) / 2).to(units.mm).magnitude,
@@ -111,14 +147,24 @@ def derive(design: Design) -> dict:
         "gear_lewis_form_factor": y2,
         "pinion_bending_stress_MPa": sigma_b1,
         "gear_bending_stress_MPa": sigma_b2,
+        "contact_stress_MPa": contact_stress_MPa,
+        "pinion_static_safety_factor": pinion_safety_factor,
+        "gear_static_safety_factor": gear_safety_factor,
+        "material_id": mat.id if mat is not None else None,
+        "material_name": mat.name if mat is not None else None,
+        "estimated_mass_kg": estimated_mass_kg,
         "lewis_applicability_note": (
             None
             if (y1 is not None and y2 is not None)
             else f"Lewis bending stress not calculated: Shigley Table 14-2 only applies to 20° full-depth teeth with z >= 12 (current α={req.pressure_angle_deg:g}°, z1={pinion.teeth}, z2={gear.teeth})."
         ),
         "contact_stress_note": (
-            "Hertzian contact stress requires material elasticity (Young's modulus E, "
-            "Poisson's ratio \u03bd) which are not specified in the project requirements."
+            f"Hertzian contact stress calculated using {mat.name} (E={mat.elastic_modulus_GPa} GPa, ν={mat.poissons_ratio}); assumes smooth uncrowning external spur pair and K_a=K_v=1.0."
+            if contact_stress_MPa is not None
+            else (
+                "Hertzian contact stress requires material elasticity (Young's modulus E, "
+                "Poisson's ratio \u03bd) which are not specified in the project requirements."
+            )
         ),
         "geometry_note": (
             "CAD uses a sampled mathematical involute flank for an ordinary unshifted external spur gear, with addendum m, "

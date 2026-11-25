@@ -171,7 +171,87 @@ class GearExperimentRequest(BaseModel):
 
 
 
-IMPLEMENTED_FAMILIES: dict[str, DesignFamily] = {"spur_gear_pair": SpurGearPairFamily(), "electric_vehicle": ElectricVehicleFamily()}
+class MechanicalAssemblyFamily:
+    """Parametric mechanical support & power-transmission assembly (baseplate, pillow blocks, shaft, coupling, fasteners)."""
+    metadata = FamilyMetadata(
+        id="mechanical_assembly",
+        display_name="Parametric mechanical shaft & pillow-block assembly",
+        category="General mechanical design / power transmission",
+        schema_version="1.0",
+        parameters=(
+            {"name": "baseplate_length_mm", "unit": "mm", "minimum": 80, "maximum": 1000, "default": 220},
+            {"name": "baseplate_width_mm", "unit": "mm", "minimum": 50, "maximum": 600, "default": 120},
+            {"name": "baseplate_thickness_mm", "unit": "mm", "minimum": 4, "maximum": 80, "default": 14},
+            {"name": "shaft_diameter_mm", "unit": "mm", "minimum": 8, "maximum": 120, "default": 24},
+            {"name": "shaft_length_mm", "unit": "mm", "minimum": 80, "maximum": 1200, "default": 240},
+            {"name": "housing_center_height_mm", "unit": "mm", "minimum": 20, "maximum": 300, "default": 48},
+            {"name": "housing_width_mm", "unit": "mm", "minimum": 16, "maximum": 200, "default": 36},
+            {"name": "coupling_outer_diameter_mm", "unit": "mm", "minimum": 20, "maximum": 250, "default": 56},
+            {"name": "coupling_length_mm", "unit": "mm", "minimum": 12, "maximum": 150, "default": 34},
+            {"name": "fastener_diameter_mm", "unit": "mm", "minimum": 4, "maximum": 30, "default": 10},
+            {"name": "transmitted_torque_Nm", "unit": "N\u00b7m", "minimum_exclusive": 0, "default": 35},
+            {"name": "radial_load_N", "unit": "N", "minimum": 0, "default": 650},
+            {"name": "speed_rpm", "unit": "rpm", "minimum_exclusive": 0, "default": 1200},
+            {"name": "bearing_dynamic_load_C_kN", "unit": "kN", "minimum_exclusive": 0, "optional": True, "default": 14},
+        ),
+        capabilities=(
+            "parametric 6-component CadQuery assembly (baseplate, twin pillow blocks, shaft, coupling, fasteners)",
+            "shaft torsion, bending, and von Mises combined stress",
+            "ISO 281 bearing L10 life and fastener shear",
+            "material-linked static safety factor and cost estimation",
+            "STEP and STL assembly/component export",
+        ),
+        limitations=(
+            "static load analysis only; fatigue endurance and stress concentration K_t excluded",
+            "fasteners modeled as cylindrical envelopes without thread geometry or preload",
+            "no FEA deflection or thermal expansion solver",
+        ),
+        artifacts=("step", "stl", "component stl", "component step", "bom json", "cost json"),
+        exporters=(
+            {"type": "step", "implementation": "aeropkmech.mechanical.export_mechanical_step"},
+            {"type": "stl", "implementation": "aeropkmech.mechanical.export_mechanical_stl"},
+        ),
+        verification_checks=(
+            "shaft static von Mises safety factor",
+            "ISO 281 basic bearing L10 life",
+            "fatigue and FEA: UNTESTED",
+        ),
+    )
+
+    def default_design(self):
+        from .mechanical import default_mechanical_design
+        return default_mechanical_design()
+
+    def validate_state(self, design) -> None:
+        from .mechanical import MechanicalDesign
+        MechanicalDesign.model_validate(design.model_dump(mode="json"))
+
+    def calculate(self, design) -> dict[str, Any]:
+        from .mechanical import mechanical_calculate
+        self.validate_state(design)
+        return mechanical_calculate(design)
+
+    def verify(self, design) -> dict[str, Any]:
+        from .mechanical import mechanical_verification
+        self.validate_state(design)
+        return mechanical_verification(design)
+
+    def generate_geometry(self, design) -> Any:
+        from .mechanical import build_mechanical_assembly
+        self.validate_state(design)
+        return build_mechanical_assembly(design)
+
+
+IMPLEMENTED_FAMILIES: dict[str, DesignFamily] = {
+    "spur_gear_pair": SpurGearPairFamily(),
+    "electric_vehicle": ElectricVehicleFamily(),
+    "mechanical_assembly": MechanicalAssemblyFamily(),
+}
+
+
+def register_family(family_id: str, family: DesignFamily) -> None:
+    """Register a custom or extension engineering design family dynamically."""
+    IMPLEMENTED_FAMILIES[family_id] = family
 PLANNED_FAMILY_AREAS = (
     "Motors and electromechanical systems",
     "Aerospace and aerodynamics",

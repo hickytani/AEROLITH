@@ -36,6 +36,7 @@ class Component(BaseModel):
     name: str
     teeth: int = Field(ge=8, le=120)
     visible: bool = True
+    material_id: str | None = None
     bore_diameter_mm: float | None = Field(default=None, ge=3, le=50)
     hub_diameter_mm: float | None = Field(default=None, ge=4, le=60)
     hub_length_mm: float | None = Field(default=None, ge=2, le=60)
@@ -50,6 +51,7 @@ class Design(BaseModel):
     schema_version: Literal["1.0"] = "1.0"
     revision: int = Field(ge=1)
     updated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    material_id: str | None = None
     requirements: Requirements
     assumptions: list[str]
     components: list[Component]

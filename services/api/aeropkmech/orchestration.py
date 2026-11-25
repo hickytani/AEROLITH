@@ -1,0 +1,259 @@
+"""Unified engineering orchestration, domain routing, and multi-project management."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from . import store
+from .automotive import VehicleDesign, propose_electric_vehicle
+from .families import get_family, list_families
+from .intelligence import extract_local, propose_specification
+from .materials import find_material_in_text
+from .mechanical import MechanicalDesign, MechanicalRequirements
+
+
+class DomainRouteResult(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    family_id: str
+    confidence: float = Field(ge=0.0, le=1.0)
+    matched_keywords: list[str]
+    reason: str
+
+
+class OrchestrationProposal(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    domain: DomainRouteResult
+    material_id: str | None = None
+    material_name: str | None = None
+    material_evidence: str | None = None
+    tolerances_detected: list[str] = Field(default_factory=list)
+    extracted_parameters: dict[str, Any] = Field(default_factory=dict)
+    missing_parameters: list[str] = Field(default_factory=list)
+    contradictions: list[str] = Field(default_factory=list)
+    can_commit: bool = False
+
+
+_DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "electric_vehicle": (
+        "electric vehicle", "ev ", "ev,", "car", "sedan", "suv", "sports car",
+        "wheelbase", "track width", "ground clearance", "battery pack", "range", "chassis", "tire",
+    ),
+    "mechanical_assembly": (
+        "pillow block", "pillow-block", "baseplate", "base plate", "coupling",
+        "bearing housing", "shaft assembly", "bracket", "fastener", "bolt", "radial load",
+    ),
+    "spur_gear_pair": (
+        "spur gear", "gear pair", "pinion", "driven gear", "teeth", "tooth",
+        "module", "gear ratio", "pressure angle", "face width", "gearbox",
+    ),
+}
+
+
+def route_prompt_to_domain(text: str) -> DomainRouteResult:
+    lowered = f" {text.lower()} "
+    scores: dict[str, list[str]] = {}
+    for family_id, keywords in _DOMAIN_KEYWORDS.items():
+        hits = [kw.strip() for kw in keywords if kw in lowered]
+        scores[family_id] = hits
+
+    best_family = max(scores, key=lambda fid: len(scores[fid]))
+    best_hits = scores[best_family]
+    if not best_hits:
+        return DomainRouteResult(
+            family_id="spur_gear_pair",
+            confidence=0.3,
+            matched_keywords=[],
+            reason="No domain-specific keywords matched; defaulting to spur_gear_pair.",
+        )
+    total_hits = sum(len(v) for v in scores.values())
+    confidence = round(min(0.98, 0.45 + 0.15 * len(best_hits)) if total_hits == len(best_hits) else len(best_hits) / max(1, total_hits), 3)
+    return DomainRouteResult(
+        family_id=best_family,
+        confidence=confidence,
+        matched_keywords=best_hits,
+        reason=f"Matched {len(best_hits)} keyword(s) for '{best_family}': {', '.join(best_hits)}.",
+    )
+
+
+def _extract_tolerances(text: str) -> list[str]:
+    patterns = [
+        r"\+\/-\s*\d+(?:\.\d+)?\s*(?:mm|um|µm|deg|%)?",
+        r"±\s*\d+(?:\.\d+)?\s*(?:mm|um|µm|deg|%)?",
+        r"\b(?:IT\d+|H\d+|h\d+|g\d+|js\d+)\b",
+    ]
+    found: list[str] = []
+    for pat in patterns:
+        for m in re.finditer(pat, text, flags=re.IGNORECASE):
+            val = m.group(0).strip()
+            if val not in found:
+                found.append(val)
+    return found
+
+
+def _extract_mechanical_params(text: str) -> tuple[dict[str, Any], list[str], list[str]]:
+    lowered = text.lower()
+    params: dict[str, Any] = {}
+    missing: list[str] = []
+    contradictions: list[str] = []
+
+    patterns = {
+        "shaft_diameter_mm": r"shaft\s*(?:diameter|dia|d)?\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
+        "shaft_length_mm": r"shaft\s*(?:length|l)\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
+        "baseplate_length_mm": r"(?:baseplate|base\s*plate)\s*(?:length|l)\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
+        "baseplate_width_mm": r"(?:baseplate|base\s*plate)\s*(?:width|w)\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
+        "transmitted_torque_Nm": r"torque\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*(?:nm|n·m|n-m)",
+        "radial_load_N": r"(?:radial\s*)?load\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*n\b",
+        "speed_rpm": r"(\d+(?:\.\d+)?)\s*rpm",
+    }
+    for key, pat in patterns.items():
+        m = re.search(pat, lowered)
+        if m:
+            params[key] = float(m.group(1))
+        else:
+            missing.append(key)
+
+    if "shaft_diameter_mm" in params and "baseplate_width_mm" in params:
+        if params["shaft_diameter_mm"] >= params["baseplate_width_mm"]:
+            contradictions.append("shaft_diameter_mm cannot exceed or equal baseplate_width_mm.")
+    return params, missing, contradictions
+
+
+def orchestrate_prompt(text: str, explicit_family: str | None = None) -> OrchestrationProposal:
+    """Interpret natural language -> domain routing -> structured extraction & validation."""
+    route = (
+        DomainRouteResult(
+            family_id=explicit_family,
+            confidence=1.0,
+            matched_keywords=[],
+            reason=f"Explicitly selected family '{explicit_family}'.",
+        )
+        if explicit_family
+        else route_prompt_to_domain(text)
+    )
+    # Validate family exists
+    get_family(route.family_id)
+
+    mat, mat_span = find_material_in_text(text)
+    tolerances = _extract_tolerances(text)
+
+    if route.family_id == "spur_gear_pair":
+        spec = propose_specification(text)
+        extracted = {p.name: p.value for p in spec.parameters}
+        missing = [p.name for p in spec.parameters if p.source == "missing"]
+        return OrchestrationProposal(
+            domain=route,
+            material_id=mat.id if mat else None,
+            material_name=mat.name if mat else None,
+            material_evidence=mat_span,
+            tolerances_detected=tolerances,
+            extracted_parameters=extracted,
+            missing_parameters=missing,
+            contradictions=list(spec.conflicts),
+            can_commit=spec.can_commit,
+        )
+
+    if route.family_id == "electric_vehicle":
+        concept = propose_electric_vehicle(text)
+        extracted = {p.name: p.value for p in concept.parameters}
+        missing = list(concept.unresolved_questions)
+        return OrchestrationProposal(
+            domain=route,
+            material_id=mat.id if mat else None,
+            material_name=mat.name if mat else None,
+            material_evidence=mat_span,
+            tolerances_detected=tolerances,
+            extracted_parameters=extracted,
+            missing_parameters=missing,
+            contradictions=list(concept.conflicts),
+            can_commit=len(concept.validation_issues) == 0 and len(concept.conflicts) == 0,
+        )
+
+    params, missing, contradictions = _extract_mechanical_params(text)
+    return OrchestrationProposal(
+        domain=route,
+        material_id=mat.id if mat else None,
+        material_name=mat.name if mat else None,
+        material_evidence=mat_span,
+        tolerances_detected=tolerances,
+        extracted_parameters=params,
+        missing_parameters=missing,
+        contradictions=contradictions,
+        can_commit=len(contradictions) == 0,
+    )
+
+
+def _projects_dir() -> Path:
+    d = store.DATA_DIR / "projects"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def list_saved_projects() -> list[dict[str, Any]]:
+    """List the active project plus any saved named projects in DATA_DIR/projects."""
+    active = store.load()
+    projects_dir = _projects_dir()
+    # Ensure active project is also mirrored in projects_dir for switching
+    active_mirror = projects_dir / f"{active.id}.json"
+    if not active_mirror.exists():
+        active_mirror.write_text(active.model_dump_json(indent=2), encoding="utf-8")
+    items: list[dict[str, Any]] = []
+    for path in sorted(projects_dir.glob("*.json")):
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            items.append({
+                "id": raw.get("id", path.stem),
+                "family": raw.get("family", "spur_gear_pair"),
+                "revision": raw.get("revision", 1),
+                "updated_at": raw.get("updated_at"),
+                "active": raw.get("id", path.stem) == active.id,
+            })
+        except Exception:
+            continue
+    return items
+
+
+def create_named_project(project_id: str, family_id: str, material_id: str | None = None) -> Any:
+    """Create a new project for any registered family, save it to projects/, and activate it."""
+    clean_id = re.sub(r"[^a-zA-Z0-9_-]", "-", project_id.strip()).strip("-")
+    if not clean_id:
+        raise ValueError("Project ID must contain alphanumeric characters.")
+    family = get_family(family_id)
+    # Save current active project snapshot first
+    current = store.load()
+    (_projects_dir() / f"{current.id}.json").write_text(current.model_dump_json(indent=2), encoding="utf-8")
+
+    design = family.default_design()
+    data = design.model_dump(mode="json")
+    data["id"] = clean_id
+    if material_id is not None and "material_id" in type(design).model_fields:
+        data["material_id"] = material_id
+    new_design = type(design).model_validate(data)
+    (_projects_dir() / f"{clean_id}.json").write_text(new_design.model_dump_json(indent=2), encoding="utf-8")
+    store.save(new_design)
+    return new_design
+
+
+def switch_active_project(project_id: str) -> Any:
+    """Persist current active project snapshot and load the requested project_id."""
+    projects_dir = _projects_dir()
+    target = projects_dir / f"{project_id}.json"
+    if not target.exists():
+        raise FileNotFoundError(f"Saved project '{project_id}' not found.")
+    current = store.load()
+    (projects_dir / f"{current.id}.json").write_text(current.model_dump_json(indent=2), encoding="utf-8")
+
+    raw = json.loads(target.read_text(encoding="utf-8"))
+    fam = raw.get("family", "spur_gear_pair")
+    if fam == "electric_vehicle":
+        loaded = VehicleDesign.model_validate(raw)
+    elif fam == "mechanical_assembly":
+        loaded = MechanicalDesign.model_validate(raw)
+    else:
+        from .domain import Design
+        loaded = Design.model_validate(raw)
+    store.save(loaded)
+    return loaded

@@ -1,0 +1,208 @@
+﻿{
+  "dataset_version": "engineering-v2.1.0",
+  "evaluator": "aeropkmech_deterministic_baseline_evaluator_v1",
+  "timestamp": "2026-11-25T17:12:50Z",
+  "splits": {
+    "train": {
+      "split": "train",
+      "records": 30,
+      "exact_match_accuracy": 0.6666666666666666,
+      "mean_field_level_accuracy": 0.8644444444444445,
+      "schema_validity_rate": 1.0,
+      "unsupported_claim_rate": 0.0,
+      "mean_latency_ms": 0.5105766666929412,
+      "category_breakdown": {
+        "requirement_extraction": {
+          "total": 7,
+          "exact": 5,
+          "exact_accuracy": 0.7142857142857143,
+          "mean_field_accuracy": 0.9285714285714286,
+          "unsupported_claim_rate": 0.0
+        },
+        "constraint_interpretation": {
+          "total": 5,
+          "exact": 0,
+          "exact_accuracy": 0.0,
+          "mean_field_accuracy": 0.5266666666666666,
+          "unsupported_claim_rate": 0.0
+        },
+        "assembly_planning": {
+          "total": 3,
+          "exact": 2,
+          "exact_accuracy": 0.6666666666666666,
+          "mean_field_accuracy": 0.9333333333333332,
+          "unsupported_claim_rate": 0.0
+        },
+        "engineering_tool_use": {
+          "total": 4,
+          "exact": 4,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "component_understanding": {
+          "total": 3,
+          "exact": 3,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "change_impact": {
+          "total": 2,
+          "exact": 2,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "failure_handling": {
+          "total": 3,
+          "exact": 2,
+          "exact_accuracy": 0.6666666666666666,
+          "mean_field_accuracy": 0.7777777777777777,
+          "unsupported_claim_rate": 0.0
+        },
+        "engineering_explanation": {
+          "total": 3,
+          "exact": 2,
+          "exact_accuracy": 0.6666666666666666,
+          "mean_field_accuracy": 0.8888888888888888,
+          "unsupported_claim_rate": 0.0
+        }
+      }
+    },
+    "validation": {
+      "split": "validation",
+      "records": 10,
+      "exact_match_accuracy": 0.6,
+      "mean_field_level_accuracy": 0.8,
+      "schema_validity_rate": 1.0,
+      "unsupported_claim_rate": 0.0,
+      "mean_latency_ms": 0.0333100000716513,
+      "category_breakdown": {
+        "requirement_extraction": {
+          "total": 2,
+          "exact": 1,
+          "exact_accuracy": 0.5,
+          "mean_field_accuracy": 0.9166666666666667,
+          "unsupported_claim_rate": 0.0
+        },
+        "constraint_interpretation": {
+          "total": 2,
+          "exact": 1,
+          "exact_accuracy": 0.5,
+          "mean_field_accuracy": 0.8333333333333333,
+          "unsupported_claim_rate": 0.0
+        },
+        "assembly_planning": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "engineering_tool_use": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "component_understanding": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "change_impact": {
+          "total": 1,
+          "exact": 0,
+          "exact_accuracy": 0.0,
+          "mean_field_accuracy": 0.5,
+          "unsupported_claim_rate": 0.0
+        },
+        "failure_handling": {
+          "total": 1,
+          "exact": 0,
+          "exact_accuracy": 0.0,
+          "mean_field_accuracy": 0.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "engineering_explanation": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        }
+      }
+    },
+    "test": {
+      "split": "test",
+      "records": 10,
+      "exact_match_accuracy": 0.8,
+      "mean_field_level_accuracy": 0.9541666666666666,
+      "schema_validity_rate": 1.0,
+      "unsupported_claim_rate": 0.0,
+      "mean_latency_ms": 0.04415000003064051,
+      "category_breakdown": {
+        "requirement_extraction": {
+          "total": 2,
+          "exact": 1,
+          "exact_accuracy": 0.5,
+          "mean_field_accuracy": 0.9375,
+          "unsupported_claim_rate": 0.0
+        },
+        "constraint_interpretation": {
+          "total": 2,
+          "exact": 1,
+          "exact_accuracy": 0.5,
+          "mean_field_accuracy": 0.8333333333333333,
+          "unsupported_claim_rate": 0.0
+        },
+        "assembly_planning": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "engineering_tool_use": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "component_understanding": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "change_impact": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "failure_handling": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        },
+        "engineering_explanation": {
+          "total": 1,
+          "exact": 1,
+          "exact_accuracy": 1.0,
+          "mean_field_accuracy": 1.0,
+          "unsupported_claim_rate": 0.0
+        }
+      }
+    }
+  }
+}

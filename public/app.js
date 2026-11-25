@@ -1792,3 +1792,245 @@ required('request-text').addEventListener('input', () => {
 });
 
 load();
+
+
+// ── Phase 5: Materials selector ───────────────────────────────────────────────
+let _pendingAction = null;
+
+(async function initMaterials() {
+  const sel = byId('material-select');
+  const applyBtn = byId('material-apply');
+  const status = byId('material-status');
+  if (!sel || !applyBtn) return;
+  try {
+    const body = await request('/materials');
+    const materials = body.materials || body;
+    sel.innerHTML = '<option value="">— choose material —</option>';
+    for (const m of materials) {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `${m.name} (ρ ${m.density_kg_m3} kg/m³)`;
+      sel.appendChild(opt);
+    }
+    sel.disabled = false;
+    applyBtn.disabled = false;
+  } catch (err) {
+    if (status) status.textContent = `Could not load materials: ${err.message}`;
+  }
+  applyBtn.addEventListener('click', async () => {
+    const matId = sel.value;
+    if (!matId) { if (status) status.textContent = 'Select a material first.'; return; }
+    if (!project) { if (status) status.textContent = 'No active project loaded.'; return; }
+    if (status) status.textContent = 'Assigning material…';
+    applyBtn.disabled = true;
+    try {
+      const result = await request('/project/material', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ material_id: matId }),
+      });
+      project = result;
+      fill();
+      if (status) status.textContent = `Material set: ${matId} (revision ${project.revision})`;
+    } catch (err) {
+      if (status) status.textContent = `Failed: ${err.message}`;
+    } finally {
+      applyBtn.disabled = false;
+    }
+  });
+})();
+
+// ── Phase 5: Project switcher & new project ───────────────────────────────────
+(async function initProjectSwitcher() {
+  const switcher = byId('project-switcher');
+  const newBtn = byId('new-project-btn');
+  if (!switcher) return;
+
+  async function refreshProjectList() {
+    try {
+      const body = await request('/projects');
+      const projects = body.projects || body;
+      switcher.innerHTML = '<option value="">— projects —</option>';
+      for (const p of projects) {
+        const opt = document.createElement('option');
+        opt.value = p.project_id || p.id || p;
+        opt.textContent = p.name || p.project_id || p.id || p;
+        if (project && (p.project_id === project.project_id || p.id === project.project_id)) {
+          opt.selected = true;
+        }
+        switcher.appendChild(opt);
+      }
+    } catch (_) { /* silent — optional feature */ }
+  }
+  await refreshProjectList();
+
+  switcher.addEventListener('change', async () => {
+    const pid = switcher.value;
+    if (!pid) return;
+    try {
+      const result = await request(`/projects/${encodeURIComponent(pid)}/activate`, { method: 'POST' });
+      project = result;
+      fill();
+      build();
+      loadArtifacts(project.revision);
+    } catch (err) {
+      byId('error').textContent = `Could not activate project: ${err.message}`;
+    }
+  });
+
+  if (newBtn) {
+    newBtn.addEventListener('click', async () => {
+      const name = prompt('Project ID (letters, digits, underscores):');
+      if (!name) return;
+      const familyId = prompt('Family (spur_gear_pair | mechanical_assembly | electric_vehicle):', 'spur_gear_pair');
+      if (!familyId) return;
+      try {
+        const result = await request('/projects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_id: name.trim(), family_id: familyId.trim() }),
+        });
+        project = result;
+        fill();
+        build();
+        loadArtifacts(project.revision);
+        await refreshProjectList();
+      } catch (err) {
+        byId('error').textContent = `Could not create project: ${err.message}`;
+      }
+    });
+  }
+})();
+
+// ── Phase 5: AI Engineering Assistant ─────────────────────────────────────────
+(function initAIAssistant() {
+  const log = byId('ai-chat-log');
+  const input = byId('ai-chat-input');
+  const sendBtn = byId('ai-chat-send');
+  const statusEl = byId('ai-chat-status');
+  const confirmModal = byId('ai-confirm-modal');
+  const confirmMsg = byId('ai-confirm-message');
+  const confirmYes = byId('ai-confirm-yes');
+  const confirmNo = byId('ai-confirm-no');
+  if (!log || !input || !sendBtn) return;
+
+  function appendMsg(role, text) {
+    const p = document.createElement('p');
+    p.className = role === 'user' ? 'msg-user' : 'msg-assistant';
+    p.textContent = text;
+    log.appendChild(p);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const msg = input.value.trim();
+    if (!msg) return;
+    input.value = '';
+    sendBtn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Thinking…';
+    appendMsg('user', msg);
+    try {
+      const body = await request('/assistant/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: msg }),
+      });
+      const reply = body.reply || body.message || body.response || JSON.stringify(body);
+      appendMsg('assistant', reply);
+      if (statusEl) statusEl.textContent = '';
+      // Handle pending action requiring confirmation
+      if (body.pending_action && body.requires_confirmation) {
+        _pendingAction = body.pending_action;
+        if (confirmModal) {
+          confirmMsg.textContent = body.confirmation_prompt || `Confirm: ${JSON.stringify(_pendingAction)}`;
+          confirmModal.hidden = false;
+        }
+      }
+    } catch (err) {
+      appendMsg('assistant', `Error: ${err.message}`);
+      if (statusEl) statusEl.textContent = '';
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  sendBtn.addEventListener('click', sendMessage);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+
+  if (confirmYes) {
+    confirmYes.addEventListener('click', async () => {
+      if (!_pendingAction || !project) return;
+      confirmModal.hidden = true;
+      if (statusEl) statusEl.textContent = 'Applying confirmed action…';
+      try {
+        const body = await request('/assistant/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action_type: _pendingAction.action_type,
+            parameters: _pendingAction.parameters || {},
+            expected_revision: project.revision,
+          }),
+        });
+        project = body;
+        fill();
+        if (statusEl) statusEl.textContent = `Action applied. Now at revision ${project.revision}.`;
+        appendMsg('assistant', `Done. Design is now at revision ${project.revision}.`);
+      } catch (err) {
+        appendMsg('assistant', `Confirmation failed: ${err.message}`);
+        if (statusEl) statusEl.textContent = '';
+      } finally {
+        _pendingAction = null;
+      }
+    });
+  }
+  if (confirmNo) {
+    confirmNo.addEventListener('click', () => {
+      _pendingAction = null;
+      if (confirmModal) confirmModal.hidden = true;
+      appendMsg('assistant', 'Action cancelled.');
+    });
+  }
+})();
+
+// ── Phase 5: Cost estimation panel ────────────────────────────────────────────
+(function initCostPanel() {
+  const refreshBtn = byId('cost-refresh');
+  const summaryEl = byId('cost-summary');
+  if (!refreshBtn || !summaryEl) return;
+
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.disabled = true;
+    summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Loading cost breakdown…</p>';
+    try {
+      const data = await request('/project/costing');
+      let html = '';
+      const unit = data.unit_cost_inr != null ? data.unit_cost_inr : (data.batch_total_inr || 0);
+      const batch = data.batch_total_inr != null ? data.batch_total_inr : unit;
+      html += `<div class="cost-total">Unit cost: ₹${unit.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>`;
+      if (data.batch_size > 1) {
+        html += `<div class="cost-item"><span>Batch (×${data.batch_size})</span><span>₹${batch.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
+      if (data.material_subtotal_inr != null) {
+        html += `<div class="cost-item"><span>Material</span><span>₹${data.material_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
+      if (data.machining_subtotal_inr != null) {
+        html += `<div class="cost-item"><span>Machining</span><span>₹${data.machining_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
+      if (data.purchased_subtotal_inr != null) {
+        html += `<div class="cost-item"><span>Purchased parts</span><span>₹${data.purchased_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
+      if (Array.isArray(data.assumptions) && data.assumptions.length > 0) {
+        html += `<p class="cost-disclaimer">${data.assumptions.join(' ')}</p>`;
+      }
+      if (data.disclaimer) {
+        html += `<p class="cost-disclaimer">${data.disclaimer}</p>`;
+      }
+      summaryEl.innerHTML = html;
+    } catch (err) {
+      summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Cost estimate failed: ${err.message}</p>`;
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  });
+})();

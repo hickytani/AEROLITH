@@ -72,6 +72,9 @@ def load() -> Design:
             if raw.get("family") == "electric_vehicle":
                 from .automotive import VehicleDesign
                 return VehicleDesign.model_validate(raw)
+            if raw.get("family") == "mechanical_assembly":
+                from .mechanical import MechanicalDesign
+                return MechanicalDesign.model_validate(raw)
             return Design.model_validate(raw)
         except (OSError, json.JSONDecodeError, ValidationError, TypeError) as exc:
             raise ProjectStateError(f"Persisted project is unreadable or invalid at {STATE_FILE}.") from exc
@@ -102,6 +105,9 @@ def _save_locked(design: Design) -> None:
         if design.family == "electric_vehicle":
             from .automotive import VehicleDesign
             validated = VehicleDesign.model_validate(design.model_dump(mode="json"))
+        elif design.family == "mechanical_assembly":
+            from .mechanical import MechanicalDesign
+            validated = MechanicalDesign.model_validate(design.model_dump(mode="json"))
         else:
             validated = Design.model_validate(design.model_dump(mode="json"))
     except ValidationError as exc:

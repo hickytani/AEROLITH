@@ -261,3 +261,31 @@ footer { min-height: 48px; display: flex; align-items: center; justify-content: 
 .impact-table .delta-pos { color: #1d7044; }
 .impact-table .delta-neg { color: #812d26; }
 .component-derived-props { margin-top: 10px; padding: 8px; background: #eef4f7; border-radius: 3px; font-size: 12px; font-family: var(--font-mono); line-height: 1.6; }
+
+
+/* ── Phase 5: Header tools ───────────────────────────────────────────────── */
+.header-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.project-select { height: 30px; padding: 0 8px; font: 12px var(--font-mono); background: #0e2231; color: #c8d8e4; border: 1px solid #2a4a60; border-radius: 3px; cursor: pointer; }
+.hdr-btn { font-size: 12px; padding: 4px 10px; border: 1px solid #2a4a60; background: #0e2231; color: #7ecfee; border-radius: 3px; }
+.hdr-btn:hover { background: #1a3a50; }
+
+/* ── Phase 5: AI Assistant panel ─────────────────────────────────────────── */
+.ai-assistant { margin: 18px 0; padding: 14px; border: 1px solid #3a7ca5; background: #f0f7fb; border-radius: 4px; }
+.ai-chat-log { min-height: 80px; max-height: 240px; overflow-y: auto; padding: 8px; background: #fff; border: 1px solid #b9cbd2; border-radius: 3px; margin: 10px 0; font-size: 13px; line-height: 1.55; }
+.ai-chat-log .msg-user { text-align: right; color: #0d3a56; font-weight: 600; margin: 6px 0 2px; }
+.ai-chat-log .msg-user::before { content: "You: "; }
+.ai-chat-log .msg-assistant { color: #1a3a50; margin: 2px 0 6px; }
+.ai-chat-log .msg-assistant::before { content: "AEROLITH: "; font-weight: 600; color: #3a7ca5; }
+.ai-chat-input-row { display: flex; gap: 6px; }
+.ai-chat-input-row input { flex: 1; height: 34px; padding: 0 8px; font: 13px var(--font); border: 1px solid #b9cbd2; border-radius: 3px; }
+.ai-chat-input-row .primary { min-width: 52px; height: 34px; padding: 0 10px; font-size: 13px; }
+.ai-confirm-modal { margin-top: 10px; padding: 10px; background: #fff8e1; border: 1px solid #f0c040; border-radius: 3px; }
+.ai-confirm-modal p { font-size: 13px; color: #5a3e00; margin: 0 0 8px; }
+.ai-confirm-actions { display: flex; gap: 8px; }
+
+/* ── Phase 5: Cost panel ────────────────────────────────────────────────── */
+.cost-panel { margin: 18px 0; padding: 14px; border: 1px solid #c9d5dc; background: #f9fafb; border-radius: 4px; }
+.cost-summary { margin-top: 10px; font-size: 12px; font-family: var(--font-mono); }
+.cost-summary .cost-total { font-size: 15px; font-weight: 700; color: #102a3a; margin: 8px 0 4px; }
+.cost-summary .cost-item { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #dde5ea; }
+.cost-summary .cost-disclaimer { color: #526575; font-size: 12px; margin-top: 8px; line-height: 1.4; }

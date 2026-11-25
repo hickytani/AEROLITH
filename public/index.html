@@ -4,36 +4,53 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101c29">
-  <title>AeroPKmech Studio · Gear study</title>
+  <title>AEROLITH Engineering Studio</title>
   <link rel="stylesheet" href="/style.css">
   <script type="importmap">{"imports":{"three":"/vendor/build/three.module.js","three/addons/":"/vendor/examples/jsm/"}}</script>
 </head>
 <body>
   <header class="top">
-    <a class="brand" href="/"><span class="mark">A</span><span>AeroPKmech<small>ENGINEERING STUDIO</small></span></a>
+    <a class="brand" href="/"><span class="mark">A</span><span>AEROLITH<small>ENGINEERING STUDIO</small></span></a>
     <nav aria-label="Product navigation">
       <a class="active" href="/">Studio</a><a href="/learn">Learn</a><a href="/platform">Platform</a><a href="/designs/new">New design</a>
     </nav>
+    <div class="header-tools">
+      <select id="project-switcher" class="project-select" title="Switch active project" aria-label="Active project">
+        <option value="">— projects —</option>
+      </select>
+      <button id="new-project-btn" type="button" class="text-button hdr-btn" title="Create new project">&#xFF0B; New</button>
+    </div>
     <div class="rev" id="rev">LOADING REVISION</div>
   </header>
   <main>
-    <section class="intro"><div><p class="eyebrow">DESIGN WORKSPACE / MECHANICAL SYSTEMS</p><h1 id="intro-title">Spur gear <em>study</em></h1><p class="sub">A parametric, revision-aware engineering study.</p></div><div class="family">DESIGN FAMILY<strong id="family-label">SPUR GEAR PAIR · SCHEMA 1.0</strong></div></section>
+    <section class="intro"><div><p class="eyebrow">DESIGN WORKSPACE / MECHANICAL SYSTEMS</p><h1 id="intro-title">AEROLITH <em>Engineering Platform</em></h1><p class="sub">AI-powered parametric CAD &mdash; spur gears, mechanical assemblies, EV systems.</p></div><div class="family">DESIGN FAMILY<strong id="family-label">SPUR GEAR PAIR &middot; SCHEMA 1.0</strong></div></section>
     <section class="workspace">
       <aside class="rail">
-        <div class="railhead"><span>01</span><b>Design inputs</b><small>EDITABLE · mm / N / s</small></div>
-        <div class="intake"><label for="request-text">Describe an engineering system</label><textarea id="request-text" rows="3" maxlength="4000" placeholder="Describe an external spur gear pair, with tooth counts, module, face width, input torque and speed…"></textarea><button id="parse-request" type="button">Interpret request</button><button id="propose-edit-btn" type="button" class="text-button" style="margin-top: 6px; display: inline-block;">Propose parameter edit <span>↗</span></button><p id="intake-result" role="status">Local deterministic extraction · no model is connected</p><section id="specification-review" class="specification-review" aria-live="polite" hidden></section><section id="edit-proposal-review" class="specification-review" aria-live="polite" hidden></section></div>
+        <div class="railhead"><span>01</span><b>Design inputs</b><small>EDITABLE &middot; mm / N / s</small></div>
+        <div class="intake"><label for="request-text">Describe an engineering system</label><textarea id="request-text" rows="3" maxlength="4000" placeholder="Describe an external spur gear pair, with tooth counts, module, face width, input torque and speed&hellip;"></textarea><button id="parse-request" type="button">Interpret request</button><button id="propose-edit-btn" type="button" class="text-button" style="margin-top: 6px; display: inline-block;">Propose parameter edit <span>&#8599;</span></button><p id="intake-result" role="status">Local deterministic extraction &middot; no model is connected</p><section id="specification-review" class="specification-review" aria-live="polite" hidden></section><section id="edit-proposal-review" class="specification-review" aria-live="polite" hidden></section></div>
         <label>Pinion teeth<input id="pinion" type="number" min="8" max="80" step="1" disabled></label>
         <label>Driven gear teeth<input id="gear" type="number" min="8" max="120" step="1" disabled></label>
         <label>Module<span class="unit">mm</span><input id="module" type="number" min="0.5" max="6" step="0.1" disabled></label>
         <label>Pressure angle<span class="unit">deg</span><input id="pressure-angle" type="number" min="14" max="30" step="0.5" disabled></label>
         <label>Face width<span class="unit">mm</span><input id="width" type="number" min="2" max="60" step="1" disabled></label>
         <div class="rule"></div>
-        <label>Input torque<span class="unit">N·m</span><input id="torque" type="number" min="0.1" step="0.1" disabled></label>
+        <label>Input torque<span class="unit">N&middot;m</span><input id="torque" type="number" min="0.1" step="0.1" disabled></label>
         <label>Input speed<span class="unit">rpm</span><input id="speed" type="number" min="1" step="10" disabled></label>
-        <button id="apply" class="primary" disabled>Apply changes <span>↗</span></button><div id="error" class="error" role="alert"></div>
+
+        <!-- Phase 5: Material selector -->
+        <div class="railhead" style="margin-top:12px"><span>01B</span><b>Material</b><small>DESIGN MATERIAL</small></div>
+        <label>Material
+          <select id="material-select" disabled>
+            <option value="">Loading&hellip;</option>
+          </select>
+        </label>
+        <button id="material-apply" type="button" class="text-button" disabled>Set material &#8599;</button>
+        <p id="material-status" role="status" aria-live="polite" style="font-size:12px;"></p>
+
+        <button id="apply" class="primary" disabled>Apply changes <span>&#8599;</span></button><div id="error" class="error" role="alert"></div>
         <div class="components" id="components"><div class="railhead"><span>02</span><b>Components</b><small>SELECT OR TOGGLE VISIBILITY</small></div>
           <button id="restore-visibility" type="button" class="text-button" style="margin-top: 2px; font-size: 12px; margin-bottom: 6px;">Restore all components</button>
-          <div class="component" data-id="pinion"><button type="button" class="component-select" data-id="pinion" aria-pressed="false"><span class="dot cyan"></span><span><span id="pinion-name">Pinion</span><small id="pinion-meta">DRIVER · INPUT</small></span></button><button type="button" class="isolate-btn" data-isolate="pinion" aria-label="Isolate pinion">Isolate</button><button type="button" class="eye" data-visibility="pinion" aria-label="Hide pinion" aria-pressed="true">Visible</button></div>
+          <div class="component" data-id="pinion"><button type="button" class="component-select" data-id="pinion" aria-pressed="false"><span class="dot cyan"></span><span><span id="pinion-name">Pinion</span><small id="pinion-meta">DRIVER &middot; INPUT</small></span></button><button type="button" class="isolate-btn" data-isolate="pinion" aria-label="Isolate pinion">Isolate</button><button type="button" class="eye" data-visibility="pinion" aria-label="Hide pinion" aria-pressed="true">Visible</button></div>
           <div class="component" data-id="gear"><button type="button" class="component-select" data-id="gear" aria-pressed="false"><span class="dot silver"></span><span><span id="gear-name">Driven gear</span><small id="gear-meta">OUTPUT</small></span></button><button type="button" class="isolate-btn" data-isolate="gear" aria-label="Isolate driven gear">Isolate</button><button type="button" class="eye" data-visibility="gear" aria-label="Hide driven gear" aria-pressed="true">Visible</button></div>
         </div>
         <section id="component-editor" class="component-editor" aria-labelledby="component-editor-title">
@@ -44,29 +61,57 @@
         </section>
         <section id="vehicle-editor" class="vehicle-editor" hidden aria-labelledby="vehicle-editor-title"><div class="railhead"><span>EV</span><b id="vehicle-editor-title">Editable packaging parameters</b><small id="vehicle-edit-revision"></small></div><p>Lengths and placements in mm. Changes regenerate the conceptual envelope CAD and create a new revision.</p><div id="vehicle-edit-fields" class="vehicle-edit-fields"></div><button id="vehicle-apply" class="primary" type="button">Regenerate EV geometry</button><p id="vehicle-edit-status" role="status" aria-live="polite"></p></section>
         <section class="component-assistant" aria-labelledby="component-assistant-title"><h3 id="component-assistant-title">Ask about selected component</h3><label for="component-question">Question</label><input id="component-question" maxlength="2000" placeholder="What does this part do?" /><button id="component-ask" type="button">Ask using project context</button><p id="component-answer" role="status" aria-live="polite">Select a component to inspect its stored parameters and assumptions.</p></section>
+
+        <!-- Phase 5: AI Engineering Assistant chat panel -->
+        <section class="ai-assistant" aria-labelledby="ai-assistant-title">
+          <div class="railhead"><span>AI</span><b id="ai-assistant-title">Engineering Assistant</b><small>AEROLITH PLATFORM</small></div>
+          <div id="ai-chat-log" class="ai-chat-log" aria-live="polite" aria-label="Assistant conversation"></div>
+          <div class="ai-chat-input-row">
+            <input id="ai-chat-input" type="text" maxlength="4000"
+                   placeholder="Ask about cost, materials, stress, geometry&hellip;" />
+            <button id="ai-chat-send" type="button" class="primary">Ask</button>
+          </div>
+          <p id="ai-chat-status" role="status" aria-live="polite" style="font-size:12px;"></p>
+          <!-- Confirmation modal for pending actions -->
+          <div id="ai-confirm-modal" class="ai-confirm-modal" hidden>
+            <p id="ai-confirm-message"></p>
+            <div class="ai-confirm-actions">
+              <button id="ai-confirm-yes" type="button" class="primary">Confirm</button>
+              <button id="ai-confirm-no" type="button" class="text-button">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Phase 5: Cost breakdown panel -->
+        <section class="cost-panel" aria-labelledby="cost-panel-title">
+          <div class="railhead"><span>&#163;</span><b id="cost-panel-title">Cost estimate</b><small>INDICATIVE ONLY</small></div>
+          <button id="cost-refresh" type="button" class="text-button">Refresh estimate &#8635;</button>
+          <div id="cost-summary" class="cost-summary" aria-live="polite"><p style="font-size:12px;color:var(--dim)">Click Refresh to load cost breakdown.</p></div>
+        </section>
+
         <button id="restore-demo" class="text-button">Return to demo design</button>
       </aside>
       <section class="stage">
-        <div class="stagebar"><div><b id="stage-title">ASSEMBLY VIEW</b><span id="geometry-rev">GEOMETRY NOT LOADED</span><span id="gear-label">OUTPUT · 3:1</span></div><div class="cam"><button data-view="iso">ISO</button><button data-view="top">TOP</button><button data-view="front">FRONT</button><button id="explode-toggle" type="button" aria-pressed="false">EXPLODE</button><button id="reset">FIT</button></div></div>
-        <div id="viewport"><div class="loading" id="loading" role="status">Preparing parametric view…</div><div class="geometry-errors" id="geometry-errors" role="alert" hidden></div><div id="viewport-tooltip" class="viewport-tooltip" hidden></div><div class="axis">X <b>Y</b> Z</div></div>
-        <div class="stagefoot"><span><i class="signal signal-loading" id="geometry-signal"></i><span id="geometry-state">GEOMETRY NOT LOADED</span></span><span id="geometry-note">SAMPLED INVOLUTE · 20° · mm</span></div>
+        <div class="stagebar"><div><b id="stage-title">ASSEMBLY VIEW</b><span id="geometry-rev">GEOMETRY NOT LOADED</span><span id="gear-label">OUTPUT &middot; 3:1</span></div><div class="cam"><button data-view="iso">ISO</button><button data-view="top">TOP</button><button data-view="front">FRONT</button><button id="explode-toggle" type="button" aria-pressed="false">EXPLODE</button><button id="reset">FIT</button></div></div>
+        <div id="viewport"><div class="loading" id="loading" role="status">Preparing parametric view&hellip;</div><div class="geometry-errors" id="geometry-errors" role="alert" hidden></div><div id="viewport-tooltip" class="viewport-tooltip" hidden></div><div class="axis">X <b>Y</b> Z</div></div>
+        <div class="stagefoot"><span><i class="signal signal-loading" id="geometry-signal"></i><span id="geometry-state">GEOMETRY NOT LOADED</span></span><span id="geometry-note">SAMPLED INVOLUTE &middot; 20&deg; &middot; mm</span></div>
       </section>
       <aside class="results">
         <div class="railhead"><span>03</span><b>Calculated results</b><small id="result-rev">CURRENT REVISION</small></div>
-        <div class="result-main"><small>TRANSMISSION RATIO</small><strong id="ratio">—</strong><span>driven / driver</span></div>
-        <div class="result-row"><span>Center distance</span><b id="center">—</b></div><div class="result-row"><span>Output speed · ideal</span><b id="out-speed">—</b></div><div class="result-row"><span>Output torque · ideal</span><b id="out-torque">—</b></div><div class="result-row"><span>Bore · assumed</span><b id="bore">—</b></div>
-        <div class="result-row" id="row-tangential-load"><span>Tangential load F_t</span><b id="tangential-load">—</b></div><div class="result-row" id="row-pinion-stress"><span>Pinion Lewis stress</span><b id="pinion-stress">—</b></div><div class="result-row" id="row-gear-stress"><span>Gear Lewis stress</span><b id="gear-stress">—</b></div>
+        <div class="result-main"><small>TRANSMISSION RATIO</small><strong id="ratio">&mdash;</strong><span>driven / driver</span></div>
+        <div class="result-row"><span>Center distance</span><b id="center">&mdash;</b></div><div class="result-row"><span>Output speed &middot; ideal</span><b id="out-speed">&mdash;</b></div><div class="result-row"><span>Output torque &middot; ideal</span><b id="out-torque">&mdash;</b></div><div class="result-row"><span>Bore &middot; assumed</span><b id="bore">&mdash;</b></div>
+        <div class="result-row" id="row-tangential-load"><span>Tangential load F_t</span><b id="tangential-load">&mdash;</b></div><div class="result-row" id="row-pinion-stress"><span>Pinion Lewis stress</span><b id="pinion-stress">&mdash;</b></div><div class="result-row" id="row-gear-stress"><span>Gear Lewis stress</span><b id="gear-stress">&mdash;</b></div>
         <details class="calculation-details"><summary>Calculation details and provenance</summary><div id="calculation-details"></div></details>
         <div class="rule"></div><div class="checks" id="checks"></div>
-        <section class="assembly-inspector" id="assembly-inspector" aria-live="polite" aria-labelledby="assembly-inspector-title"><h3 id="assembly-inspector-title">Assembly relationships</h3><p>Loading revision-bound assembly evidence…</p></section>
+        <section class="assembly-inspector" id="assembly-inspector" aria-live="polite" aria-labelledby="assembly-inspector-title"><h3 id="assembly-inspector-title">Assembly relationships</h3><p>Loading revision-bound assembly evidence&hellip;</p></section>
         <div class="note">Calculated checks describe this model only. They do not establish physical safety or manufacturing suitability.</div>
         <div class="exports"><div class="railhead"><span>04</span><b>Revision artifacts</b><small id="artifact-revision">LOADING</small></div>
-          <a data-artifact="step" href="/api/v1/export/step">Generate and download STEP <span>↓</span></a><a data-artifact="stl" href="/api/v1/export/stl">Generate and download STL <span>↓</span></a><a data-artifact="report.pdf" href="/api/v1/report.pdf">Generate PDF report <span>↓</span></a><a data-artifact="gear-drawing" href="/api/v1/gear/layout.pdf">Generate gear reference drawing PDF <span>↓</span></a><a data-artifact="gear-bom" href="/api/v1/gear/bom.json">Generate gear BOM JSON <span>↓</span></a><a data-artifact="drawing" href="/api/v1/vehicle/layout.pdf" hidden>Generate vehicle layout drawing PDF <span>↓</span></a><a data-artifact="manifest" href="/api/v1/vehicle/manifest.json" hidden>Generate assembly manifest JSON <span>↓</span></a><a data-artifact="bom" href="/api/v1/vehicle/bom.json" hidden>Generate preliminary BOM JSON <span>↓</span></a><div id="artifact-list" class="artifact-list"></div>
+          <a data-artifact="step" href="/api/v1/export/step">Generate and download STEP <span>&#8595;</span></a><a data-artifact="stl" href="/api/v1/export/stl">Generate and download STL <span>&#8595;</span></a><a data-artifact="report.pdf" href="/api/v1/report.pdf">Generate PDF report <span>&#8595;</span></a><a data-artifact="gear-drawing" href="/api/v1/gear/layout.pdf">Generate gear reference drawing PDF <span>&#8595;</span></a><a data-artifact="gear-bom" href="/api/v1/gear/bom.json">Generate gear BOM JSON <span>&#8595;</span></a><a data-artifact="drawing" href="/api/v1/vehicle/layout.pdf" hidden>Generate vehicle layout drawing PDF <span>&#8595;</span></a><a data-artifact="manifest" href="/api/v1/vehicle/manifest.json" hidden>Generate assembly manifest JSON <span>&#8595;</span></a><a data-artifact="bom" href="/api/v1/vehicle/bom.json" hidden>Generate preliminary BOM JSON <span>&#8595;</span></a><div id="artifact-list" class="artifact-list"></div>
         </div>
       </aside>
     </section>
-    <section class="lower"><div><p class="eyebrow">MODEL BOUNDARIES</p><p>Tooth outlines use an educational trapezoidal approximation. This preview is a faceted mesh, not a validated involute CAD model. Strength, fatigue, materials and thermal behavior remain unverified.</p></div><div><p class="eyebrow">DESIGN BASIS</p><p id="assumptions">Loading current design assumptions…</p></div><div><p class="eyebrow">REVISION STATE</p><p>Inputs, calculations, verification, geometry and artifact status are tied to the committed revision shown above.</p></div></section>
-    <footer><span>AEROPKMECH STUDIO · DEVELOPMENT PREVIEW</span><span>ENGINEERING EVIDENCE OVER ASSERTION</span></footer>
+    <section class="lower"><div><p class="eyebrow">MODEL BOUNDARIES</p><p>Tooth outlines use an educational trapezoidal approximation. This preview is a faceted mesh, not a validated involute CAD model. Strength, fatigue, materials and thermal behavior remain unverified.</p></div><div><p class="eyebrow">DESIGN BASIS</p><p id="assumptions">Loading current design assumptions&hellip;</p></div><div><p class="eyebrow">REVISION STATE</p><p>Inputs, calculations, verification, geometry and artifact status are tied to the committed revision shown above.</p></div></section>
+    <footer><span>AEROLITH ENGINEERING STUDIO &middot; DEVELOPMENT PREVIEW</span><span>ENGINEERING EVIDENCE OVER ASSERTION</span></footer>
   </main>
   <script type="module" src="/app.js"></script>
 </body>

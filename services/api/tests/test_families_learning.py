@@ -16,7 +16,7 @@ def isolate_project(tmp_path, monkeypatch):
 
 def test_spur_gear_family_is_registered_and_version_checked():
     families = list_families()
-    assert [family.id for family in families] == ["spur_gear_pair", "electric_vehicle"]
+    assert [family.id for family in families] == ["spur_gear_pair", "electric_vehicle", "mechanical_assembly"]
     assert families[0].schema_version == "1.0"
     assert "sampled mathematical involute CAD" in families[0].capabilities
     assert {item["type"] for item in families[0].exporters} == {"step", "stl", "html", "pdf"}
@@ -34,7 +34,7 @@ def test_family_discovery_is_read_only_and_initialization_is_explicit(tmp_path, 
     client = isolate_project(tmp_path, monkeypatch)
     original = client.get("/api/v1/project").json()
     discover = client.get("/api/v1/design-families").json()
-    assert [item["id"] for item in discover["families"]] == ["spur_gear_pair", "electric_vehicle"]
+    assert [item["id"] for item in discover["families"]] == ["spur_gear_pair", "electric_vehicle", "mechanical_assembly"]
     assert "Aerospace and aerodynamics" in discover["planned_areas"]
     assert client.get("/api/v1/project").json() == original
 
