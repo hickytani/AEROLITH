@@ -41,11 +41,15 @@ def summarize(design: Design) -> dict[str, VerificationItem]:
         p_y = derived["pinion_lewis_form_factor"]
         g_y = derived["gear_lewis_form_factor"]
         f_t = derived["tangential_load_N"]
+        if p_stress is not None and g_stress is not None and p_y is not None and g_y is not None:
+            stress_ev = f"Calculated Lewis bending stress: Pinion {p_stress:.1f} MPa (Y={p_y:.4f}), Driven gear {g_stress:.1f} MPa (Y={g_y:.4f}) under nominal tangential load {f_t:.1f} N."
+        else:
+            stress_ev = derived.get("lewis_applicability_note") or "Lewis bending stress is not applicable for current parameters."
         tooth_strength_item = VerificationItem(
             state=VerificationState.UNKNOWN,
             summary="Strength is unknown because required materials, allowable stress limits, and service factors are not modeled.",
             evidence=[
-                f"Calculated Lewis bending stress: Pinion {p_stress:.1f} MPa (Y={p_y:.4f}), Driven gear {g_stress:.1f} MPa (Y={g_y:.4f}) under nominal tangential load {f_t:.1f} N.",
+                stress_ev,
                 "Missing required strength inputs: Material specification, allowable bending stress limit, application service factor (K_a), and dynamic velocity factor (K_v).",
                 "Contact stress (Hertzian) is not calculated: Requires elastic modulus (E) and Poisson's ratio (\u03bd) for both materials.",
             ],

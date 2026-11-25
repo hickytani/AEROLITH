@@ -14,12 +14,15 @@ CALCULATION_METHOD_VERSION = "spur-gear-involute-dimensions-0.3"
 units = UnitRegistry()
 
 
-def lewis_form_factor(teeth: int, pressure_angle_deg: float = 20.0) -> float:
-    """Lewis form factor Y (metric, based on module) for standard full-depth involute teeth.
+def lewis_form_factor(teeth: int, pressure_angle_deg: float = 20.0) -> float | None:
+    """Lewis form factor Y (metric, based on module) for 20 deg full-depth involute teeth.
 
-    Standard tabular values for 20 deg full-depth involute teeth with linear interpolation.
-    Scaled for non-standard pressure angles via the standard tan(alpha) / tan(20 deg) ratio.
+    Uses Shigley's Table 14-2 (20 deg full-depth involute teeth, z = 12..300) with
+    linear interpolation. Returns None for non-20 deg pressure angles or z < 12,
+    where this table is not applicable without a dedicated pressure-angle table.
     """
+    if abs(pressure_angle_deg - 20.0) > 1e-6 or teeth < 12:
+        return None
     table = [
         (12, 0.245), (13, 0.261), (14, 0.277), (15, 0.290), (16, 0.296),
         (17, 0.303), (18, 0.309), (19, 0.314), (20, 0.322), (22, 0.331),
@@ -27,21 +30,14 @@ def lewis_form_factor(teeth: int, pressure_angle_deg: float = 20.0) -> float:
         (38, 0.384), (43, 0.397), (50, 0.409), (60, 0.422), (75, 0.435),
         (100, 0.447), (120, 0.459), (150, 0.468), (300, 0.478),
     ]
-    if teeth <= table[0][0]:
-        base_y = table[0][1]
-    elif teeth >= table[-1][0]:
-        base_y = table[-1][1]
-    else:
-        for i in range(len(table) - 1):
-            z1, y1 = table[i]
-            z2, y2 = table[i + 1]
-            if z1 <= teeth <= z2:
-                base_y = y1 + (y2 - y1) * (teeth - z1) / (z2 - z1)
-                break
-        else:
-            base_y = 0.320
-    pa_factor = math.tan(math.radians(pressure_angle_deg)) / math.tan(math.radians(20.0))
-    return round(base_y * pa_factor, 4)
+    if teeth >= table[-1][0]:
+        return table[-1][1]
+    for i in range(len(table) - 1):
+        z1, y1 = table[i]
+        z2, y2 = table[i + 1]
+        if z1 <= teeth <= z2:
+            return round(y1 + (y2 - y1) * (teeth - z1) / (z2 - z1), 4)
+    return None
 
 
 def lewis_bending_stress(tangential_load_N: float, face_width_mm: float, module_mm: float, lewis_y: float) -> float:
@@ -63,6 +59,20 @@ def bore_diameter_mm(design: Design) -> float:
     return min(max(req.module_mm * 2, 4.0), req.module_mm * (minimum_teeth - 2.5) * 0.7)
 
 
+def component_geometry_specs(design: Design, component_id: str) -> dict[str, float | None]:
+    """Resolve bore, hub, and keyway dimensions for a specific component (override or shared)."""
+    req = design.requirements
+    comp = next(c for c in design.components if c.id == component_id)
+    bore = comp.bore_diameter_mm if comp.bore_diameter_mm is not None else bore_diameter_mm(design)
+    return {
+        "bore_diameter_mm": bore,
+        "hub_diameter_mm": comp.hub_diameter_mm if comp.hub_diameter_mm is not None else req.hub_diameter_mm,
+        "hub_length_mm": comp.hub_length_mm if comp.hub_length_mm is not None else req.hub_length_mm,
+        "keyway_width_mm": comp.keyway_width_mm if comp.keyway_width_mm is not None else req.keyway_width_mm,
+        "keyway_depth_mm": comp.keyway_depth_mm if comp.keyway_depth_mm is not None else req.keyway_depth_mm,
+    }
+
+
 def derive(design: Design) -> dict:
     req = design.requirements
     pinion, gear = design.components
@@ -78,8 +88,10 @@ def derive(design: Design) -> dict:
     tangential_load_N = (2000.0 * req.input_torque_Nm) / d1_val if d1_val > 0 else 0.0
     y1 = lewis_form_factor(pinion.teeth, req.pressure_angle_deg)
     y2 = lewis_form_factor(gear.teeth, req.pressure_angle_deg)
-    sigma_b1 = lewis_bending_stress(tangential_load_N, req.face_width_mm, req.module_mm, y1)
-    sigma_b2 = lewis_bending_stress(tangential_load_N, req.face_width_mm, req.module_mm, y2)
+    sigma_b1 = lewis_bending_stress(tangential_load_N, req.face_width_mm, req.module_mm, y1) if y1 is not None else None
+    sigma_b2 = lewis_bending_stress(tangential_load_N, req.face_width_mm, req.module_mm, y2) if y2 is not None else None
+    p_specs = component_geometry_specs(design, "pinion")
+    g_specs = component_geometry_specs(design, "gear")
 
     result = {
         "gear_ratio": ratio,
@@ -99,6 +111,11 @@ def derive(design: Design) -> dict:
         "gear_lewis_form_factor": y2,
         "pinion_bending_stress_MPa": sigma_b1,
         "gear_bending_stress_MPa": sigma_b2,
+        "lewis_applicability_note": (
+            None
+            if (y1 is not None and y2 is not None)
+            else f"Lewis bending stress not calculated: Shigley Table 14-2 only applies to 20° full-depth teeth with z >= 12 (current α={req.pressure_angle_deg:g}°, z1={pinion.teeth}, z2={gear.teeth})."
+        ),
         "contact_stress_note": (
             "Hertzian contact stress requires material elasticity (Young's modulus E, "
             "Poisson's ratio \u03bd) which are not specified in the project requirements."
@@ -118,7 +135,7 @@ def derive(design: Design) -> dict:
                 "outer_diameter_mm": req.module_mm * (component.teeth + 2),
                 "root_diameter_mm": req.module_mm * (component.teeth - 2.5),
                 "face_width_mm": req.face_width_mm,
-                "bore_diameter_mm": bore_diameter_mm(design),
+                **(p_specs if component.id == "pinion" else g_specs),
                 "lewis_form_factor": y1 if component.id == "pinion" else y2,
                 "bending_stress_MPa": sigma_b1 if component.id == "pinion" else sigma_b2,
             }
@@ -167,9 +184,11 @@ def calculation_details(design: Design) -> dict:
         ("output_speed_rpm", "Ideal output speed", "rpm", "n₁ / i", f"{req.input_speed_rpm:g} rpm / {d['gear_ratio']:g}", ["Ideal rigid kinematics; speed losses and compliance are excluded."]),
         ("ideal_output_torque_Nm", "Ideal output torque", "N·m", "T₁ × i", f"{req.input_torque_Nm:g} N·m × {d['gear_ratio']:g}", ["Lossless power transmission assumed; not a load rating."]),
         ("tangential_load_N", "Tangential load at pitch circle", "N", "2000 · T₁ / d₁", f"2000 × {req.input_torque_Nm:g} N·m / {d['pinion_pitch_diameter_mm']:g} mm", ["Nominal tangential tooth force at operating pitch diameter; dynamic and overload factors are excluded."]),
-        ("pinion_bending_stress_MPa", "Pinion Lewis bending stress", "MPa", "F_t / (b · m · Y₁)", f"{d['tangential_load_N']:.2f} N / ({req.face_width_mm:g} mm × {req.module_mm:g} mm × {d['pinion_lewis_form_factor']:.4f})", ["Lewis bending equation at tooth root. Assumes full load carried by a single tooth tip, static loading (K_v=1.0), no stress concentration factor. Material allowable stress is not specified."]),
-        ("gear_bending_stress_MPa", "Driven gear Lewis bending stress", "MPa", "F_t / (b · m · Y₂)", f"{d['tangential_load_N']:.2f} N / ({req.face_width_mm:g} mm × {req.module_mm:g} mm × {d['gear_lewis_form_factor']:.4f})", ["Lewis bending equation at tooth root. Assumes full load carried by a single tooth tip, static loading (K_v=1.0), no stress concentration factor. Material allowable stress is not specified."]),
     ]
+    if d["pinion_bending_stress_MPa"] is not None and d["pinion_lewis_form_factor"] is not None:
+        specs.append(("pinion_bending_stress_MPa", "Pinion Lewis bending stress", "MPa", "F_t / (b · m · Y₁)", f"{d['tangential_load_N']:.2f} N / ({req.face_width_mm:g} mm × {req.module_mm:g} mm × {d['pinion_lewis_form_factor']:.4f})", ["Lewis bending equation at tooth root. Assumes full load carried by a single tooth tip, static loading (K_v=1.0), no stress concentration factor. Material allowable stress is not specified."]))
+    if d["gear_bending_stress_MPa"] is not None and d["gear_lewis_form_factor"] is not None:
+        specs.append(("gear_bending_stress_MPa", "Driven gear Lewis bending stress", "MPa", "F_t / (b · m · Y₂)", f"{d['tangential_load_N']:.2f} N / ({req.face_width_mm:g} mm × {req.module_mm:g} mm × {d['gear_lewis_form_factor']:.4f})", ["Lewis bending equation at tooth root. Assumes full load carried by a single tooth tip, static loading (K_v=1.0), no stress concentration factor. Material allowable stress is not specified."]))
     return {
         "provenance": {"design_revision": design.revision, "family_id": design.family, "schema_version": design.schema_version, "method_version": CALCULATION_METHOD_VERSION},
         "results": [

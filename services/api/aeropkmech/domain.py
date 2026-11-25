@@ -36,6 +36,11 @@ class Component(BaseModel):
     name: str
     teeth: int = Field(ge=8, le=120)
     visible: bool = True
+    bore_diameter_mm: float | None = Field(default=None, ge=3, le=50)
+    hub_diameter_mm: float | None = Field(default=None, ge=4, le=60)
+    hub_length_mm: float | None = Field(default=None, ge=2, le=60)
+    keyway_width_mm: float | None = Field(default=None, ge=1, le=20)
+    keyway_depth_mm: float | None = Field(default=None, ge=0.5, le=10)
 
 
 class Design(BaseModel):
@@ -71,34 +76,42 @@ class Design(BaseModel):
         for key, evidence in self.requirement_evidence.items():
             if not evidence or not self.source_prompt or evidence not in self.source_prompt:
                 raise ValueError(f"Requirement evidence for {key} must be an exact span of the retained source prompt.")
-        # Bore, hub and keyway cross-field geometric constraints
+        # Bore, hub and keyway cross-field geometric constraints (validated per component)
         min_teeth = min(c.teeth for c in self.components)
-        effective_bore = self.requirements.bore_diameter_mm if self.requirements.bore_diameter_mm is not None else min(max(self.requirements.module_mm * 2, 4.0), self.requirements.module_mm * (min_teeth - 2.5) * 0.7)
-        min_root = min(self.requirements.module_mm * (c.teeth - 2.5) for c in self.components)
-        if self.requirements.bore_diameter_mm is not None:
-            if self.requirements.bore_diameter_mm >= min_root * 0.90:
+        default_bore = min(max(self.requirements.module_mm * 2, 4.0), self.requirements.module_mm * (min_teeth - 2.5) * 0.7)
+        for comp in self.components:
+            comp_root = self.requirements.module_mm * (comp.teeth - 2.5)
+            comp_bore = (
+                comp.bore_diameter_mm
+                if comp.bore_diameter_mm is not None
+                else (self.requirements.bore_diameter_mm if self.requirements.bore_diameter_mm is not None else default_bore)
+            )
+            comp_hub_d = comp.hub_diameter_mm if comp.hub_diameter_mm is not None else self.requirements.hub_diameter_mm
+            comp_kw_w = comp.keyway_width_mm if comp.keyway_width_mm is not None else self.requirements.keyway_width_mm
+            comp_kw_d = comp.keyway_depth_mm if comp.keyway_depth_mm is not None else self.requirements.keyway_depth_mm
+            if comp.bore_diameter_mm is not None or self.requirements.bore_diameter_mm is not None:
+                if comp_bore >= comp_root * 0.90:
+                    raise ValueError(
+                        f"bore_diameter_mm ({comp_bore:.2f} mm) exceeds safe rim thickness limit "
+                        f"for {comp.id} root diameter ({comp_root:.2f} mm). Reduce bore or increase tooth count / module."
+                    )
+            if comp_hub_d is not None and comp_hub_d <= comp_bore:
                 raise ValueError(
-                    f"bore_diameter_mm ({self.requirements.bore_diameter_mm:.2f} mm) exceeds safe rim thickness limit "
-                    f"for smallest root diameter ({min_root:.2f} mm). Reduce bore or increase tooth count / module."
+                    f"hub_diameter_mm ({comp_hub_d:.2f}) must exceed {comp.id} bore diameter"
+                    f" ({comp_bore:.2f} mm). Increase hub_diameter_mm or reduce bore."
                 )
-        if self.requirements.hub_diameter_mm is not None:
-            if self.requirements.hub_diameter_mm <= effective_bore:
-                raise ValueError(
-                    f"hub_diameter_mm ({self.requirements.hub_diameter_mm:.2f}) must exceed bore diameter"
-                    f" ({effective_bore:.2f} mm). Increase hub_diameter_mm or reduce bore."
-                )
-        if self.requirements.keyway_width_mm is not None or self.requirements.keyway_depth_mm is not None:
-            if self.requirements.keyway_width_mm is None or self.requirements.keyway_depth_mm is None:
-                raise ValueError("Both keyway_width_mm and keyway_depth_mm must be provided together.")
-            if self.requirements.keyway_width_mm >= effective_bore:
-                raise ValueError(
-                    f"keyway_width_mm ({self.requirements.keyway_width_mm:.2f} mm) must be strictly less than bore diameter ({effective_bore:.2f} mm)."
-                )
-            outer_boundary = self.requirements.hub_diameter_mm / 2 if self.requirements.hub_diameter_mm is not None else min_root / 2
-            if (effective_bore / 2 + self.requirements.keyway_depth_mm) >= outer_boundary:
-                raise ValueError(
-                    f"keyway_depth_mm ({self.requirements.keyway_depth_mm:.2f} mm) cuts through gear root/hub boundary ({outer_boundary:.2f} mm radius)."
-                )
+            if comp_kw_w is not None or comp_kw_d is not None:
+                if comp_kw_w is None or comp_kw_d is None:
+                    raise ValueError("Both keyway_width_mm and keyway_depth_mm must be provided together.")
+                if comp_kw_w >= comp_bore:
+                    raise ValueError(
+                        f"keyway_width_mm ({comp_kw_w:.2f} mm) must be strictly less than {comp.id} bore diameter ({comp_bore:.2f} mm)."
+                    )
+                outer_boundary = comp_hub_d / 2 if comp_hub_d is not None else comp_root / 2
+                if (comp_bore / 2 + comp_kw_d) >= outer_boundary:
+                    raise ValueError(
+                        f"keyway_depth_mm ({comp_kw_d:.2f} mm) cuts through {comp.id} root/hub boundary ({outer_boundary:.2f} mm radius)."
+                    )
         quantity_specs: dict[str, tuple[float, str, QuantityKind, float | None, float | None]] = {
             "pinion_teeth": (self.components[0].teeth, "teeth", "count", 8, 80),
             "gear_teeth": (self.components[1].teeth, "teeth", "count", 8, 120),

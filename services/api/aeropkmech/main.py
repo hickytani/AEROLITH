@@ -1055,17 +1055,6 @@ def gear_layout_export():
     return FileResponse(path, media_type="application/pdf", filename=path.name, headers=artifact_headers(metadata, design.revision))
 
 
-@app.get("/api/v1/gear/bom.json")
-def gear_bom_export():
-    design = store.load()
-    if design.family != "spur_gear_pair":
-        raise HTTPException(status_code=409, detail="The gear BOM is only available for a spur_gear_pair project.")
-    require_current_revision(design)
-    payload = json.dumps(gear_bom(design), indent=2, ensure_ascii=False).encode("utf-8")
-    path, metadata = artifact_store.publish(payload, ARTIFACTS, design, "gear-bom", "json", "gear-bom-0.1")
-    return FileResponse(path, media_type="application/json", filename=path.name, headers=artifact_headers(metadata, design.revision))
-
-
 @app.get("/api/v1/report", response_class=HTMLResponse)
 def report():
     design = store.load()

@@ -193,7 +193,9 @@ def gear_pair_reference_pdf(design: Design) -> bytes:
         c.setFont("Helvetica", 7.5)
         c.drawCentredString(x + thickness / 2, y - 13, component.name)
         c.drawCentredString(x + thickness / 2, y - 24, f"b = {design.requirements.face_width_mm:.2f} mm")
-        c.drawCentredString(x + thickness / 2, y - 35, f"\u03c3_b \u2248 {d.get(stress_key, 0.0):.1f} MPa (Lewis)")
+        stress_val = d.get(stress_key)
+        stress_label = f"\u03c3_b \u2248 {stress_val:.1f} MPa (Lewis)" if stress_val is not None else "\u03c3_b: N/A (non-20\u00b0)"
+        c.drawCentredString(x + thickness / 2, y - 35, stress_label)
         c.drawCentredString(x + thickness / 2, y - 46, "envelope only")
 
     c.setStrokeColor(colors.HexColor("#b8c5cd"))
@@ -215,9 +217,15 @@ def gear_pair_reference_pdf(design: Design) -> bytes:
 
     c.setFont("Helvetica", 6.8)
     c.setFillColor(muted)
+    def _fmt_lewis(stress_key: str, y_key: str) -> str:
+        s_val, y_val = d.get(stress_key), d.get(y_key)
+        if s_val is None or y_val is None:
+            return "N/A (20\u00b0 table only)"
+        return f"{s_val:.2f} MPa (Y={y_val:.4f})"
+
     table_rows = [
-        ("1", pinion.name, f"{pinion.teeth}", f"{d['pinion_pitch_diameter_mm']:.2f} mm", f"{d['pinion_outer_diameter_mm']:.2f} mm", f"{design.requirements.module_mm * (pinion.teeth - 2.5):.2f} mm", f"{d['pinion_base_diameter_mm']:.2f} mm", f"{design.requirements.face_width_mm:.2f} mm", f"{d.get('pinion_bending_stress_MPa', 0):.2f} MPa (Y={d.get('pinion_lewis_form_factor', 0):.4f})"),
-        ("2", gear.name, f"{gear.teeth}", f"{d['gear_pitch_diameter_mm']:.2f} mm", f"{d['gear_outer_diameter_mm']:.2f} mm", f"{design.requirements.module_mm * (gear.teeth - 2.5):.2f} mm", f"{d['gear_base_diameter_mm']:.2f} mm", f"{design.requirements.face_width_mm:.2f} mm", f"{d.get('gear_bending_stress_MPa', 0):.2f} MPa (Y={d.get('gear_lewis_form_factor', 0):.4f})"),
+        ("1", pinion.name, f"{pinion.teeth}", f"{d['pinion_pitch_diameter_mm']:.2f} mm", f"{d['pinion_outer_diameter_mm']:.2f} mm", f"{design.requirements.module_mm * (pinion.teeth - 2.5):.2f} mm", f"{d['pinion_base_diameter_mm']:.2f} mm", f"{design.requirements.face_width_mm:.2f} mm", _fmt_lewis("pinion_bending_stress_MPa", "pinion_lewis_form_factor")),
+        ("2", gear.name, f"{gear.teeth}", f"{d['gear_pitch_diameter_mm']:.2f} mm", f"{d['gear_outer_diameter_mm']:.2f} mm", f"{design.requirements.module_mm * (gear.teeth - 2.5):.2f} mm", f"{d['gear_base_diameter_mm']:.2f} mm", f"{design.requirements.face_width_mm:.2f} mm", _fmt_lewis("gear_bending_stress_MPa", "gear_lewis_form_factor")),
     ]
     for row_idx, row_vals in enumerate(table_rows):
         row_y = 117 - row_idx * 11

@@ -91,7 +91,8 @@ def test_revision_geometry_exports_and_requirement_intake(tmp_path, monkeypatch)
     assert html_report.status_code == 200
     assert "revision 2" in html_report.text
     assert "engineering-note-0.2" in html_report.text
-    assert "No bending or contact stress calculation is implemented." in html_report.text
+    assert "pinion_bending_stress_MPa" in html_report.text
+    assert "Contact stress (Hertzian) is not calculated" in html_report.text
     assert html_report.headers["x-design-revision"] == "2"
     pdf = client.get("/api/v1/report.pdf")
     assert pdf.status_code == 200

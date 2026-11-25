@@ -103,7 +103,8 @@ def test_boundary_keyway_width_vs_bore_diameter():
                 "keyway_depth_mm": 2.0,
             }
         })
-    assert "strictly less than bore diameter" in str(exc_info.value)
+    assert "strictly less than" in str(exc_info.value)
+    assert "bore diameter" in str(exc_info.value)
 
 
 def test_failed_boolean_or_invalid_dimensions_raises_without_corrupting_state():

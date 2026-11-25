@@ -235,7 +235,8 @@ def test_invalid_bore_and_keyway_constraints_fail_safely(client):
     # Keyway width exceeds bore diameter (bore is default ~4 mm, keyway 8 mm is impossible)
     res_wide_kw = client.patch("/api/v1/project", json={"keyway_width_mm": 8.0, "keyway_depth_mm": 1.0})
     assert res_wide_kw.status_code == 422
-    assert "strictly less than bore" in res_wide_kw.text
+    assert "strictly less than" in res_wide_kw.text
+    assert "bore" in res_wide_kw.text
 
     # One keyway dimension without the other
     res_partial_kw = client.patch("/api/v1/project", json={"keyway_width_mm": 3.0})

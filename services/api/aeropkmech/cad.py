@@ -7,7 +7,7 @@ from pathlib import Path
 import cadquery as cq
 
 from .domain import Design
-from .engineering import bore_diameter_mm
+from .engineering import bore_diameter_mm, component_geometry_specs
 
 
 GENERATOR_VERSION = "cq-involute-spline-profile-0.3"
@@ -330,11 +330,16 @@ def build_assembly(design: Design) -> cq.Assembly:
     req = design.requirements
     p, g = design.components
     module, width = req.module_mm, req.face_width_mm
-    bore = req.bore_diameter_mm if req.bore_diameter_mm is not None else bore_diameter_mm(design)
-    hub_d, hub_l = req.hub_diameter_mm, req.hub_length_mm
-    kw_w, kw_d = req.keyway_width_mm, req.keyway_depth_mm
-    pinion = gear_solid(p.teeth, module, width, bore, req.pressure_angle_deg, hub_d, hub_l, kw_w, kw_d)
-    gear = gear_solid(g.teeth, module, width, bore, req.pressure_angle_deg, hub_d, hub_l, kw_w, kw_d)
+    p_specs = component_geometry_specs(design, "pinion")
+    g_specs = component_geometry_specs(design, "gear")
+    pinion = gear_solid(
+        p.teeth, module, width, p_specs["bore_diameter_mm"], req.pressure_angle_deg,
+        p_specs["hub_diameter_mm"], p_specs["hub_length_mm"], p_specs["keyway_width_mm"], p_specs["keyway_depth_mm"],
+    )
+    gear = gear_solid(
+        g.teeth, module, width, g_specs["bore_diameter_mm"], req.pressure_angle_deg,
+        g_specs["hub_diameter_mm"], g_specs["hub_length_mm"], g_specs["keyway_width_mm"], g_specs["keyway_depth_mm"],
+    )
     transforms = gear_placement_transforms(design)
     assembly = cq.Assembly(name=f"spur_gear_pair_r{design.revision}")
     assembly.add(pinion, name="pinion", loc=transforms["pinion"].to_cq_location(), color=cq.Color(0.0, 0.66, 0.78))
@@ -364,10 +369,11 @@ def export_step(design: Design, target: Path) -> None:
 def export_component_stl(design: Design, component_id: str, target: Path) -> None:
     req = design.requirements
     component = next(item for item in design.components if item.id == component_id)
-    bore = req.bore_diameter_mm if req.bore_diameter_mm is not None else bore_diameter_mm(design)
-    hub_d, hub_l = req.hub_diameter_mm, req.hub_length_mm
-    kw_w, kw_d = req.keyway_width_mm, req.keyway_depth_mm
-    solid = gear_solid(component.teeth, req.module_mm, req.face_width_mm, bore, req.pressure_angle_deg, hub_d, hub_l, kw_w, kw_d)
+    specs = component_geometry_specs(design, component_id)
+    solid = gear_solid(
+        component.teeth, req.module_mm, req.face_width_mm, specs["bore_diameter_mm"], req.pressure_angle_deg,
+        specs["hub_diameter_mm"], specs["hub_length_mm"], specs["keyway_width_mm"], specs["keyway_depth_mm"],
+    )
     transforms = gear_placement_transforms(design)
     placed_solid = transforms[component_id].apply(solid)
     placed_solid.val().exportStl(

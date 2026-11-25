@@ -250,7 +250,7 @@ footer { min-height: 48px; display: flex; align-items: center; justify-content: 
 .component-editor-actions button.primary { background: #102a3a; color: #fff; border: 0; }
 .component-editor-actions button.primary:hover { background: #1c4256; }
 .component-editor-actions button:disabled { opacity: .55; cursor: not-allowed; }
-.lifecycle-badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font: 600 11px var(--font-mono); text-transform: uppercase; margin-bottom: 8px; }
+.lifecycle-badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font: 600 12px var(--font-mono); text-transform: uppercase; margin-bottom: 8px; }
 .lifecycle-draft { background: #e9ecef; color: #495057; }
 .lifecycle-validated { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
 .lifecycle-regenerated { background: #cce5ff; color: #004085; border: 1px solid #b8daff; }
