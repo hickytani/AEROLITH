@@ -21,6 +21,7 @@ from typing import Any, Literal
 import cadquery as cq
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from . import cad_engine
 from .materials import get_material
 from .verification import VerificationItem, VerificationState
 
@@ -107,7 +108,8 @@ def default_mechanical_design() -> MechanicalDesign:
 
 
 def _bearing_positions_x(req: MechanicalRequirements) -> tuple[float, float]:
-    span = req.baseplate_length_mm * 0.65
+    max_span = max(20.0, req.shaft_length_mm - 2.0 * req.coupling_length_mm - req.housing_width_mm - 6.0)
+    span = min(req.baseplate_length_mm * 0.55, max_span)
     return -span / 2.0, span / 2.0
 
 
@@ -124,101 +126,76 @@ def mechanical_component_solids(design: MechanicalDesign) -> dict[str, cq.Workpl
     l_coup = req.coupling_length_mm
     d_bolt = req.fastener_diameter_mm
 
-    # 1. Baseplate with 4 corner mounting holes
-    hx = bp_l / 2.0 - d_bolt * 1.6
-    hy = bp_w / 2.0 - d_bolt * 1.6
-    baseplate = (
-        cq.Workplane("XY")
-        .box(bp_l, bp_w, bp_t, centered=(True, True, False))
-        .faces(">Z")
-        .workplane()
-        .pushPoints([(hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy)])
-        .hole(d_bolt + 0.6)
-    )
-
-    # 2. Twin pillow blocks sitting on top of baseplate (z = bp_t)
-    # Shaft centerline is at z = bp_t + h_c
     shaft_z = bp_t + h_c
     bx_left, bx_right = _bearing_positions_x(req)
-    outer_r = d_sh * 0.85
 
-    def _pillow_block(x_pos: float) -> cq.Workplane:
-        foot_w = bp_w * 0.78
-        foot_h = max(8.0, bp_t * 0.7)
-        foot = (
-            cq.Workplane("XY")
-            .workplane(offset=bp_t)
-            .center(x_pos, 0.0)
-            .box(h_w, foot_w, foot_h, centered=(True, True, False))
-        )
-        stand_h = h_c
-        stand = (
-            cq.Workplane("XY")
-            .workplane(offset=bp_t)
-            .center(x_pos, 0.0)
-            .box(h_w * 0.82, outer_r * 2.0, stand_h, centered=(True, True, False))
-        )
-        boss = (
-            cq.Workplane("YZ")
-            .workplane(offset=x_pos - h_w / 2.0)
-            .center(0.0, shaft_z)
-            .circle(outer_r)
-            .extrude(h_w)
-        )
-        bore_cut = (
-            cq.Workplane("YZ")
-            .workplane(offset=x_pos - h_w / 2.0 - 1.0)
-            .center(0.0, shaft_z)
-            .circle(d_sh / 2.0 + 0.05)
-            .extrude(h_w + 2.0)
-        )
-        return foot.union(stand).union(boss).cut(bore_cut)
-
-    pillow_left = _pillow_block(bx_left)
-    pillow_right = _pillow_block(bx_right)
-
-    # 3. Drive shaft along X axis at z = shaft_z
-    shaft = (
-        cq.Workplane("YZ")
-        .workplane(offset=-l_sh / 2.0)
-        .center(0.0, shaft_z)
-        .circle(d_sh / 2.0)
-        .extrude(l_sh)
+    # 1. Chamfered baseplate with 4 corner mounting holes + aligned pillow-block mounting holes
+    hx = bp_l / 2.0 - d_bolt * 1.6
+    hy = bp_w / 2.0 - d_bolt * 1.6
+    outer_r = max(d_sh * 0.85, d_sh / 2.0 + 8.0)
+    ear_y = outer_r * 2.8 * 0.37
+    pillow_holes = [
+        (bx_left, -ear_y), (bx_left, ear_y),
+        (bx_right, -ear_y), (bx_right, ear_y),
+    ]
+    baseplate = cad_engine.chamfered_plate_with_holes(
+        length_mm=bp_l,
+        width_mm=bp_w,
+        thickness_mm=bp_t,
+        hole_positions_xy=[(hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy)],
+        hole_diameter_mm=d_bolt + 0.6,
+        corner_chamfer_mm=2.5,
+        extra_hole_groups=[(pillow_holes, d_bolt + 1.0)],
     )
 
-    # 4. Flanged coupling mounted at +X end of shaft
-    coup_x = l_sh / 2.0 - l_coup
-    coupling = (
-        cq.Workplane("YZ")
-        .workplane(offset=coup_x)
-        .center(0.0, shaft_z)
-        .circle(d_coup / 2.0)
-        .circle(d_sh / 2.0 + 0.05)
-        .extrude(l_coup)
+    # 2. Twin flanged pillow blocks with mounting ears and bearing bore
+    pillow_left = cad_engine.pillow_block_housing(
+        shaft_diameter_mm=d_sh + 0.1,
+        housing_center_height_mm=h_c,
+        housing_width_mm=h_w,
+        baseplate_thickness_mm=bp_t,
+        fastener_diameter_mm=d_bolt,
+        x_pos_mm=bx_left,
+    )
+    pillow_right = cad_engine.pillow_block_housing(
+        shaft_diameter_mm=d_sh + 0.1,
+        housing_center_height_mm=h_c,
+        housing_width_mm=h_w,
+        baseplate_thickness_mm=bp_t,
+        fastener_diameter_mm=d_bolt,
+        x_pos_mm=bx_right,
     )
 
-    # 5. Four mounting fasteners (head + shank) as a compound Workplane
-    bolt_head_d = d_bolt * 1.7
-    bolt_head_h = d_bolt * 0.7
-    bolt_shank_h = bp_t + 4.0
-    fastener_solids: list[cq.Shape] = []
-    for px, py in ((hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy)):
-        shank = (
-            cq.Workplane("XY")
-            .workplane(offset=-4.0)
-            .center(px, py)
-            .circle(d_bolt / 2.0)
-            .extrude(bolt_shank_h)
-        )
-        head = (
-            cq.Workplane("XY")
-            .workplane(offset=bp_t)
-            .center(px, py)
-            .circle(bolt_head_d / 2.0)
-            .extrude(bolt_head_h)
-        )
-        fastener_solids.append(shank.union(head).val())
-    fasteners = cq.Workplane("XY").newObject(fastener_solids)
+    # 3. Stepped drive shaft with central collar and DIN 6885 keyway at coupling end
+    shaft = cad_engine.stepped_shaft_with_keyway(
+        shaft_diameter_mm=d_sh,
+        shaft_length_mm=l_sh,
+        center_z_mm=shaft_z,
+        coupling_length_mm=l_coup,
+    )
+
+    # 4. Flanged coupling with hub, bore, and 4-bolt circle mounted at +X end of shaft
+    coup_x = l_sh / 2.0 - l_coup / 2.0
+    coupling = cad_engine.flanged_coupling(
+        outer_diameter_mm=d_coup,
+        coupling_length_mm=l_coup,
+        bore_diameter_mm=d_sh + 0.1,
+        x_pos_mm=coup_x,
+        center_z_mm=shaft_z,
+    )
+
+    # 5. Four hex-head mounting fasteners with washers at baseplate corners
+    bolt_shapes = [
+        cad_engine.hex_fastener(
+            shank_diameter_mm=d_bolt,
+            shank_length_mm=bp_t + 4.0,
+            x_mm=px,
+            y_mm=py,
+            seat_z_mm=bp_t,
+        ).val()
+        for px, py in ((hx, hy), (hx, -hy), (-hx, hy), (-hx, -hy))
+    ]
+    fasteners = cq.Workplane("XY").newObject([cq.Compound.makeCompound(bolt_shapes)])
 
     return {
         "baseplate": baseplate,
@@ -228,6 +205,97 @@ def mechanical_component_solids(design: MechanicalDesign) -> dict[str, cq.Workpl
         "coupling": coupling,
         "fasteners": fasteners,
     }
+
+
+def mechanical_assembly_constraints(design: MechanicalDesign) -> list[cad_engine.AssemblyConstraint]:
+    req = design.requirements
+    bx_left, bx_right = _bearing_positions_x(req)
+    shaft_z = req.baseplate_thickness_mm + req.housing_center_height_mm
+    return [
+        cad_engine.AssemblyConstraint(
+            id="mate_baseplate_pillow_left",
+            kind="planar_mate",
+            parent_id="baseplate",
+            child_id="pillow_left",
+            reference_feature=f"top_face_z={req.baseplate_thickness_mm:.2f}mm",
+            nominal_value=req.baseplate_thickness_mm,
+            unit="mm",
+        ),
+        cad_engine.AssemblyConstraint(
+            id="mate_baseplate_pillow_right",
+            kind="planar_mate",
+            parent_id="baseplate",
+            child_id="pillow_right",
+            reference_feature=f"top_face_z={req.baseplate_thickness_mm:.2f}mm",
+            nominal_value=req.baseplate_thickness_mm,
+            unit="mm",
+        ),
+        cad_engine.AssemblyConstraint(
+            id="coaxial_shaft_pillow_left",
+            kind="coaxial",
+            parent_id="pillow_left",
+            child_id="shaft",
+            reference_feature=f"bearing_axis_x={bx_left:.1f}_z={shaft_z:.1f}",
+            nominal_value=req.shaft_diameter_mm,
+            unit="mm",
+        ),
+        cad_engine.AssemblyConstraint(
+            id="coaxial_shaft_pillow_right",
+            kind="coaxial",
+            parent_id="pillow_right",
+            child_id="shaft",
+            reference_feature=f"bearing_axis_x={bx_right:.1f}_z={shaft_z:.1f}",
+            nominal_value=req.shaft_diameter_mm,
+            unit="mm",
+        ),
+        cad_engine.AssemblyConstraint(
+            id="coaxial_shaft_coupling",
+            kind="coaxial",
+            parent_id="shaft",
+            child_id="coupling",
+            reference_feature=f"drive_end_z={shaft_z:.1f}",
+            nominal_value=req.shaft_diameter_mm,
+            unit="mm",
+        ),
+        cad_engine.AssemblyConstraint(
+            id="bolted_baseplate_fasteners",
+            kind="bolted_joint",
+            parent_id="baseplate",
+            child_id="fasteners",
+            reference_feature="4x_corner_mounting_holes",
+            nominal_value=req.fastener_diameter_mm,
+            unit="mm",
+        ),
+    ]
+
+
+def mechanical_cad_validation(design: MechanicalDesign) -> cad_engine.CADValidationReport:
+    solids = mechanical_component_solids(design)
+    solid_results = [cad_engine.validate_solid(solids[cid], cid) for cid in solids]
+    expected_mates = {
+        frozenset({"baseplate", "pillow_left"}),
+        frozenset({"baseplate", "pillow_right"}),
+        frozenset({"baseplate", "fasteners"}),
+        frozenset({"pillow_left", "shaft"}),
+        frozenset({"pillow_right", "shaft"}),
+        frozenset({"shaft", "coupling"}),
+    }
+    intersections = cad_engine.validate_assembly_intersections(solids, expected_mating_pairs=expected_mates)
+    issues = [iss for sr in solid_results for iss in sr.issues]
+    for inter in intersections:
+        if inter.status == "INTERFERENCE":
+            issues.append(f"{inter.component_a} vs {inter.component_b}: {inter.notes}")
+    overall = all(sr.is_valid and sr.has_positive_volume for sr in solid_results) and not any(
+        inter.status == "INTERFERENCE" for inter in intersections
+    )
+    return cad_engine.CADValidationReport(
+        family_id=design.family,
+        revision=design.revision,
+        overall_valid=overall,
+        solids=solid_results,
+        intersections=intersections,
+        issues=issues,
+    )
 
 
 def build_mechanical_assembly(design: MechanicalDesign) -> cq.Assembly:

@@ -203,4 +203,4 @@ def test_ev_revisions_bounded_growth_and_integrity(client: TestClient):
     assert snap_res.status_code == 200
     snap = snap_res.json()
     assert snap["family"] == "electric_vehicle"
-    assert len(snap["derived"]["components"]) == 27
+    assert len(snap["derived"]["components"]) == 31

@@ -39,7 +39,7 @@ def test_vehicle_cad_components_have_distinct_valid_solids_and_expected_placemen
     request=VehicleGenerationRequest(expected_revision=1,overall_length_mm=4200,overall_width_mm=1800,occupant_capacity=2,target_range_km=300,body_height_mm=1400,wheelbase_mm=2520,front_track_mm=1500,rear_track_mm=1480,tire_outer_diameter_mm=650,tire_width_mm=225,ground_clearance_mm=150,frame_rail_width_mm=60,frame_rail_height_mm=80,body_width_mm=1200,body_length_mm=4200,provenance={"overall_length_mm":"USER_PROVIDED","overall_width_mm":"USER_PROVIDED","target_range_km":"USER_PROVIDED","occupant_capacity":"USER_PROVIDED"},evidence={"overall_length_mm":"4.2 m long"},source_prompt="Generate a two-seater sports car, 4.2 m long")
     design=make_vehicle_design(request,2,[])
     solids=vehicle_component_solids(design)
-    assert len(solids)==27
+    assert len(solids)==31
     assert all(solid.val().isValid() and solid.val().Volume()>0 for solid in solids.values())
     manifest=vehicle_manifest(design)
     assert len(manifest["components"])==len(solids)
@@ -91,7 +91,7 @@ def test_vehicle_shared_project_revision_artifacts_and_conflicts(tmp_path,monkey
     project=committed.json(); assert project["revision"]==before["revision"]+1
     assert project["family"]=="electric_vehicle"
     assert project["requirements"]["overall_length_mm"]["source"]=="USER_PROVIDED"
-    assert len(project["derived"]["components"])==27
+    assert len(project["derived"]["components"])==31
     assert client.get("/api/v1/project").json()["id"]==project["id"]
     mesh=client.get(f"/api/v1/geometry/tire-front-left.stl?revision={project['revision']}")
     assert mesh.status_code==200 and mesh.headers["x-geometry-component-id"]=="tire-front-left"
@@ -153,8 +153,8 @@ def test_concurrent_component_artifact_publication_keeps_complete_index(tmp_path
     def publish_one(index):
         return publish(f"mesh-{index}".encode(), directory, design, f"component-{index}", "stl", "cad-test-1")[1]
     with ThreadPoolExecutor(max_workers=8) as workers:
-        published = list(workers.map(publish_one, range(27)))
+        published = list(workers.map(publish_one, range(31)))
     indexed = list_artifacts(directory, design)
-    assert len(indexed) == 27
+    assert len(indexed) == 31
     assert {item["artifact_id"] for item in indexed} == {item["artifact_id"] for item in published}
     assert all(item["available"] and not item["stale"] for item in indexed)

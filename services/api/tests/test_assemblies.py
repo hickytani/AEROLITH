@@ -81,7 +81,7 @@ def test_ev_relationships_check_real_wheel_stack_frame_and_crossmember_geometry(
     evidence = AssemblyEvidence.model_validate(_ev_assembly(design))
     assert evidence.assembly_id == "vehicle-assembly"
     assert evidence.revision == evidence.geometry_revision == design.revision
-    assert len(evidence.components) == 27
+    assert len(evidence.components) == 31
     assert {item.id for item in evidence.hierarchy if item.kind == "component"} == {item.id for item in evidence.components}
     assert all(item.geometry_valid and item.volume_mm3 > 0 for item in evidence.components)
     for check_id in (

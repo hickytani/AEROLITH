@@ -19,6 +19,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from . import cad_engine
 from .contracts import ParameterRecord, build_parameter_records, validate_parameter_records
 from .quantities import EngineeringQuantity, QuantityKind, quantity_from_canonical
 
@@ -57,6 +58,18 @@ class VehicleParameters(BaseModel):
     frame_rail_height_mm: SourcedValue
     body_width_mm: SourcedValue
     body_length_mm: SourcedValue
+    battery_pack_length_mm: SourcedValue = Field(
+        default_factory=lambda: SourcedValue(value=1250.0, unit="mm", source="ASSUMED", evidence="Default underfloor battery pack envelope length.")
+    )
+    battery_pack_width_mm: SourcedValue = Field(
+        default_factory=lambda: SourcedValue(value=1050.0, unit="mm", source="ASSUMED", evidence="Default underfloor battery pack envelope width.")
+    )
+    battery_pack_height_mm: SourcedValue = Field(
+        default_factory=lambda: SourcedValue(value=150.0, unit="mm", source="ASSUMED", evidence="Default underfloor battery pack envelope height.")
+    )
+    brake_rotor_diameter_mm: SourcedValue = Field(
+        default_factory=lambda: SourcedValue(value=310.0, unit="mm", source="ASSUMED", evidence="Default ventilated brake rotor outer diameter.")
+    )
     propulsion_layout: Literal["rear_motor_rear_drive"] = "rear_motor_rear_drive"
 
     @model_validator(mode="after")
@@ -200,6 +213,10 @@ class VehicleParameterEditRequest(BaseModel):
     frame_rail_height_mm: float | None = Field(default=None, gt=20, le=400)
     body_width_mm: float | None = Field(default=None, gt=800, le=4000)
     body_length_mm: float | None = Field(default=None, gt=1000, le=12000)
+    battery_pack_length_mm: float | None = Field(default=None, gt=300, le=4000)
+    battery_pack_width_mm: float | None = Field(default=None, gt=300, le=2200)
+    battery_pack_height_mm: float | None = Field(default=None, gt=60, le=600)
+    brake_rotor_diameter_mm: float | None = Field(default=None, gt=160, le=500)
 
     @model_validator(mode="after")
     def at_least_one_geometry_edit(self):
@@ -222,6 +239,10 @@ VEHICLE_EDITABLE_PARAMETERS = {
     "frame_rail_height_mm": {"label": "Frame rail height", "unit": "mm", "min_exclusive": 20, "max": 400, "step": 5, "dependencies": ["frame rails", "crossmembers", "suspension and propulsion package placement"]},
     "body_width_mm": {"label": "Body envelope width", "unit": "mm", "min_exclusive": 800, "max": 4000, "step": 10, "dependencies": ["body-envelope"]},
     "body_length_mm": {"label": "Body envelope length", "unit": "mm", "min_exclusive": 1000, "max": 12000, "step": 10, "dependencies": ["body-envelope"]},
+    "battery_pack_length_mm": {"label": "Battery pack length", "unit": "mm", "min_exclusive": 300, "max": 4000, "step": 10, "dependencies": ["battery-pack-envelope"]},
+    "battery_pack_width_mm": {"label": "Battery pack width", "unit": "mm", "min_exclusive": 300, "max": 2200, "step": 10, "dependencies": ["battery-pack-envelope"]},
+    "battery_pack_height_mm": {"label": "Battery pack height", "unit": "mm", "min_exclusive": 60, "max": 600, "step": 5, "dependencies": ["battery-pack-envelope"]},
+    "brake_rotor_diameter_mm": {"label": "Brake rotor diameter", "unit": "mm", "min_exclusive": 160, "max": 500, "step": 5, "dependencies": ["brake-disc-front-left", "brake-disc-front-right", "brake-disc-rear-left", "brake-disc-rear-right"]},
 }
 
 VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES = {
@@ -232,7 +253,7 @@ VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES = {
     "front-axle-reference": ("overall_length_mm","overall_width_mm","wheelbase_mm","front_track_mm","tire_outer_diameter_mm"),
     "rear-axle-reference": ("overall_length_mm","overall_width_mm","wheelbase_mm","rear_track_mm","tire_outer_diameter_mm"),
     "body-envelope": ("overall_length_mm","overall_width_mm","body_height_mm","ground_clearance_mm","body_width_mm","body_length_mm"),
-    "battery-pack-envelope": ("wheelbase_mm","rear_track_mm","ground_clearance_mm","frame_rail_height_mm"),
+    "battery-pack-envelope": ("wheelbase_mm","rear_track_mm","ground_clearance_mm","frame_rail_height_mm","battery_pack_length_mm","battery_pack_width_mm","battery_pack_height_mm"),
     "traction-motor-envelope": ("wheelbase_mm","tire_outer_diameter_mm"),
     "inverter-envelope": ("wheelbase_mm","ground_clearance_mm","frame_rail_height_mm"),
     "reduction-drive-envelope": ("wheelbase_mm","tire_outer_diameter_mm"),
@@ -245,6 +266,7 @@ for _axle in ("front","rear"):
         VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES[f"rim-{_wheel}"]=("overall_length_mm","overall_width_mm","wheelbase_mm",_track,"tire_outer_diameter_mm","tire_width_mm")
         VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES[f"hub-{_wheel}"]=("wheelbase_mm",_track,"tire_outer_diameter_mm")
         VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES[f"suspension-link-{_wheel}"]=("wheelbase_mm",_track,"tire_outer_diameter_mm","ground_clearance_mm","frame_rail_height_mm")
+        VEHICLE_COMPONENT_PARAMETER_DEPENDENCIES[f"brake-disc-{_wheel}"]=("wheelbase_mm",_track,"tire_outer_diameter_mm","brake_rotor_diameter_mm")
 
 
 class VehiclePromptParameter(BaseModel):
@@ -569,11 +591,21 @@ def _vehicle_component_solids_cached(design_json: str) -> dict[str, cq.Workplane
                (body_len/2, clearance+180)]
     body = cq.Workplane("XZ").polyline(profile).close().extrude(body_width/2, both=True)
     solids["body-envelope"] = body
-    # Distinct packaging envelopes, deliberately not inferred ratings.
-    solids["battery-pack-envelope"] = _box_center(wheelbase*0.48, p.rear_track_mm.value*0.72, 150, (-50, 0, clearance + rail_h + 90))
+    # Distinct packaging envelopes with editable dimensions from VehicleParameters.
+    batt_l = p.battery_pack_length_mm.value
+    batt_w = p.battery_pack_width_mm.value
+    batt_h = p.battery_pack_height_mm.value
+    solids["battery-pack-envelope"] = _box_center(batt_l, batt_w, batt_h, (-50, 0, clearance + rail_h + batt_h / 2))
     solids["traction-motor-envelope"] = cq.Workplane("XY").circle(130).extrude(260, both=True).rotate((0,0,0),(0,1,0),90).translate((rear_x*0.72,0,tire_d*0.54))
     solids["inverter-envelope"] = _box_center(320, 260, 120, (rear_x*0.37, 0, clearance + rail_h + 240))
     solids["reduction-drive-envelope"] = _box_center(300, 280, 220, (rear_x*0.88, 0, tire_d*0.53))
+    # 4 brake disc rotors — one per corner, ventilated disc envelope on wheel plane
+    brake_d = p.brake_rotor_diameter_mm.value
+    brake_thick = 24.0
+    for _axle, _x, _track, _z in (("front", front_x, p.front_track_mm.value, front_z), ("rear", rear_x, p.rear_track_mm.value, rear_z)):
+        for _side, _sign in (("left", 1), ("right", -1)):
+            _y = _sign * _track / 2
+            solids[f"brake-disc-{_axle}-{_side}"] = cad_engine.brake_rotor_disc(brake_d, brake_thick).translate((_x, _y, _z))
     return solids
 
 
@@ -602,6 +634,7 @@ for axle in ("front", "rear"):
         COMPONENT_INFO[f"rim-{_wheel}"] = (f"{axle.title()} {side} rim", "wheel_tire", "Wheel rim envelope")
         COMPONENT_INFO[f"hub-{_wheel}"] = (f"{axle.title()} {side} hub", "wheel_tire", "Wheel hub envelope")
         COMPONENT_INFO[f"suspension-link-{_wheel}"] = (f"{axle.title()} {side} suspension link", "suspension", "Illustrative linkage envelope")
+        COMPONENT_INFO[f"brake-disc-{_wheel}"] = (f"{axle.title()} {side} brake disc", "braking", "Ventilated disc brake rotor envelope")
 
 
 def vehicle_manifest(design: VehicleDesign) -> dict:

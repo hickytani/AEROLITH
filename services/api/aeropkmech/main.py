@@ -38,6 +38,7 @@ from .engineering import calculation_details, derive, validate
 from .drawings import GEAR_DRAWING_VERSION, gear_pair_reference_pdf
 from .modifications import (
     GEAR_COMPONENT_PARAMETER_MAP,
+    MECHANICAL_COMPONENT_PARAMETER_MAP,
     ComponentEditApplyRequest,
     ComponentEditPreviewRequest,
     gear_bom,
@@ -88,7 +89,7 @@ def response(design: Design | VehicleDesign, assembly_evidence=None) -> dict:
     verification = {key: item.model_dump(mode="json") if hasattr(item, "model_dump") else item for key, item in family.verify(design).items()}
     result = {**design.model_dump(mode="json"), "derived": family.calculate(design), "verification": verification,
               "assembly_verification": assembly_evidence if assembly_evidence is not None else (
-                  build_assembly_evidence(design) if design.family in {"spur_gear_pair", "electric_vehicle"}
+                  build_assembly_evidence(design) if design.family in {"spur_gear_pair", "electric_vehicle", "mechanical_assembly"}
                   else {"family_id": design.family, "revision": design.revision, "overall_state": "PARTIAL", "checks": []}
               )}
     if design.family == "spur_gear_pair":
@@ -419,13 +420,16 @@ def initialize_project(request: FamilyInitializationRequest):
     current = store.load()
     candidate = family.default_design()
     candidate.id = f"local-{uuid.uuid4().hex[:12]}"
-    candidate.parameter_records = {}
+    if hasattr(candidate, "parameter_records"):
+        candidate.parameter_records = {}
     candidate.revision = current.revision + 1
     candidate.history = [*current.history, {"revision": current.revision, "changed_at": current.updated_at, "design": current.model_dump(mode="json", exclude={"history"})}]
     candidate.updated_at = datetime.now(timezone.utc).isoformat()
     if candidate.family == "electric_vehicle":
         from .automotive import VehicleDesign
         candidate = VehicleDesign.model_validate(candidate.model_dump(mode="json"))
+    elif candidate.family == "mechanical_assembly":
+        candidate = mech_domain.MechanicalDesign.model_validate(candidate.model_dump(mode="json"))
     else:
         candidate = Design.model_validate(candidate.model_dump(mode="json"))
     family.validate_state(candidate)
@@ -730,15 +734,24 @@ def preview_component_modification(request: ComponentEditPreviewRequest):
 def apply_component_modification(request: ComponentEditApplyRequest):
     """Explicitly commit a validated component parameter edit, regenerating CAD and advancing revision."""
     current = store.load()
-    if current.family != "spur_gear_pair":
-        raise HTTPException(status_code=422, detail="Component-level editing currently supports the spur_gear_pair family.")
+    if current.family not in {"spur_gear_pair", "mechanical_assembly"}:
+        raise HTTPException(
+            status_code=422,
+            detail="Component-level editing currently supports spur_gear_pair and mechanical_assembly families.",
+        )
     if request.expected_revision != current.revision:
         raise HTTPException(
             status_code=409,
             detail=f"Project revision advanced from {request.expected_revision} to {current.revision}. Reload and review before modifying.",
             headers={"X-Design-Revision": str(current.revision)},
         )
-    if request.component_id not in GEAR_COMPONENT_PARAMETER_MAP:
+
+    param_map = (
+        MECHANICAL_COMPONENT_PARAMETER_MAP
+        if current.family == "mechanical_assembly"
+        else GEAR_COMPONENT_PARAMETER_MAP
+    )
+    if request.component_id not in param_map:
         raise HTTPException(status_code=422, detail=f"Unknown component '{request.component_id}'.")
 
     # Run preview to validate inputs and calculate impact
@@ -750,7 +763,7 @@ def apply_component_modification(request: ComponentEditApplyRequest):
         raise HTTPException(status_code=422, detail=f"Modification rejected: {'; '.join(preview['errors'])}")
 
     # Map parameters to canonical fields
-    allowed_params = GEAR_COMPONENT_PARAMETER_MAP[request.component_id]
+    allowed_params = param_map[request.component_id]
     canonical_edits = {}
     for param_name, val in request.parameters.items():
         canonical_name, unit, _, _, _ = allowed_params[param_name]
@@ -766,34 +779,47 @@ def apply_component_modification(request: ComponentEditApplyRequest):
         "design": current.model_dump(mode="json", exclude={"history"}),
     })
 
-    changed_canonical_names = set(canonical_edits)
-    if "pinion_teeth" in canonical_edits:
-        candidate.components[0].teeth = int(canonical_edits.pop("pinion_teeth"))
-    if "gear_teeth" in canonical_edits:
-        candidate.components[1].teeth = int(canonical_edits.pop("gear_teeth"))
-    for key, value in canonical_edits.items():
-        setattr(candidate.requirements, key, value)
+    if current.family == "mechanical_assembly":
+        for key, value in canonical_edits.items():
+            setattr(candidate.requirements, key, value)
+        candidate.revision += 1
+        candidate.updated_at = datetime.now(timezone.utc).isoformat()
+        try:
+            candidate = mech_domain.MechanicalDesign.model_validate(candidate.model_dump(mode="json"))
+            assembly_evidence = build_assembly_evidence(candidate)
+        except (ValueError, ValidationError) as exc:
+            raise HTTPException(status_code=422, detail=f"Geometry validation failed: {exc}") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"CAD assembly regeneration failed: {exc}") from exc
+    else:
+        changed_canonical_names = set(canonical_edits)
+        if "pinion_teeth" in canonical_edits:
+            candidate.components[0].teeth = int(canonical_edits.pop("pinion_teeth"))
+        if "gear_teeth" in canonical_edits:
+            candidate.components[1].teeth = int(canonical_edits.pop("gear_teeth"))
+        for key, value in canonical_edits.items():
+            setattr(candidate.requirements, key, value)
 
-    candidate.requirements.gear_ratio = candidate.components[1].teeth / candidate.components[0].teeth
-    for name in changed_canonical_names:
-        candidate.requirement_sources[name] = "user-provided"
-        candidate.requirement_evidence.pop(name, None)
-    if {"pinion_teeth", "gear_teeth"}.intersection(changed_canonical_names):
-        candidate.requirement_sources["gear_ratio"] = "derived"
-        candidate.requirement_evidence.pop("gear_ratio", None)
+        candidate.requirements.gear_ratio = candidate.components[1].teeth / candidate.components[0].teeth
+        for name in changed_canonical_names:
+            candidate.requirement_sources[name] = "user-provided"
+            candidate.requirement_evidence.pop(name, None)
+        if {"pinion_teeth", "gear_teeth"}.intersection(changed_canonical_names):
+            candidate.requirement_sources["gear_ratio"] = "derived"
+            candidate.requirement_evidence.pop("gear_ratio", None)
 
-    candidate.revision += 1
-    candidate.updated_at = datetime.now(timezone.utc).isoformat()
-    candidate.parameter_quantities = {}
-    candidate.parameter_records = {}
+        candidate.revision += 1
+        candidate.updated_at = datetime.now(timezone.utc).isoformat()
+        candidate.parameter_quantities = {}
+        candidate.parameter_records = {}
 
-    try:
-        candidate = Design.model_validate(candidate.model_dump(mode="json"))
-        assembly_evidence = build_assembly_evidence(candidate)
-    except (ValueError, ValidationError) as exc:
-        raise HTTPException(status_code=422, detail=f"Geometry validation failed: {exc}") from exc
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"CAD assembly regeneration failed: {exc}") from exc
+        try:
+            candidate = Design.model_validate(candidate.model_dump(mode="json"))
+            assembly_evidence = build_assembly_evidence(candidate)
+        except (ValueError, ValidationError) as exc:
+            raise HTTPException(status_code=422, detail=f"Geometry validation failed: {exc}") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=500, detail=f"CAD assembly regeneration failed: {exc}") from exc
 
     previous_artifacts = artifact_store.list_artifacts(ARTIFACTS, current)
     save_candidate_at_revision(candidate, current.revision)
@@ -911,6 +937,72 @@ def edit_vehicle_project(edit: VehicleParameterEditRequest):
         "artifact_note":"CAD solids were regenerated and validated before commit. Export files are generated on request; this edit did not publish artifact files.",
     }
     return result
+
+
+@app.get("/api/v1/project/cad-validation")
+def get_cad_validation():
+    """Return a CAD validation report for the current project design family."""
+    from . import cad_engine
+    design = store.load()
+    if design.family == "mechanical_assembly":
+        report = mech_domain.mechanical_cad_validation(design)
+        return report.model_dump(mode="json")
+    if design.family == "spur_gear_pair":
+        solids_list = []
+        assembly = cad.build_assembly(design)
+        for child in assembly.children:
+            sv = cad_engine.validate_solid(child.obj, child.name)
+            solids_list.append(sv.model_dump(mode="json"))
+        p_comp, g_comp = design.components
+        center_distance = design.requirements.module_mm * (p_comp.teeth + g_comp.teeth) / 2.0
+        mesh_result = cad_engine.validate_gear_mesh(
+            p_comp.teeth,
+            g_comp.teeth,
+            design.requirements.module_mm,
+            design.requirements.pressure_angle_deg,
+            center_distance,
+        )
+        overall_valid = all(s["is_valid"] and s["has_positive_volume"] for s in solids_list)
+        return {
+            "family_id": design.family,
+            "revision": design.revision,
+            "overall_valid": overall_valid and mesh_result.status in ("PASSED", "WARNING"),
+            "solids": solids_list,
+            "gear_mesh": mesh_result.model_dump(mode="json"),
+        }
+    if design.family == "electric_vehicle":
+        solids = vehicle_component_solids(design)
+        solids_list = []
+        for cid, solid in solids.items():
+            sv = cad_engine.validate_solid(solid, cid)
+            solids_list.append(sv.model_dump(mode="json"))
+        overall_valid = all(s["is_valid"] and s["has_positive_volume"] for s in solids_list)
+        return {
+            "family_id": design.family,
+            "revision": design.revision,
+            "overall_valid": overall_valid,
+            "solids": solids_list,
+        }
+    raise HTTPException(status_code=422, detail=f"CAD validation not implemented for family: {design.family}")
+
+
+@app.get("/api/v1/gear/validate")
+def validate_gear_pair():
+    """Validate the gear mesh for a spur_gear_pair project."""
+    from . import cad_engine
+    design = store.load()
+    if design.family != "spur_gear_pair":
+        raise HTTPException(status_code=422, detail="Gear validation requires spur_gear_pair family.")
+    p_comp, g_comp = design.components
+    center_distance = design.requirements.module_mm * (p_comp.teeth + g_comp.teeth) / 2.0
+    result = cad_engine.validate_gear_mesh(
+        p_comp.teeth,
+        g_comp.teeth,
+        design.requirements.module_mm,
+        design.requirements.pressure_angle_deg,
+        center_distance,
+    )
+    return result.model_dump(mode="json")
 
 
 @app.get("/api/v1/export/stl")

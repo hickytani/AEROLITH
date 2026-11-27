@@ -41,6 +41,7 @@ class AssemblyRelationship(BaseModel):
         "concentric-packaging-stack", "mirrored-frame-rails", "crossmember-rail-geometric-overlap",
         "wheel-axle-reference-placement", "axle-reference-placement", "component-completeness-and-solid-validity",
         "packaging-association", "declared-envelope-containment",
+        "nominal-shaft-bearing-placement", "nominal-coupling-shaft-interface", "baseplate-housing-datum",
     ]
     component_ids: list[str]
     parameter_refs: list[str]
@@ -431,9 +432,167 @@ def _ev_assembly(design: VehicleDesign, solids: dict[str, cq.Workplane] | None =
     return AssemblyEvidence(family_id=design.family,family_schema_version=design.schema_version,assembly_id="vehicle-assembly",revision=design.revision,geometry_revision=design.revision,generator_version=VEHICLE_GENERATOR_VERSION,source_prompt=design.source_prompt,source_prompt_sha256=hashlib.sha256(design.source_prompt.encode("utf-8")).hexdigest() if design.source_prompt else None,requirements=requirements,overall_state=VerificationState.PARTIAL,hierarchy=hierarchy,components=component_rows,relationships=relationships,checks=checks,limitations=["Concept packaging only. Physical joints, fit, interference, structural integrity, range, dynamics, thermal behavior, safety, crashworthiness, regulatory compliance and manufacturing readiness are not verified."])
 
 
-def build_assembly_evidence(design: Design | VehicleDesign) -> dict[str, Any]:
+def _mechanical_assembly(design_obj) -> AssemblyEvidence:
+    """Build real assembly evidence for mechanical_assembly family."""
+    from .mechanical import (
+        MECHANICAL_GENERATOR_VERSION,
+        MechanicalDesign,
+        MechanicalRequirements,
+        mechanical_assembly_constraints,
+        mechanical_cad_validation,
+        mechanical_component_solids,
+    )
+
+    design: MechanicalDesign = design_obj
+    solids = mechanical_component_solids(design)
+    r = design.requirements
+
+    MECH_SUBSYSTEM = {
+        "baseplate": "structure",
+        "pillow_left": "bearing_housings",
+        "pillow_right": "bearing_housings",
+        "shaft": "drive",
+        "coupling": "drive",
+        "fasteners": "structure",
+    }
+
+    component_rows: list[AssemblyComponent] = []
+    for comp_id, solid in solids.items():
+        subsystem = MECH_SUBSYSTEM.get(comp_id, "structure")
+        component_rows.append(AssemblyComponent(
+            id=comp_id,
+            parent_id=subsystem,
+            parameter_refs=_mech_param_refs(comp_id),
+            placement={"kind": "baked_world_coords", "note": "geometry built in world frame; no separate transform"},
+            bounds_mm=_dims(solid),
+            geometry_valid=bool(solid.val().isValid()),
+            volume_mm3=float(solid.val().Volume()),
+        ))
+
+    constraints = mechanical_assembly_constraints(design)
+    relationships: list[AssemblyRelationship] = []
+    for c in constraints:
+        if "shaft" in c.id or "bearing" in c.id:
+            rel_kind = "nominal-shaft-bearing-placement"
+        elif "coupling" in c.id:
+            rel_kind = "nominal-coupling-shaft-interface"
+        else:
+            rel_kind = "baseplate-housing-datum"
+        relationships.append(AssemblyRelationship(
+            id=f"mech.{c.id}",
+            kind=rel_kind,
+            component_ids=[c.parent_id, c.child_id],
+            parameter_refs=_mech_params_for_constraint(c.id),
+            description=c.notes or f"{c.kind}: {c.parent_id} <-> {c.child_id} ({c.reference_feature})",
+            verification_state=VerificationState.PARTIAL,
+        ))
+
+    validation = mechanical_cad_validation(design)
+    checks: list[AssemblyCheck] = []
+    for sv in validation.solids:
+        checks.append(AssemblyCheck(
+            id=f"mech.solid.{sv.component_id}",
+            component_ids=[sv.component_id],
+            parameter_refs=_mech_param_refs(sv.component_id),
+            state=VerificationState.PASSED if (sv.is_valid and sv.has_positive_volume) else VerificationState.FAILED,
+            rule="Generated Open CASCADE solid must be valid, have positive finite volume, and lie within expected bounding box.",
+            expected={"is_valid": True, "volume_mm3": "> 0"},
+            observed={"is_valid": sv.is_valid, "volume_mm3": sv.volume_mm3, "dimensions_mm": sv.dimensions_mm},
+            units="mm, mm^3",
+            evidence=["Measured generated CadQuery solid for this revision."],
+            limitations=["Solid validity does not prove structural integrity, fit or manufacturing suitability."],
+        ))
+
+    solids_ok = all(row.geometry_valid and row.volume_mm3 > 0 for row in component_rows)
+    checks.append(AssemblyCheck(
+        id="mech.assembly.all-solids-valid",
+        component_ids=[row.id for row in component_rows],
+        parameter_refs=["baseplate_length_mm", "baseplate_width_mm", "shaft_diameter_mm", "shaft_length_mm",
+                        "housing_center_height_mm", "housing_width_mm", "coupling_outer_diameter_mm"],
+        state=VerificationState.PASSED if solids_ok else VerificationState.FAILED,
+        rule="All mechanical assembly components must yield valid OCCT solids with positive volume.",
+        expected={"all_valid": True},
+        observed={"all_valid": solids_ok, "component_count": len(component_rows)},
+        units="mm, mm^3",
+        evidence=["Inspected each generated solid in the mechanical assembly."],
+        limitations=["Solid validity does not prove structural adequacy, bearing fit, keyway tolerances, or geometric interferences."],
+    ))
+
+    subsystem_ids = sorted({row.parent_id for row in component_rows})
+    hierarchy = [
+        AssemblyHierarchyNode(id="mechanical-assembly", kind="assembly"),
+        *(AssemblyHierarchyNode(id=sid, parent_id="mechanical-assembly", kind="subsystem") for sid in subsystem_ids),
+        *(AssemblyHierarchyNode(id=row.id, parent_id=row.parent_id, kind="component") for row in component_rows),
+    ]
+    requirements_trace = {
+        f: {"canonical_target": f"requirements.{f}", "value": getattr(r, f), "unit": _mech_unit(f), "source": "user_or_default"}
+        for f in MechanicalRequirements.model_fields
+    }
+
+    return AssemblyEvidence(
+        family_id=design.family,
+        family_schema_version=design.schema_version,
+        assembly_id="mechanical-assembly",
+        revision=design.revision,
+        geometry_revision=design.revision,
+        generator_version=MECHANICAL_GENERATOR_VERSION,
+        requirements=requirements_trace,
+        overall_state=VerificationState.PASSED if solids_ok else VerificationState.PARTIAL,
+        hierarchy=hierarchy,
+        components=component_rows,
+        relationships=relationships,
+        checks=checks,
+        limitations=[
+            "Parametric CadQuery geometry only. No FEA, fatigue, bearing life, GD&T, interference, or manufacturing validation.",
+            "Assembly constraints are nominal placements; no bolt pre-load, fit, or dynamic analysis.",
+        ],
+    )
+
+
+def _mech_param_refs(comp_id: str) -> list[str]:
+    MAP = {
+        "baseplate": ["baseplate_length_mm", "baseplate_width_mm", "baseplate_thickness_mm", "fastener_diameter_mm"],
+        "pillow_left": ["housing_center_height_mm", "housing_width_mm", "shaft_diameter_mm", "baseplate_length_mm"],
+        "pillow_right": ["housing_center_height_mm", "housing_width_mm", "shaft_diameter_mm", "baseplate_length_mm"],
+        "shaft": ["shaft_diameter_mm", "shaft_length_mm", "transmitted_torque_Nm"],
+        "coupling": ["coupling_outer_diameter_mm", "coupling_length_mm", "shaft_diameter_mm"],
+        "fasteners": ["fastener_diameter_mm", "baseplate_length_mm", "baseplate_width_mm"],
+    }
+    return MAP.get(comp_id, [])
+
+
+def _mech_params_for_constraint(constraint_id: str) -> list[str]:
+    if "shaft" in constraint_id:
+        return ["shaft_diameter_mm", "shaft_length_mm", "housing_center_height_mm"]
+    if "coupling" in constraint_id:
+        return ["coupling_outer_diameter_mm", "coupling_length_mm", "shaft_diameter_mm"]
+    if "housing" in constraint_id or "pillow" in constraint_id:
+        return ["housing_center_height_mm", "housing_width_mm", "baseplate_length_mm"]
+    return ["baseplate_length_mm", "baseplate_width_mm"]
+
+
+def _mech_unit(field: str) -> str:
+    if field.endswith("_mm"):
+        return "mm"
+    if field.endswith("_Nm"):
+        return "N·m"
+    if field.endswith("_N"):
+        return "N"
+    if field.endswith("_rpm"):
+        return "rpm"
+    if field.endswith("_kN"):
+        return "kN"
+    return ""
+
+
+def build_assembly_evidence(design) -> dict[str, Any]:
     payload = design.model_dump_json()
-    model = _cached_gear_assembly(payload) if design.family == "spur_gear_pair" else _cached_ev_assembly(payload)
+    if design.family == "spur_gear_pair":
+        model = _cached_gear_assembly(payload)
+    elif design.family == "mechanical_assembly":
+        model = _cached_mechanical_assembly(payload)
+    else:
+        model = _cached_ev_assembly(payload)
     return model.model_dump(mode="json")
 
 
@@ -445,3 +604,9 @@ def _cached_gear_assembly(payload: str) -> AssemblyEvidence:
 @lru_cache(maxsize=4)
 def _cached_ev_assembly(payload: str) -> AssemblyEvidence:
     return _ev_assembly(VehicleDesign.model_validate_json(payload))
+
+
+@lru_cache(maxsize=4)
+def _cached_mechanical_assembly(payload: str) -> AssemblyEvidence:
+    from .mechanical import MechanicalDesign
+    return _mechanical_assembly(MechanicalDesign.model_validate_json(payload))

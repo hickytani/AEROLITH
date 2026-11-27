@@ -37,6 +37,38 @@ GEAR_COMPONENT_PARAMETER_MAP = {
     },
 }
 
+# (canonical_field, unit, min_val, max_val, step)
+MECHANICAL_COMPONENT_PARAMETER_MAP: dict[str, dict[str, tuple]] = {
+    "baseplate": {
+        "baseplate_length_mm": ("baseplate_length_mm", "mm", 80.0, 1000.0, 5.0),
+        "baseplate_width_mm": ("baseplate_width_mm", "mm", 50.0, 600.0, 5.0),
+        "baseplate_thickness_mm": ("baseplate_thickness_mm", "mm", 4.0, 80.0, 1.0),
+    },
+    "pillow_left": {
+        "housing_center_height_mm": ("housing_center_height_mm", "mm", 20.0, 300.0, 2.0),
+        "housing_width_mm": ("housing_width_mm", "mm", 16.0, 200.0, 2.0),
+        "shaft_diameter_mm": ("shaft_diameter_mm", "mm", 8.0, 120.0, 1.0),
+    },
+    "pillow_right": {
+        "housing_center_height_mm": ("housing_center_height_mm", "mm", 20.0, 300.0, 2.0),
+        "housing_width_mm": ("housing_width_mm", "mm", 16.0, 200.0, 2.0),
+        "shaft_diameter_mm": ("shaft_diameter_mm", "mm", 8.0, 120.0, 1.0),
+    },
+    "shaft": {
+        "shaft_diameter_mm": ("shaft_diameter_mm", "mm", 8.0, 120.0, 1.0),
+        "shaft_length_mm": ("shaft_length_mm", "mm", 80.0, 1200.0, 10.0),
+        "transmitted_torque_Nm": ("transmitted_torque_Nm", "N·m", 0.1, 50000.0, 1.0),
+    },
+    "coupling": {
+        "coupling_outer_diameter_mm": ("coupling_outer_diameter_mm", "mm", 20.0, 250.0, 2.0),
+        "coupling_length_mm": ("coupling_length_mm", "mm", 12.0, 150.0, 2.0),
+        "shaft_diameter_mm": ("shaft_diameter_mm", "mm", 8.0, 120.0, 1.0),
+    },
+    "fasteners": {
+        "fastener_diameter_mm": ("fastener_diameter_mm", "mm", 4.0, 30.0, 1.0),
+    },
+}
+
 
 class ComponentEditPreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -59,6 +91,8 @@ def preview_component_edit(
     artifacts_dir: Path,
 ) -> dict[str, Any]:
     """Calculate downstream change-impact preview without mutating the canonical project."""
+    if current.family == "mechanical_assembly":
+        return _preview_mechanical_edit(current, component_id, parameters, artifacts_dir)
     if current.family != "spur_gear_pair":
         raise ValueError(f"Component parameter editing is not supported for family {current.family}.")
 
@@ -363,4 +397,146 @@ def gear_bom(design: Design) -> dict[str, Any]:
             "Bending stresses are calculated using Lewis formula (single-tooth tip load, Kv=1).",
             "This document is an engineering reference BOM, not a manufacturing purchase order.",
         ],
+    }
+
+
+def _preview_mechanical_edit(
+    current: Any,
+    component_id: str,
+    parameters: dict[str, float],
+    artifacts_dir: Path,
+) -> dict[str, Any]:
+    """Change-impact preview for mechanical_assembly family."""
+    from .mechanical import MechanicalDesign, mechanical_calculate
+
+    if not isinstance(current, MechanicalDesign):
+        # may be passed as generic Design — reparse
+        current = MechanicalDesign.model_validate(current.model_dump(mode="json"))
+
+    if component_id not in MECHANICAL_COMPONENT_PARAMETER_MAP:
+        raise ValueError(
+            f"Unknown component '{component_id}' for mechanical_assembly. "
+            f"Supported: {list(MECHANICAL_COMPONENT_PARAMETER_MAP.keys())}"
+        )
+
+    allowed_params = MECHANICAL_COMPONENT_PARAMETER_MAP[component_id]
+    unknown_keys = set(parameters) - set(allowed_params)
+    if unknown_keys:
+        raise ValueError(
+            f"Unsupported parameter(s) for '{component_id}': {', '.join(sorted(unknown_keys))}. "
+            f"Supported: {', '.join(sorted(allowed_params.keys()))}"
+        )
+
+    validation_errors: list[str] = []
+    canonical_edits: dict[str, float] = {}
+    parameter_changes: list[dict[str, Any]] = []
+
+    for param_name, proposed_val in parameters.items():
+        canonical_name, unit, min_val, max_val, step = allowed_params[param_name]
+        if not math.isfinite(proposed_val):
+            validation_errors.append(f"{param_name}: must be finite.")
+            continue
+        if proposed_val < min_val or proposed_val > max_val:
+            validation_errors.append(
+                f"{param_name}: {proposed_val} outside [{min_val}, {max_val}] {unit}."
+            )
+            continue
+        current_val = getattr(current.requirements, canonical_name, None)
+        canonical_edits[canonical_name] = proposed_val
+        parameter_changes.append({
+            "component_id": component_id,
+            "parameter": param_name,
+            "canonical_field": canonical_name,
+            "current_value": current_val,
+            "proposed_value": proposed_val,
+            "unit": unit,
+            "changed": current_val != proposed_val,
+        })
+
+    if validation_errors:
+        return {
+            "valid": False,
+            "lifecycle_state": "INVALID",
+            "component_id": component_id,
+            "current_revision": current.revision,
+            "target_revision": current.revision + 1,
+            "errors": validation_errors,
+            "parameter_changes": parameter_changes,
+            "dependent_changes": [],
+            "affected_components": [],
+            "stale_artifacts": [],
+            "design_mutated": False,
+        }
+
+    # Build candidate in-memory
+    candidate = current.model_copy(deep=True)
+    for key, val in canonical_edits.items():
+        setattr(candidate.requirements, key, val)
+
+    try:
+        candidate = MechanicalDesign.model_validate(candidate.model_dump(mode="json"))
+    except (ValueError, ValidationError) as exc:
+        return {
+            "valid": False,
+            "lifecycle_state": "INVALID",
+            "component_id": component_id,
+            "current_revision": current.revision,
+            "target_revision": current.revision + 1,
+            "errors": [str(exc)],
+            "parameter_changes": parameter_changes,
+            "dependent_changes": [],
+            "affected_components": [],
+            "stale_artifacts": [],
+            "design_mutated": False,
+        }
+
+    current_calc = mechanical_calculate(current)
+    candidate_calc = mechanical_calculate(candidate)
+
+    dependent_changes: list[dict[str, Any]] = []
+    watch = [
+        ("shaft_power_W", "Shaft power", "W", "{:.1f}"),
+        ("shaft_shear_stress_MPa", "Shaft shear stress τ", "MPa", "{:.2f}"),
+        ("bearing_life_L10_Mrev", "Bearing L10 life", "Mrev", "{:.1f}"),
+        ("angular_velocity_rad_s", "Angular velocity", "rad/s", "{:.2f}"),
+    ]
+    for field_name, label, unit, fmt in watch:
+        old_val = current_calc.get(field_name)
+        new_val = candidate_calc.get(field_name)
+        if old_val is not None and new_val is not None and abs(new_val - old_val) > 1e-9:
+            dependent_changes.append({
+                "parameter": field_name, "label": label,
+                "current_value": old_val, "proposed_value": new_val,
+                "unit": unit, "delta": new_val - old_val,
+                "formatted_current": fmt.format(old_val),
+                "formatted_proposed": fmt.format(new_val),
+            })
+
+    # Determine affected components based on what changed
+    affected: set[str] = {component_id}
+    if "shaft_diameter_mm" in canonical_edits:
+        affected |= {"pillow_left", "pillow_right", "shaft", "coupling"}
+    if "shaft_length_mm" in canonical_edits:
+        affected |= {"shaft", "pillow_left", "pillow_right"}
+    if "baseplate_length_mm" in canonical_edits or "baseplate_width_mm" in canonical_edits:
+        affected |= {"baseplate", "pillow_left", "pillow_right", "fasteners"}
+    if "coupling_outer_diameter_mm" in canonical_edits or "coupling_length_mm" in canonical_edits:
+        affected |= {"coupling"}
+
+    return {
+        "valid": True,
+        "lifecycle_state": "VALIDATED",
+        "component_id": component_id,
+        "current_revision": current.revision,
+        "target_revision": current.revision + 1,
+        "errors": [],
+        "parameter_changes": parameter_changes,
+        "dependent_changes": dependent_changes,
+        "affected_components": sorted(affected),
+        "stale_artifacts": ["assembly-step", "assembly-stl", "engineering-report"],
+        "design_mutated": False,
+        "verification_summary": {
+            "shaft_stress": f"Shaft shear stress: {candidate_calc.get('shaft_shear_stress_MPa', 'unknown')} MPa (Lewis formula, no fatigue or Kt)",
+            "bearing_life": f"L10 bearing life: {candidate_calc.get('bearing_life_L10_Mrev', 'unknown')} Mrev (Palmgren C10 estimate, requires validated C rating)",
+        },
     }

@@ -115,7 +115,7 @@ def test_ev_prompt_review_acceptance_regenerates_traceable_concept_assembly(tmp_
     project = committed_response.json()
     assert project["revision"] == initial["revision"] + 1
     assert project["source_prompt"] == EV_PROMPT
-    assert len(project["derived"]["components"]) == 27
+    assert len(project["derived"]["components"]) == 31
     assert project["verification"]["requirement_component_traceability"]["state"] == "PASSED"
     assert project["verification"]["mechanical_interfaces"]["state"] == "PARTIAL"
     assert project["verification"]["range_sizing"]["state"] == "UNKNOWN"

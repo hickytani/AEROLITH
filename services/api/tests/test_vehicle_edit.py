@@ -33,7 +33,7 @@ def test_vehicle_edit_regenerates_dependent_geometry_and_records_revision_and_ev
     assert changed["history"][-1]["revision"] == initial["revision"]
     assert changed["requirements"]["wheelbase_mm"]["value"] == 2700
     assert changed["requirements"]["wheelbase_mm"]["source"] == "USER_PROVIDED"
-    assert changed["edit_result"]["regenerated_components"] and len(changed["edit_result"]["regenerated_components"]) == 27
+    assert changed["edit_result"]["regenerated_components"] and len(changed["edit_result"]["regenerated_components"]) == 31
     assert changed["verification"]["wheel_axle_placement"]["state"] == "PASSED"
     assert changed["verification"]["frame_dimensions"]["state"] == "PASSED"
     assert changed["verification"]["mechanical_interfaces"]["state"] == "PARTIAL"
@@ -184,7 +184,7 @@ def test_equivalent_inputs_generate_equivalent_cad_and_step_reopens(client,tmp_p
     path=tmp_path/"vehicle.step";path.write_bytes(step.content)
     reopened=cq.importers.importStep(str(path))
     solids=reopened.solids().vals()
-    assert len(solids)==27
+    assert len(solids)==31
     assert all(item.isValid() and item.Volume()>0 for item in solids)
     assert step.headers["x-design-revision"]==str(initial["revision"])
     assert step.headers["x-generator-version"]=="cq-ev-envelope-0.2"
