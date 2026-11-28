@@ -1,0 +1,76 @@
+{
+  "id": "integ_test_mech_01",
+  "family": "mechanical_assembly",
+  "schema_version": "1.0",
+  "revision": 1,
+  "updated_at": "2026-11-28T08:51:09.643787+00:00",
+  "material_id": "aisi_1045_steel",
+  "requirements": {
+    "baseplate_length_mm": 220.0,
+    "baseplate_width_mm": 120.0,
+    "baseplate_thickness_mm": 14.0,
+    "shaft_diameter_mm": 24.0,
+    "shaft_length_mm": 240.0,
+    "housing_center_height_mm": 48.0,
+    "housing_width_mm": 36.0,
+    "coupling_outer_diameter_mm": 56.0,
+    "coupling_length_mm": 34.0,
+    "fastener_diameter_mm": 10.0,
+    "transmitted_torque_Nm": 35.0,
+    "radial_load_N": 650.0,
+    "speed_rpm": 1200.0,
+    "bearing_dynamic_load_C_kN": 14.0,
+    "bearing_static_load_C0_kN": null
+  },
+  "assumptions": [
+    "Simply supported shaft span between twin pillow-block bearing centers (80% of baseplate length).",
+    "Mid-span concentrated radial load and uniform steady torque; dynamic shock factor K_a = 1.0.",
+    "Fasteners modeled as simplified cylindrical bolt envelopes in shear.",
+    "No weldment, thermal expansion, or bolted-joint preload analysis is performed."
+  ],
+  "components": [
+    {
+      "id": "baseplate",
+      "name": "Mounting Baseplate",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "pillow_left",
+      "name": "Left Pillow Block",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "pillow_right",
+      "name": "Right Pillow Block",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "shaft",
+      "name": "Drive Shaft",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "coupling",
+      "name": "Flanged Coupling",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "fasteners",
+      "name": "Mounting Fasteners (x4)",
+      "visible": true,
+      "material_id": null
+    }
+  ],
+  "status": {
+    "geometry": "CALCULATED",
+    "mechanics": "CALCULATED",
+    "fatigue": "UNKNOWN"
+  },
+  "source_prompt": null,
+  "history": []
+}

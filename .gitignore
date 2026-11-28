@@ -12,6 +12,7 @@ __pycache__/
 artifacts/*
 !artifacts/.gitkeep
 data/project.json
+data/projects/local-*.json
 .local-models/
 data/models/
 data/learning/raw-traces/
