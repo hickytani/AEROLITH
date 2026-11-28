@@ -1,12 +1,56 @@
-"""BOM-based engineering cost estimation with explicit price provenance."""
+"""BOM-based engineering cost estimation with configurable processes, wastage, labour, overheads, and price provenance."""
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from .materials import get_material
+
+ManufacturingProcess = Literal[
+    "cnc_milling",
+    "turning",
+    "drilling",
+    "sheet_metal_cutting",
+    "bending",
+    "welding",
+    "casting",
+    "additive_manufacturing",
+    "gear_hobbing",
+]
+
+PROCESS_DEFAULT_RATES_INR_HR: dict[str, float] = {
+    "cnc_milling": 950.0,
+    "turning": 750.0,
+    "drilling": 550.0,
+    "sheet_metal_cutting": 1100.0,
+    "bending": 650.0,
+    "welding": 700.0,
+    "casting": 1200.0,
+    "additive_manufacturing": 1400.0,
+    "gear_hobbing": 1050.0,
+}
+
+
+class PurchasedOverride(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    unit_price_inr: float = Field(gt=0)
+    supplier_ref: str = Field(default="User-configured supplier", max_length=120)
+
+
+class CostingConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    batch_size: int = Field(default=1, ge=1, le=100000)
+    currency: str = Field(default="INR", min_length=3, max_length=6)
+    wastage_pct: float = Field(default=10.0, ge=0.0, le=60.0)
+    overhead_pct: float = Field(default=12.0, ge=0.0, le=100.0)
+    assembly_labour_hours: float = Field(default=1.0, ge=0.0, le=1000.0)
+    labour_rate_inr_per_hr: float = Field(default=450.0, gt=0.0, le=50000.0)
+    process_type: ManufacturingProcess = "cnc_milling"
+    custom_material_rate_inr_per_kg: float | None = Field(default=None, gt=0)
+    custom_machining_rate_inr_per_hr: float | None = Field(default=None, gt=0)
+    purchased_overrides: dict[str, PurchasedOverride] = Field(default_factory=dict)
 
 
 class CostLineItem(BaseModel):
@@ -16,7 +60,11 @@ class CostLineItem(BaseModel):
     quantity: int = Field(ge=1)
     material_id: str | None = None
     estimated_mass_kg: float | None = None
+    manufacturing_category: str = "machined"
+    classification: Literal["manufactured", "purchased"] = "manufactured"
+    supplier_ref: str | None = None
     material_cost_inr: float
+    wastage_cost_inr: float = 0.0
     machining_cost_inr: float
     purchased_cost_inr: float
     setup_amortized_inr: float
@@ -34,12 +82,16 @@ class CostEstimate(BaseModel):
     family_id: str
     revision: int
     currency: str = "INR"
+    process_type: str = "cnc_milling"
     batch_size: int = Field(ge=1)
     line_items: list[CostLineItem]
     material_subtotal_inr: float
+    wastage_subtotal_inr: float = 0.0
     machining_subtotal_inr: float
     purchased_subtotal_inr: float
     setup_overhead_inr: float
+    labour_cost_inr: float = 0.0
+    overhead_cost_inr: float = 0.0
     unit_cost_inr: float
     batch_total_inr: float
     assumptions: list[str]
@@ -51,10 +103,35 @@ def estimate_project_cost(
     batch_size: int = 1,
     custom_material_rate_inr_per_kg: float | None = None,
     custom_machining_rate_inr_per_hr: float = 850.0,
+    config: CostingConfig | None = None,
 ) -> CostEstimate:
     """Compute a reproducible BOM-based cost breakdown for any implemented family."""
-    if batch_size < 1:
-        raise ValueError("batch_size must be >= 1.")
+    if config is not None:
+        batch_size = config.batch_size
+        custom_material_rate_inr_per_kg = config.custom_material_rate_inr_per_kg
+        shop_rate = (
+            config.custom_machining_rate_inr_per_hr
+            if config.custom_machining_rate_inr_per_hr is not None
+            else PROCESS_DEFAULT_RATES_INR_HR.get(config.process_type, 850.0)
+        )
+        wastage_frac = config.wastage_pct / 100.0
+        overhead_frac = config.overhead_pct / 100.0
+        labour_hrs = config.assembly_labour_hours
+        labour_rate = config.labour_rate_inr_per_hr
+        currency = config.currency
+        process_type = config.process_type
+        overrides = config.purchased_overrides
+    else:
+        if batch_size < 1:
+            raise ValueError("batch_size must be >= 1.")
+        shop_rate = custom_machining_rate_inr_per_hr
+        wastage_frac = 0.0
+        overhead_frac = 0.0
+        labour_hrs = 0.0
+        labour_rate = 450.0
+        currency = "INR"
+        process_type = "cnc_milling"
+        overrides = {}
 
     mat_id = getattr(design, "material_id", None) or "aisi_1045_steel"
     try:
@@ -69,28 +146,28 @@ def estimate_project_cost(
     if design.family == "spur_gear_pair":
         req = design.requirements
         for comp in design.components:
-            pitch_r_m = (req.module_mm * comp.teeth / 2.0) / 1000.0
             width_m = req.face_width_mm / 1000.0
-            # Approximate blank volume (OD cylinder minus bore)
             outer_r_m = (req.module_mm * (comp.teeth + 2) / 2.0) / 1000.0
             bore_mm = comp.bore_diameter_mm or req.bore_diameter_mm or max(4.0, req.module_mm * 2.0)
             bore_r_m = (bore_mm / 2.0) / 1000.0
             vol_m3 = max(1e-7, math.pi * (outer_r_m ** 2 - bore_r_m ** 2) * width_m)
             mass_kg = vol_m3 * mat.density_kg_m3
-            # Blank stock allowance 1.25x
-            mat_cost = round(mass_kg * 1.25 * rate_per_kg, 2)
-            # Turning + gear hobbing time estimate (hours)
+            base_mat_cost = round(mass_kg * 1.25 * rate_per_kg, 2)
+            wastage_cost = round(base_mat_cost * wastage_frac, 2)
             cycle_hr = 0.35 + 0.008 * comp.teeth + 0.003 * req.face_width_mm
-            mach_cost = round(cycle_hr * custom_machining_rate_inr_per_hr, 2)
+            mach_cost = round(cycle_hr * shop_rate, 2)
             setup_amort = round(1200.0 / batch_size, 2)
-            unit_tot = round(mat_cost + mach_cost + setup_amort, 2)
+            unit_tot = round(base_mat_cost + wastage_cost + mach_cost + setup_amort, 2)
             items.append(CostLineItem(
                 component_id=comp.id,
                 component_name=comp.name,
                 quantity=1,
                 material_id=mat.id,
                 estimated_mass_kg=round(mass_kg, 4),
-                material_cost_inr=mat_cost,
+                manufacturing_category="gear_hobbing" if process_type == "cnc_milling" else process_type,
+                classification="manufactured",
+                material_cost_inr=base_mat_cost,
+                wastage_cost_inr=wastage_cost,
                 machining_cost_inr=mach_cost,
                 purchased_cost_inr=0.0,
                 setup_amortized_inr=setup_amort,
@@ -98,102 +175,128 @@ def estimate_project_cost(
                 line_total_inr=round(unit_tot * batch_size, 2),
                 price_provenance=rate_provenance,
                 confidence="medium" if custom_material_rate_inr_per_kg is not None else "low",
-                notes=f"Hobbed spur gear blank ({comp.teeth}T, m={req.module_mm}mm); 1.25x stock factor.",
+                notes=f"Gear blank ({comp.teeth}T, m={req.module_mm}mm); 1.25x stock factor.",
             ))
 
     elif design.family == "mechanical_assembly":
         req = design.requirements
         specs = [
-            ("baseplate", "Mounting Baseplate", 1,
+            ("baseplate", "Mounting Baseplate", 1, "milling_drilling", "manufactured",
              (req.baseplate_length_mm * req.baseplate_width_mm * req.baseplate_thickness_mm) * 1e-9, 0.45, 0.0, "Milled & drilled plate"),
-            ("pillow_left", "Left Pillow Block", 1,
+            ("pillow_left", "Left Pillow Block", 1, "machined_with_insert", "manufactured",
              (req.housing_width_mm * req.housing_center_height_mm * req.shaft_diameter_mm * 1.7) * 1e-9, 0.75, 450.0, "Machined housing + insert bearing allowance"),
-            ("pillow_right", "Right Pillow Block", 1,
+            ("pillow_right", "Right Pillow Block", 1, "machined_with_insert", "manufactured",
              (req.housing_width_mm * req.housing_center_height_mm * req.shaft_diameter_mm * 1.7) * 1e-9, 0.75, 450.0, "Machined housing + insert bearing allowance"),
-            ("shaft", "Drive Shaft", 1,
+            ("shaft", "Drive Shaft", 1, "turning", "manufactured",
              math.pi * (req.shaft_diameter_mm / 2000.0) ** 2 * (req.shaft_length_mm / 1000.0), 0.40, 0.0, "Turned ground shaft"),
-            ("coupling", "Flanged Coupling", 1,
+            ("coupling", "Flanged Coupling", 1, "turning_drilling", "manufactured",
              math.pi * ((req.coupling_outer_diameter_mm / 2000.0) ** 2 - (req.shaft_diameter_mm / 2000.0) ** 2) * (req.coupling_length_mm / 1000.0), 0.55, 0.0, "Turned & bored coupling"),
-            ("fasteners", "Mounting Fasteners (x4)", 4,
+            ("fasteners", "Mounting Fasteners (x4)", 4, "standard_hardware", "purchased",
              0.000015, 0.0, 35.0, "Standard M-series hex bolts (purchased hardware)"),
         ]
-        for cid, cname, qty, vol_m3, cycle_hr, purchased_unit, note in specs:
+        for cid, cname, qty, mcat, cls, vol_m3, cycle_hr, purchased_unit, note in specs:
+            ov = overrides.get(cid)
+            sup_ref = ov.supplier_ref if ov else None
+            eff_purch = ov.unit_price_inr if ov else purchased_unit
+            eff_prov = "user-entered" if ov else rate_provenance
+
             mass_kg = vol_m3 * mat.density_kg_m3
             mat_cost = round(mass_kg * 1.2 * rate_per_kg, 2) if purchased_unit == 0 else 0.0
-            mach_cost = round(cycle_hr * custom_machining_rate_inr_per_hr, 2) if cycle_hr > 0 else 0.0
+            wastage_cost = round(mat_cost * wastage_frac, 2)
+            mach_cost = round(cycle_hr * shop_rate, 2) if cycle_hr > 0 else 0.0
             setup_amort = round((900.0 / batch_size) if cycle_hr > 0 else 0.0, 2)
-            unit_tot = round(mat_cost + mach_cost + purchased_unit + setup_amort, 2)
+            unit_tot = round(mat_cost + wastage_cost + mach_cost + eff_purch + setup_amort, 2)
             items.append(CostLineItem(
                 component_id=cid,
                 component_name=cname,
                 quantity=qty,
                 material_id=mat.id if purchased_unit == 0 else None,
                 estimated_mass_kg=round(mass_kg * qty, 4),
+                manufacturing_category=mcat,
+                classification=cls,
+                supplier_ref=sup_ref,
                 material_cost_inr=round(mat_cost * qty, 2),
+                wastage_cost_inr=round(wastage_cost * qty, 2),
                 machining_cost_inr=round(mach_cost * qty, 2),
-                purchased_cost_inr=round(purchased_unit * qty, 2),
+                purchased_cost_inr=round(eff_purch * qty, 2),
                 setup_amortized_inr=setup_amort,
                 unit_total_inr=round(unit_tot * qty, 2),
                 line_total_inr=round(unit_tot * qty * batch_size, 2),
-                price_provenance=rate_provenance,
-                confidence="low",
+                price_provenance=eff_prov,
+                confidence="medium" if ov else "low",
                 notes=note,
             ))
 
     else:
-        # electric_vehicle conceptual packaging BOM cost estimate
         from .automotive import vehicle_calculate
         calc = vehicle_calculate(design)
         pack_kwh = calc.get("estimated_battery_capacity_kWh", 40.0)
         ev_items = [
-            ("chassis-frame", "Ladder Chassis & Crossmembers", 1, 85.0, 85.0 * 120.0, 6500.0, 0.0, "Welded steel/aluminum frame estimate"),
-            ("battery-pack", f"Battery Pack ({pack_kwh:.1f} kWh est.)", 1, pack_kwh * 6.5, 0.0, 1500.0, round(pack_kwh * 11500.0, 2), "Cell pack estimate (~INR 11,500/kWh illustrative)"),
-            ("propulsion-unit", "Traction Motor, Inverter & Reduction Drive", 1, 48.0, 0.0, 1200.0, 68000.0, "Purchased e-axle powertrain subsystem estimate"),
-            ("wheels-and-suspension", "4x Wheels, Tires, Hubs & Suspension Links", 4, 22.0, 0.0, 400.0, 11500.0, "Corner module estimate per wheel"),
-            ("body-shell", "Conceptual Body Envelope", 1, 140.0, 140.0 * 320.0, 12000.0, 0.0, "Formed/composite shell rough order of magnitude"),
+            ("chassis-frame", "Ladder Chassis & Crossmembers", 1, "welding_forming", "manufactured", 85.0, 85.0 * 120.0, 6500.0, 0.0, "Welded steel/aluminum frame estimate"),
+            ("battery-pack", f"Battery Pack ({pack_kwh:.1f} kWh est.)", 1, "battery_assembly", "purchased", pack_kwh * 6.5, 0.0, 1500.0, round(pack_kwh * 11500.0, 2), "Cell pack estimate (~INR 11,500/kWh illustrative)"),
+            ("propulsion-unit", "Traction Motor, Inverter & Reduction Drive", 1, "e_axle_assembly", "purchased", 48.0, 0.0, 1200.0, 68000.0, "Purchased e-axle powertrain subsystem estimate"),
+            ("wheels-and-suspension", "4x Wheels, Tires, Hubs, Brakes & Suspension", 4, "corner_module", "purchased", 22.0, 0.0, 400.0, 12500.0, "Corner module estimate per wheel including brake rotor"),
+            ("body-shell", "Conceptual Body Envelope", 1, "sheet_metal_composite", "manufactured", 140.0, 140.0 * 320.0, 12000.0, 0.0, "Formed/composite shell rough order of magnitude"),
         ]
-        for cid, cname, qty, unit_mass, mat_c, mach_c, purch_c, note in ev_items:
+        for cid, cname, qty, mcat, cls, unit_mass, mat_c, mach_c, purch_c, note in ev_items:
+            ov = overrides.get(cid)
+            eff_purch = ov.unit_price_inr if ov else purch_c
+            wastage_c = round(mat_c * wastage_frac, 2)
             setup_amort = round(3500.0 / batch_size, 2)
-            unit_tot = round((mat_c + mach_c + purch_c) * qty + setup_amort, 2)
+            unit_tot = round((mat_c + wastage_c + mach_c + eff_purch) * qty + setup_amort, 2)
             items.append(CostLineItem(
                 component_id=cid,
                 component_name=cname,
                 quantity=qty,
                 material_id=mat.id if mat_c > 0 else None,
                 estimated_mass_kg=round(unit_mass * qty, 2),
+                manufacturing_category=mcat,
+                classification=cls,
+                supplier_ref=ov.supplier_ref if ov else None,
                 material_cost_inr=round(mat_c * qty, 2),
+                wastage_cost_inr=round(wastage_c * qty, 2),
                 machining_cost_inr=round(mach_c * qty, 2),
-                purchased_cost_inr=round(purch_c * qty, 2),
+                purchased_cost_inr=round(eff_purch * qty, 2),
                 setup_amortized_inr=setup_amort,
                 unit_total_inr=unit_tot,
                 line_total_inr=round(unit_tot * batch_size, 2),
-                price_provenance="illustrative-estimate",
-                confidence="low",
+                price_provenance="user-entered" if ov else "illustrative-estimate",
+                confidence="medium" if ov else "low",
                 notes=note,
             ))
 
     mat_sub = round(sum(i.material_cost_inr for i in items), 2)
+    wastage_sub = round(sum(i.wastage_cost_inr for i in items), 2)
     mach_sub = round(sum(i.machining_cost_inr for i in items), 2)
     purch_sub = round(sum(i.purchased_cost_inr for i in items), 2)
     setup_sub = round(sum(i.setup_amortized_inr for i in items), 2)
-    unit_total = round(sum(i.unit_total_inr for i in items), 2)
-    batch_total = round(sum(i.line_total_inr for i in items), 2)
+    labour_cost = round(labour_hrs * labour_rate, 2)
+    direct_unit = mat_sub + wastage_sub + mach_sub + purch_sub + setup_sub + labour_cost
+    overhead_cost = round(direct_unit * overhead_frac, 2)
+    unit_total = round(direct_unit + overhead_cost, 2)
+    batch_total = round(unit_total * batch_size, 2)
 
     return CostEstimate(
         project_id=design.id,
         family_id=design.family,
         revision=design.revision,
+        currency=currency,
+        process_type=process_type,
         batch_size=batch_size,
         line_items=items,
         material_subtotal_inr=mat_sub,
+        wastage_subtotal_inr=wastage_sub,
         machining_subtotal_inr=mach_sub,
         purchased_subtotal_inr=purch_sub,
         setup_overhead_inr=setup_sub,
+        labour_cost_inr=labour_cost,
+        overhead_cost_inr=overhead_cost,
         unit_cost_inr=unit_total,
         batch_total_inr=batch_total,
         assumptions=[
-            f"Material rate: INR {rate_per_kg:.2f}/kg ({mat.name}, source: {rate_provenance}).",
-            f"Shop machining rate: INR {custom_machining_rate_inr_per_hr:.2f}/hr.",
+            f"Material rate: {currency} {rate_per_kg:.2f}/kg ({mat.name}, source: {rate_provenance}).",
+            f"Shop rate ({process_type}): {currency} {shop_rate:.2f}/hr.",
+            f"Wastage: {wastage_frac*100:.1f}%; Overheads: {overhead_frac*100:.1f}%; Assembly labour: {labour_hrs:.1f}h @ {currency} {labour_rate:.0f}/hr.",
             f"Batch size: {batch_size} unit(s) for setup amortization.",
         ],
         disclaimer="Estimated manufacturing/ROM cost only. Not a live supplier quote; verify with vendor RFQ before procurement.",

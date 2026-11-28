@@ -26,8 +26,11 @@ from io import BytesIO
 
 from . import cad, store
 from . import artifacts as artifact_store
+from . import assessment as assessment_engine
 from . import assistant as assistant_engine
+from . import calc_framework
 from . import costing as costing_engine
+from . import domain_calcs as _domain_calcs  # registers calculation providers
 from . import materials as materials_lib
 from . import mechanical as mech_domain
 from . import orchestration as orch_engine
@@ -1202,21 +1205,93 @@ def report():
 @app.get("/api/v1/report.pdf")
 def report_pdf():
     design = store.load()
+    calc_rep = calc_framework.run_project_calculations(design)
+    assess_rep = assessment_engine.assess_project(design)
+    cost_rep = costing_engine.estimate_project_cost(design)
+
     if design.family == "electric_vehicle":
         output = BytesIO()
-        doc = SimpleDocTemplate(output,pagesize=letter,title=f"EV packaging note revision {design.revision}",author="AeroPKmech Studio")
-        styles=getSampleStyleSheet()
-        p=design.requirements
-        doc.build([Paragraph("Concept EV packaging note",styles["Title"]),Paragraph(f"Revision {design.revision} · all dimensions mm · conceptual CAD envelopes only",styles["Normal"]),Spacer(1,12),Paragraph("Specified requirements",styles["Heading2"]),Paragraph(html.escape(p.model_dump_json(indent=2)),styles["Code"]),Paragraph("Versioned parameter quantities",styles["Heading2"]),Paragraph(html.escape(json.dumps({key:value.model_dump(mode="json") for key,value in design.parameter_quantities.items()},indent=2)),styles["Code"]),Spacer(1,12),Paragraph("Limits",styles["Heading2"]),Paragraph("The range value is a target, not a calculation. No mass, structural, crash, thermal, regulatory, safety, or manufacturing verification is provided.",styles["BodyText"]),Paragraph("Assumptions",styles["Heading2"]),*[Paragraph(html.escape(item),styles["BodyText"]) for item in design.assumptions]])
-        path,metadata=artifact_store.publish(output.getvalue(),ARTIFACTS,design,"report","pdf",VEHICLE_GENERATOR_VERSION)
-        return FileResponse(path,media_type="application/pdf",filename=path.name,headers=artifact_headers(metadata,design.revision))
+        doc = SimpleDocTemplate(output, pagesize=letter, title=f"EV engineering report revision {design.revision}", author="AeroPKmech Studio")
+        styles = getSampleStyleSheet()
+        p = design.requirements
+        calc_rows = [["Calculation", "Value", "Unit", "Status"]] + [
+            [r.name, f"{r.value:.3f}" if r.value is not None else "N/A", r.unit, r.status]
+            for r in calc_rep.results
+        ]
+        check_rows = [["Check", "Status", "Observed"]] + [
+            [c.check_id, c.status.value, c.observed_value]
+            for c in assess_rep.checks
+        ]
+        story = [
+            Paragraph("AEROLITH - Electric Vehicle Packaging & Engineering Report", styles["Title"]),
+            Paragraph(f"Revision {design.revision} · Assessment: {assess_rep.overall_status.value} · Est. Unit Cost: {cost_rep.currency} {cost_rep.unit_cost_inr:,.2f}", styles["Normal"]),
+            Spacer(1, 10),
+            Paragraph("Calculated Quantities (Physics-Based Estimates)", styles["Heading2"]),
+            Table(calc_rows, colWidths=[210, 80, 60, 100]),
+            Spacer(1, 10),
+            Paragraph("Verification Assessment", styles["Heading2"]),
+            Table(check_rows, colWidths=[160, 90, 200]),
+            Spacer(1, 10),
+            Paragraph("Specified Requirements", styles["Heading2"]),
+            Paragraph(html.escape(p.model_dump_json(indent=2)), styles["Code"]),
+            Spacer(1, 10),
+            Paragraph("Limits & Assumptions", styles["Heading2"]),
+            Paragraph("target_range_km is a user target, not a calculated range. No structural, crash, thermal, or regulatory verification is claimed.", styles["BodyText"]),
+            *[Paragraph(f"- {html.escape(item)}", styles["BodyText"]) for item in design.assumptions],
+        ]
+        for t in story:
+            if isinstance(t, Table):
+                t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e9f0f3")), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b7c3cb")), ("PADDING", (0, 0), (-1, -1), 5)]))
+        doc.build(story)
+        path, metadata = artifact_store.publish(output.getvalue(), ARTIFACTS, design, "report", "pdf", VEHICLE_GENERATOR_VERSION)
+        return FileResponse(path, media_type="application/pdf", filename=path.name, headers=artifact_headers(metadata, design.revision))
+
+    if design.family == "mechanical_assembly":
+        output = BytesIO()
+        doc = SimpleDocTemplate(output, pagesize=letter, title=f"Mechanical assembly report revision {design.revision}", author="AeroPKmech Studio")
+        styles = getSampleStyleSheet()
+        calc_rows = [["Calculation", "Value", "Unit", "Status"]] + [
+            [r.name, f"{r.value:.3f}" if r.value is not None else "N/A", r.unit, r.status]
+            for r in calc_rep.results
+        ]
+        check_rows = [["Check", "Status", "Observed"]] + [
+            [c.check_id, c.status.value, c.observed_value]
+            for c in assess_rep.checks
+        ]
+        bom_rows = [["Component", "Qty", "Mass (kg)", "Unit Cost (INR)"]] + [
+            [item.component_name, str(item.quantity), f"{item.estimated_mass_kg or 0:.3f}", f"{item.unit_total_inr:,.2f}"]
+            for item in cost_rep.line_items
+        ]
+        story = [
+            Paragraph("AEROLITH - Mechanical Assembly Engineering Report", styles["Title"]),
+            Paragraph(f"Revision {design.revision} · Material: {design.material_id or 'Unspecified'} · Assessment: {assess_rep.overall_status.value}", styles["Normal"]),
+            Spacer(1, 10),
+            Paragraph("Engineering Calculations", styles["Heading2"]),
+            Table(calc_rows, colWidths=[210, 80, 60, 100]),
+            Spacer(1, 10),
+            Paragraph("Verification Assessment", styles["Heading2"]),
+            Table(check_rows, colWidths=[160, 90, 200]),
+            Spacer(1, 10),
+            Paragraph(f"BOM & Cost Estimate (Total: {cost_rep.currency} {cost_rep.unit_cost_inr:,.2f}/unit)", styles["Heading2"]),
+            Table(bom_rows, colWidths=[180, 40, 100, 130]),
+            Spacer(1, 10),
+            Paragraph("Assumptions & Limitations", styles["Heading2"]),
+            *[Paragraph(f"- {html.escape(item)}", styles["BodyText"]) for item in (*design.assumptions, *assess_rep.limitations)],
+        ]
+        for t in story:
+            if isinstance(t, Table):
+                t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e9f0f3")), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b7c3cb")), ("PADDING", (0, 0), (-1, -1), 5)]))
+        doc.build(story)
+        path, metadata = artifact_store.publish(output.getvalue(), ARTIFACTS, design, "report", "pdf", mech_domain.MECHANICAL_GENERATOR_VERSION)
+        return FileResponse(path, media_type="application/pdf", filename=path.name, headers=artifact_headers(metadata, design.revision))
+
     derived = derive(design)
     output = BytesIO()
     doc = SimpleDocTemplate(output, pagesize=letter, title=f"AeroPKmech revision {design.revision}", author="AeroPKmech Studio")
     styles = getSampleStyleSheet()
     story = [
         Paragraph(f"AeroPKmech - Engineering note ({artifact_store.REPORT_VERSION})", styles["Title"]),
-        Paragraph(f"Spur gear pair - revision {design.revision} - {design.updated_at}", styles["Normal"]),
+        Paragraph(f"Spur gear pair - revision {design.revision} - {design.updated_at} · Assessment: {assess_rep.overall_status.value}", styles["Normal"]),
         Spacer(1, 14),
         Paragraph("Requirements", styles["Heading2"]),
         Paragraph(" · ".join(f"{k}: {v}" for k, v in design.requirements.model_dump().items()), styles["BodyText"]),
@@ -1235,6 +1310,9 @@ def report_pdf():
             )
             for key, item in summarize(design).items()
         ],
+        Spacer(1, 10),
+        Paragraph(f"BOM & Cost Estimate (Unit: {cost_rep.currency} {cost_rep.unit_cost_inr:,.2f})", styles["Heading2"]),
+        *[Paragraph(f"- {html.escape(li.component_name)}: {li.unit_total_inr:,.2f} {cost_rep.currency}", styles["BodyText"]) for li in cost_rep.line_items],
         Spacer(1, 8),
         Paragraph(derived["geometry_note"], styles["BodyText"]),
         Spacer(1, 12),
@@ -1370,6 +1448,24 @@ def list_materials_endpoint():
     }
 
 
+@app.post("/api/v1/materials/custom", status_code=201)
+def register_custom_material_endpoint(body: materials_lib.CustomMaterialRequest):
+    spec = materials_lib.register_custom_material(body)
+    return spec.model_dump(mode="json")
+
+
+@app.get("/api/v1/project/calculations")
+def project_calculations_endpoint():
+    design = store.load()
+    return calc_framework.run_project_calculations(design).model_dump(mode="json")
+
+
+@app.get("/api/v1/project/assessment")
+def project_assessment_endpoint():
+    design = store.load()
+    return assessment_engine.assess_project(design).model_dump(mode="json")
+
+
 @app.post("/api/v1/project/material")
 def assign_project_material(body: MaterialAssignRequest):
     design = store.load()
@@ -1461,6 +1557,12 @@ def project_costing_endpoint(
         custom_material_rate_inr_per_kg=material_rate_inr_per_kg,
         custom_machining_rate_inr_per_hr=machining_rate_inr_per_hr,
     ).model_dump(mode="json")
+
+
+@app.post("/api/v1/project/costing")
+def project_costing_configured_endpoint(body: costing_engine.CostingConfig):
+    design = store.load()
+    return costing_engine.estimate_project_cost(design, config=body).model_dump(mode="json")
 
 
 @app.get("/api/v1/assistant/tools")

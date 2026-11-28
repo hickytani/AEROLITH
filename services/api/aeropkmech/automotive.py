@@ -747,11 +747,28 @@ def vehicle_calculate(design: VehicleDesign) -> dict:
     cruise_elec_power_kw = (cruise_tractive_force_n * v_cruise_mps) / (1000.0 * 0.88)
     estimated_cruise_range_km = (usable_energy_kwh / cruise_elec_power_kw) * 80.0 if cruise_elec_power_kw > 0 else 0.0
     cruise_pack_current_a = (cruise_elec_power_kw * 1000.0) / nominal_pack_voltage_v
+    # Series/parallel cell configuration (3.7 V nominal NMC cell, 50 Ah module cell)
+    series_cells = round(nominal_pack_voltage_v / 3.7)
+    parallel_strings = max(1, round(pack_capacity_ah / 50.0))
+    energy_consumption_wh_km = (cruise_elec_power_kw * 1000.0) / 80.0
+    grade_resistance_5pct_n = assumed_mass_kg * 9.81 * math.sin(math.atan(0.05))
     # Nominal drivetrain reduction 8.5:1 with 250 Nm motor torque -> wheel torque & tractive force
     assumed_motor_torque_nm = 250.0
     assumed_gear_reduction = 8.5
     wheel_torque_nm = assumed_motor_torque_nm * assumed_gear_reduction
     peak_tractive_force_n = wheel_torque_nm / (tire_r / 1000.0)
+    # Preliminary 0-60 km/h acceleration estimate (traction-capped at mu=0.85, F=m*a)
+    max_usable_tractive_n = min(peak_tractive_force_n * 0.88, 0.85 * assumed_mass_kg * 9.81)
+    est_accel_mps2 = max(0.5, max_usable_tractive_n / assumed_mass_kg)
+    est_0_60_kph_s = (60.0 / 3.6) / est_accel_mps2
+    # Preliminary braking estimate connected to brake_rotor_diameter_mm
+    rotor_r_mm = p.brake_rotor_diameter_mm.value / 2.0
+    rotor_inner_r_mm = min(rotor_r_mm * 0.65, 70.0)
+    brake_swept_area_cm2 = 4.0 * math.pi * (rotor_r_mm ** 2 - rotor_inner_r_mm ** 2) / 100.0
+    # Assumed nominal 4 MPa pad clamping over effective radius -> preliminary decel estimate
+    r_eff_m = ((rotor_r_mm + rotor_inner_r_mm) / 2.0) / 1000.0
+    prelim_brake_torque_nm = 4.0 * 0.40 * 8000.0 * r_eff_m
+    prelim_brake_decel_mps2 = min(0.95 * 9.81, (prelim_brake_torque_nm / (tire_r / 1000.0)) / assumed_mass_kg)
 
     return {
         "overall_length_mm":l,"overall_width_mm":w,"target_range_km":{"value":p.target_range_km.value,"status":"UNRESOLVED","meaning":"User target, not a calculated range"},
@@ -761,13 +778,23 @@ def vehicle_calculate(design: VehicleDesign) -> dict:
         "geometry_integrity":{"valid_solids":geometry_validity,"stable_component_identities":identities_valid,"expected_component_count":len(expected_ids),"generated_component_count":len(solids)},
         "estimated_battery_volume_L": round(pack_vol_liters, 2),
         "estimated_battery_capacity_kWh": round(gross_energy_kwh, 2),
+        "usable_battery_energy_kWh": round(usable_energy_kwh, 2),
         "nominal_pack_voltage_V": nominal_pack_voltage_v,
         "estimated_pack_capacity_Ah": round(pack_capacity_ah, 1),
+        "battery_series_cells": series_cells,
+        "battery_parallel_strings": parallel_strings,
+        "aerodynamic_drag_80kph_N": round(f_aero_n, 1),
+        "rolling_resistance_N": round(f_roll_n, 1),
+        "grade_resistance_5pct_N": round(grade_resistance_5pct_n, 1),
         "cruise_80kph_power_kW": round(cruise_elec_power_kw, 2),
         "cruise_pack_current_A": round(cruise_pack_current_a, 1),
+        "energy_consumption_Wh_per_km": round(energy_consumption_wh_km, 1),
         "estimated_cruise_range_km": round(estimated_cruise_range_km, 1),
         "assumed_wheel_torque_Nm": round(wheel_torque_nm, 1),
         "assumed_peak_tractive_force_N": round(peak_tractive_force_n, 1),
+        "estimated_0_60_kph_s": round(est_0_60_kph_s, 2),
+        "brake_rotor_swept_area_cm2": round(brake_swept_area_cm2, 1),
+        "preliminary_braking_decel_mps2": round(prelim_brake_decel_mps2, 2),
         "ev_calculation_assumptions": [
             "Battery pack energy uses 180 Wh/L pack-level volumetric density and 90% usable SOC.",
             "Cruise power at 80 km/h assumes mass=1650 kg, Cd=0.28, Crr=0.011, drivetrain efficiency=88%.",

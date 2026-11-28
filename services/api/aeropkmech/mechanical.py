@@ -44,6 +44,7 @@ class MechanicalRequirements(BaseModel):
     radial_load_N: float = Field(default=650.0, ge=0.0, le=500000.0)
     speed_rpm: float = Field(default=1200.0, gt=0.0, le=30000.0)
     bearing_dynamic_load_C_kN: float | None = Field(default=14.0, gt=0.0, le=1000.0)
+    bearing_static_load_C0_kN: float | None = Field(default=None, gt=0.0, le=2000.0)
 
     @model_validator(mode="after")
     def geometric_consistency(self) -> "MechanicalRequirements":
@@ -360,18 +361,36 @@ def mechanical_calculate(design: MechanicalDesign) -> dict[str, Any]:
     omega = 2.0 * math.pi * req.speed_rpm / 60.0
     transmitted_power_kW = (req.transmitted_torque_Nm * omega) / 1000.0
 
-    # Fastener shear stress (4 bolts sharing radial load)
+    # Fastener shear, tensile (overturning), and von Mises combined stress (4 bolts)
     bolt_area_mm2 = math.pi * (req.fastener_diameter_mm / 2.0) ** 2
     fastener_shear_MPa = req.radial_load_N / (4.0 * bolt_area_mm2)
+    fastener_tensile_MPa = (req.transmitted_torque_Nm * 1000.0) / (2.0 * req.baseplate_width_mm * 0.7 * bolt_area_mm2)
+    fastener_combined_MPa = math.sqrt(fastener_tensile_MPa ** 2 + 3.0 * fastener_shear_MPa ** 2)
 
-    # Bearing reaction & L10 life (ISO 281 basic rating life for ball bearings, p=3)
+    # DIN 6885 proportional parallel key check at coupling end (b ~ d/4, h ~ d/6, L_key = 0.8 * l_coup)
+    key_b_mm = max(2.0, req.shaft_diameter_mm / 4.0)
+    key_h_mm = max(2.0, req.shaft_diameter_mm / 6.0)
+    key_len_mm = max(8.0, req.coupling_length_mm * 0.8)
+    f_key_N = (2000.0 * req.transmitted_torque_Nm) / req.shaft_diameter_mm
+    key_shear_MPa = f_key_N / (key_b_mm * key_len_mm)
+    key_bearing_MPa = f_key_N / ((key_h_mm / 2.0) * key_len_mm)
+
+    # Coupling torque capacity (conservative 4-bolt flange shear at pitch radius 0.7 * D_coup/2)
+    bolt_circle_r_m = (0.7 * req.coupling_outer_diameter_mm / 2.0) / 1000.0
+    coupling_bolt_area_mm2 = math.pi * (max(4.0, req.fastener_diameter_mm * 0.6) / 2.0) ** 2
+    coupling_torque_capacity_Nm = 4.0 * 120.0 * coupling_bolt_area_mm2 * bolt_circle_r_m
+
+    # Bearing reaction & L10 life (ISO 281 basic rating life for ball bearings, p=3) & static safety (ISO 76)
     bearing_reaction_kN = (req.radial_load_N / 2.0) / 1000.0
     bearing_l10_hours: float | None = None
     if req.bearing_dynamic_load_C_kN is not None and bearing_reaction_kN > 0:
         l10_rev_millions = (req.bearing_dynamic_load_C_kN / bearing_reaction_kN) ** 3
         bearing_l10_hours = (l10_rev_millions * 1e6) / (60.0 * req.speed_rpm)
+    bearing_static_sf: float | None = None
+    if req.bearing_static_load_C0_kN is not None and bearing_reaction_kN > 0:
+        bearing_static_sf = req.bearing_static_load_C0_kN / bearing_reaction_kN
 
-    # Material-based Factor of Safety & Mass estimate
+    # Material-based Factor of Safety, Twist, Deflection, Sizing & Mass
     mat = None
     if design.material_id:
         try:
@@ -380,8 +399,24 @@ def mechanical_calculate(design: MechanicalDesign) -> dict[str, Any]:
             mat = None
 
     safety_factor: float | None = None
+    min_rec_shaft_d_mm: float | None = None
     if mat is not None and mat.yield_strength_MPa is not None and von_mises_MPa > 0:
         safety_factor = mat.yield_strength_MPa / von_mises_MPa
+        # Basic shaft sizing for target static SF = 1.5 (d_req = d * (1.5 / SF)^(1/3))
+        min_rec_shaft_d_mm = req.shaft_diameter_mm * ((1.5 / safety_factor) ** (1.0 / 3.0))
+
+    angle_of_twist_deg: float | None = None
+    midspan_deflection_mm: float | None = None
+    if mat is not None:
+        j_m4 = math.pi * (d_m ** 4) / 32.0
+        i_m4 = math.pi * (d_m ** 4) / 64.0
+        g_pa = (mat.shear_modulus_GPa if mat.shear_modulus_GPa is not None else mat.elastic_modulus_GPa / (2.0 * (1.0 + mat.poissons_ratio))) * 1e9
+        e_pa = mat.elastic_modulus_GPa * 1e9
+        shaft_len_m = req.shaft_length_mm / 1000.0
+        if g_pa > 0 and j_m4 > 0:
+            angle_of_twist_deg = math.degrees((req.transmitted_torque_Nm * shaft_len_m) / (g_pa * j_m4))
+        if e_pa > 0 and i_m4 > 0:
+            midspan_deflection_mm = ((req.radial_load_N * (span_m ** 3)) / (48.0 * e_pa * i_m4)) * 1000.0
 
     # Analytical volume estimate (cm^3) for baseplate + shaft + 2 housings + coupling
     vol_base_mm3 = req.baseplate_length_mm * req.baseplate_width_mm * req.baseplate_thickness_mm
@@ -397,9 +432,18 @@ def mechanical_calculate(design: MechanicalDesign) -> dict[str, Any]:
         "shaft_torsional_stress_MPa": round(tau_MPa, 4),
         "shaft_bending_stress_MPa": round(sigma_b_MPa, 4),
         "shaft_von_mises_stress_MPa": round(von_mises_MPa, 4),
+        "shaft_angle_of_twist_deg": round(angle_of_twist_deg, 4) if angle_of_twist_deg is not None else None,
+        "shaft_midspan_deflection_mm": round(midspan_deflection_mm, 5) if midspan_deflection_mm is not None else None,
+        "min_recommended_shaft_diameter_mm": round(min_rec_shaft_d_mm, 2) if min_rec_shaft_d_mm is not None else None,
+        "key_shear_stress_MPa": round(key_shear_MPa, 4),
+        "key_bearing_stress_MPa": round(key_bearing_MPa, 4),
+        "coupling_torque_capacity_Nm": round(coupling_torque_capacity_Nm, 2),
         "fastener_shear_stress_MPa": round(fastener_shear_MPa, 4),
+        "fastener_tensile_stress_MPa": round(fastener_tensile_MPa, 4),
+        "fastener_combined_stress_MPa": round(fastener_combined_MPa, 4),
         "bearing_reaction_kN": round(bearing_reaction_kN, 4),
         "bearing_l10_life_hours": round(bearing_l10_hours, 1) if bearing_l10_hours is not None else None,
+        "bearing_static_safety_factor": round(bearing_static_sf, 3) if bearing_static_sf is not None else None,
         "shaft_yield_safety_factor": round(safety_factor, 3) if safety_factor is not None else None,
         "material_id": mat.id if mat is not None else None,
         "material_name": mat.name if mat is not None else None,

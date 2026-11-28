@@ -85,14 +85,31 @@ def derive(design: Design) -> dict:
     pressure = math.radians(req.pressure_angle_deg)
     ratio = gear.teeth / pinion.teeth
 
-    # Tangential tooth load at operating pitch circle (N): F_t = 2000 * T1 / d1
+    # Tangential & radial tooth load at operating pitch circle (N): F_t = 2000 * T1 / d1, F_r = F_t * tan(alpha)
     tangential_load_N = (2000.0 * req.input_torque_Nm) / d1_val if d1_val > 0 else 0.0
+    radial_force_N = tangential_load_N * math.tan(pressure)
     y1 = lewis_form_factor(pinion.teeth, req.pressure_angle_deg)
     y2 = lewis_form_factor(gear.teeth, req.pressure_angle_deg)
     sigma_b1 = lewis_bending_stress(tangential_load_N, req.face_width_mm, req.module_mm, y1) if y1 is not None else None
     sigma_b2 = lewis_bending_stress(tangential_load_N, req.face_width_mm, req.module_mm, y2) if y2 is not None else None
     p_specs = component_geometry_specs(design, "pinion")
     g_specs = component_geometry_specs(design, "gear")
+
+    # Transverse contact ratio & undercut check (standard full-depth external spur pair)
+    rp1, rp2 = d1_val / 2.0, d2_val / 2.0
+    ra1, ra2 = rp1 + req.module_mm, rp2 + req.module_mm
+    rb1, rb2 = rp1 * math.cos(pressure), rp2 * math.cos(pressure)
+    cd_mm = ((d1 + d2) / 2).to(units.mm).magnitude
+    pb_mm = math.pi * req.module_mm * math.cos(pressure)
+    path_of_contact = (
+        math.sqrt(max(0.0, ra1 ** 2 - rb1 ** 2))
+        + math.sqrt(max(0.0, ra2 ** 2 - rb2 ** 2))
+        - cd_mm * math.sin(pressure)
+    )
+    contact_ratio = round(max(0.0, path_of_contact / pb_mm), 4) if pb_mm > 0 else 0.0
+    min_teeth_no_undercut = 2.0 / (math.sin(pressure) ** 2)
+    pinion_undercut_risk = pinion.teeth < min_teeth_no_undercut
+    gear_undercut_risk = gear.teeth < min_teeth_no_undercut
 
     # Optional material-dependent calculations: Hertzian contact stress, static yield SF, mass
     mat = None
@@ -139,10 +156,17 @@ def derive(design: Design) -> dict:
         "pressure_angle_deg": req.pressure_angle_deg,
         "pinion_outer_diameter_mm": req.module_mm * (pinion.teeth + 2),
         "gear_outer_diameter_mm": req.module_mm * (gear.teeth + 2),
+        "pinion_root_diameter_mm": req.module_mm * (pinion.teeth - 2.5),
+        "gear_root_diameter_mm": req.module_mm * (gear.teeth - 2.5),
         "output_speed_rpm": req.input_speed_rpm / ratio,
         "ideal_output_torque_Nm": req.input_torque_Nm * ratio,
         "bore_diameter_mm": bore_diameter_mm(design),
         "tangential_load_N": tangential_load_N,
+        "radial_force_N": round(radial_force_N, 3),
+        "contact_ratio": contact_ratio,
+        "pinion_undercut_risk": pinion_undercut_risk,
+        "gear_undercut_risk": gear_undercut_risk,
+        "min_teeth_no_undercut": round(min_teeth_no_undercut, 2),
         "pinion_lewis_form_factor": y1,
         "gear_lewis_form_factor": y2,
         "pinion_bending_stress_MPa": sigma_b1,

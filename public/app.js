@@ -2020,6 +2020,15 @@ let _pendingAction = null;
       if (data.purchased_subtotal_inr != null) {
         html += `<div class="cost-item"><span>Purchased parts</span><span>₹${data.purchased_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
+      if (data.wastage_subtotal_inr > 0) {
+        html += `<div class="cost-item"><span>Wastage</span><span>₹${data.wastage_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
+      if (data.labour_cost_inr > 0) {
+        html += `<div class="cost-item"><span>Assembly labour</span><span>₹${data.labour_cost_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
+      if (data.overhead_cost_inr > 0) {
+        html += `<div class="cost-item"><span>Overheads</span><span>₹${data.overhead_cost_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+      }
       if (Array.isArray(data.assumptions) && data.assumptions.length > 0) {
         html += `<p class="cost-disclaimer">${data.assumptions.join(' ')}</p>`;
       }
@@ -2029,6 +2038,42 @@ let _pendingAction = null;
       summaryEl.innerHTML = html;
     } catch (err) {
       summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Cost estimate failed: ${err.message}</p>`;
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  });
+})();
+
+// ── Prompt 3: Unified engineering assessment, calculations & recommendations ──
+(function initAssessmentPanel() {
+  const refreshBtn = byId('assessment-refresh');
+  const summaryEl = byId('assessment-summary');
+  if (!refreshBtn || !summaryEl) return;
+
+  refreshBtn.addEventListener('click', async () => {
+    refreshBtn.disabled = true;
+    summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Running calculations and assessment…</p>';
+    try {
+      const [assess, calcs] = await Promise.all([
+        request('/project/assessment'),
+        request('/project/calculations'),
+      ]);
+      let html = `<div class="cost-total">Status: ${assess.overall_status} (R${assess.revision})</div>`;
+      if (calcs?.summary) {
+        html += `<div class="cost-item"><span>Calculations</span><span>${calcs.summary.calculated}/${calcs.summary.total} calculated</span></div>`;
+      }
+      for (const chk of assess.checks || []) {
+        html += `<div class="cost-item"><span>${chk.check_id}</span><span>${chk.status}</span></div>`;
+        if (chk.failure_explanation) {
+          html += `<p class="cost-disclaimer" style="color:#812d26">${chk.failure_explanation}</p>`;
+        }
+      }
+      for (const rec of assess.recommendations || []) {
+        html += `<p class="cost-disclaimer"><b>Recommendation (${rec.component_id}):</b> ${rec.reason} Suggested ${rec.parameter}: ${rec.current_value} → ${rec.suggested_value} ${rec.unit}. ${rec.predicted_effect}</p>`;
+      }
+      summaryEl.innerHTML = html;
+    } catch (err) {
+      summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Assessment failed: ${err.message}</p>`;
     } finally {
       refreshBtn.disabled = false;
     }
