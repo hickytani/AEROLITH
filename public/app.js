@@ -1873,6 +1873,10 @@ let _pendingAction = null;
       fill();
       build();
       loadArtifacts(project.revision);
+      // Clear session on project switch — new project, new conversation context
+      sessionStorage.removeItem('aerolith_session_id');
+      // _sessionId is scoped inside initAIPanel — notify via custom event
+      window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: pid } }));
     } catch (err) {
       byId('error').textContent = `Could not activate project: ${err.message}`;
     }
@@ -1916,7 +1920,8 @@ let _pendingAction = null;
   const confirmNo = byId('ai-confirm-no');
   if (!log || !input || !sendBtn) return;
 
-  let _sessionId = null;
+  // Restore session from sessionStorage (survives page reload, cleared on project switch)
+  let _sessionId = sessionStorage.getItem('aerolith_session_id') || null;
 
   (async function loadModelPreflight() {
     try {
@@ -1951,7 +1956,10 @@ let _pendingAction = null;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
-      if (body.session_id) _sessionId = body.session_id;
+      if (body.session_id) {
+        _sessionId = body.session_id;
+        sessionStorage.setItem('aerolith_session_id', _sessionId);
+      }
       if (sessionBar) {
         const warn = body.stale_context_warning ? ' · Context refreshed for new revision' : '';
         sessionBar.textContent = `Rev ${body.revision} · ${body.family_id}${warn}`;
@@ -1982,25 +1990,35 @@ let _pendingAction = null;
   sendBtn.addEventListener('click', sendMessage);
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
 
+  // Clear session ID when user switches project
+  window.addEventListener('aerolith:project-switched', () => {
+    _sessionId = null;
+    sessionStorage.removeItem('aerolith_session_id');
+    if (sessionBar) sessionBar.textContent = 'Session cleared — new project loaded';
+  });
+
   if (confirmYes) {
     confirmYes.addEventListener('click', async () => {
       if (!_pendingAction || !project) return;
       confirmModal.hidden = true;
       if (statusEl) statusEl.textContent = 'Applying confirmed action…';
       try {
-        const body = await request('/assistant/confirm', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+        const confirmPayload = {
             action_type: _pendingAction.action_type,
             parameters: _pendingAction.parameters || {},
             expected_revision: project.revision,
-          }),
+          };
+          if (_sessionId) confirmPayload.session_id = _sessionId;
+          if (_pendingAction.description) confirmPayload.description = _pendingAction.description;
+          const body = await request('/assistant/confirm', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(confirmPayload),
         });
         project = body;
         fill();
         if (statusEl) statusEl.textContent = `Action applied. Now at revision ${project.revision}.`;
-        appendMsg('assistant', `Done. Design is now at revision ${project.revision}.`);
+        appendMsg('assistant', `Done. Design is now at revision ${project.revision}. ✅ Accepted`);
       } catch (err) {
         appendMsg('assistant', `Confirmation failed: ${err.message}`);
         if (statusEl) statusEl.textContent = '';
@@ -2010,10 +2028,27 @@ let _pendingAction = null;
     });
   }
   if (confirmNo) {
-    confirmNo.addEventListener('click', () => {
-      _pendingAction = null;
+    confirmNo.addEventListener('click', async () => {
       if (confirmModal) confirmModal.hidden = true;
-      appendMsg('assistant', 'Action cancelled.');
+      appendMsg('assistant', 'Action cancelled. ✕ Rejected');
+      // Record rejection in backend if we have an action and revision
+      if (_pendingAction && project) {
+        try {
+          const rejectPayload = {
+            action_type: _pendingAction.action_type,
+            parameters: _pendingAction.parameters || {},
+            expected_revision: project.revision,
+            description: `User rejected: ${_pendingAction.description || _pendingAction.action_type}`,
+          };
+          if (_sessionId) rejectPayload.session_id = _sessionId;
+          await request('/assistant/reject', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(rejectPayload),
+          });
+        } catch (_) { /* silent — rejection logging is best-effort */ }
+      }
+      _pendingAction = null;
     });
   }
 })();

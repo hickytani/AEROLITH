@@ -43,6 +43,17 @@ Submit a supported gear prompt or the two-seat EV prompt. Review source-tagged i
 - `GET /api/v1/model/status`, `POST /api/v1/components/explain`, and `POST /api/v1/project/change-impact` provide optional local model assistance and read-only component/change analysis
 - `/api/v1/learning/*` provides opt-in redacted trace capture, human review/curation, and split validation; capture is disabled by default
 - `/api/v1/models/registry*` provides checksummed candidate lifecycle, approval, activation, and rollback
+- `POST /api/v1/assistant/chat` — natural-language engineering assistant; pass `session_id` to continue a persistent conversation session
+- `POST /api/v1/assistant/confirm` — apply an approved mutating action with optimistic revision check (`409` on stale revision); records accepted decision in conversation session
+- `POST /api/v1/assistant/reject` — record a rejected modification proposal without altering the design; persists rejection in conversation session
+- `POST /api/v1/assistant/conversation/start` — create or resume a project-scoped conversation session
+- `GET /api/v1/assistant/conversation/{session_id}` — retrieve turns and proposal decisions for a session
+- `GET /api/v1/assistant/conversations` — list sessions for the active project
+- `POST /api/v1/assistant/classify-intent` — classify and extract entities from a natural-language request
+- `GET /api/v1/assistant/tools` — list registered engineering tools and allowlisted mutating actions
+- `GET /api/v1/assistant/model-preflight` — SLM availability and fallback status
+
+Conversation sessions are **disk-persistent** (stored in `data/conversations/{project_id}.json`) and survive backend restarts. Each project holds up to 5 sessions. All conversation files are written atomically. Session content is redacted of sensitive tokens before storage.
 
 PATCH errors use HTTP 422 with validation messages. Each accepted PATCH increments the revision and retains the prior full state in `history`.
 

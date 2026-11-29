@@ -1441,6 +1441,8 @@ class AssistantConfirmRequest(BaseModel):
     action_type: Literal["update_gear_parameters", "update_mechanical_parameters", "update_vehicle_parameters", "set_material", "initialize_project", "regenerate_cad", "accept_component_edit"]
     parameters: dict
     expected_revision: int = Field(ge=1)
+    session_id: str | None = Field(default=None, max_length=100)
+    description: str | None = Field(default=None, max_length=500)
 
 
 @app.get("/api/v1/materials")
@@ -1597,22 +1599,54 @@ def assistant_confirm_endpoint(body: AssistantConfirmRequest):
             detail=f"Revision conflict: expected {body.expected_revision}, current {design.revision}.",
             headers={"X-Design-Revision": str(design.revision)},
         )
+    result = None
     if body.action_type == "set_material":
-        return assign_project_material(
+        result = assign_project_material(
             MaterialAssignRequest(material_id=body.parameters["material_id"], expected_revision=body.expected_revision)
         )
-    if body.action_type == "update_mechanical_parameters":
-        return patch_mechanical_project(
+    elif body.action_type == "update_mechanical_parameters":
+        result = patch_mechanical_project(
             MechanicalEditRequest(expected_revision=body.expected_revision, **body.parameters)
         )
-    if body.action_type == "update_vehicle_parameters":
-        return edit_vehicle_project(
+    elif body.action_type == "update_vehicle_parameters":
+        result = edit_vehicle_project(
             VehicleParameterEditRequest(expected_revision=body.expected_revision, **body.parameters)
         )
-    if body.action_type in ("update_gear_parameters",):
+    elif body.action_type in ("update_gear_parameters",):
         edit_req = EditRequest(**body.parameters)
-        return edit_project(edit_req)
-    raise HTTPException(status_code=422, detail=f"Unknown action_type: '{body.action_type}'.")
+        result = edit_project(edit_req)
+    else:
+        raise HTTPException(status_code=422, detail=f"Unknown action_type: '{body.action_type}'.")
+
+    new_rev = result.get("revision") if isinstance(result, dict) else getattr(result, "revision", None)
+    ai_conv_engine.record_proposal_decision(
+        project_id=design.id,
+        action_type=body.action_type,
+        description=body.description or f"Confirmed {body.action_type}",
+        parameters=body.parameters,
+        decision="accepted",
+        expected_revision=body.expected_revision,
+        resulting_revision=new_rev,
+        session_id=body.session_id,
+    )
+    return result
+
+
+@app.post("/api/v1/assistant/reject")
+def assistant_reject_endpoint(body: AssistantConfirmRequest):
+    """Record user rejection of a proposed modification without altering the design."""
+    design = store.load()
+    ai_conv_engine.record_proposal_decision(
+        project_id=design.id,
+        action_type=body.action_type,
+        description=body.description or f"Rejected {body.action_type}",
+        parameters=body.parameters,
+        decision="rejected",
+        expected_revision=body.expected_revision,
+        resulting_revision=None,
+        session_id=body.session_id,
+    )
+    return {"rejected": True, "revision": design.revision, "project_id": design.id}
 
 
 # ─── Prompt 4: Intent classification endpoint ──────────────────────────────────

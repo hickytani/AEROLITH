@@ -13,6 +13,7 @@ artifacts/*
 !artifacts/.gitkeep
 data/project.json
 data/projects/local-*.json
+data/conversations/
 .local-models/
 data/models/
 data/learning/raw-traces/

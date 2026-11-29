@@ -24,6 +24,7 @@ from .ai_conversation import (
     get_or_create_session,
     get_session,
     list_sessions,
+    save_session,
 )
 from .costing import estimate_project_cost
 from .families import get_family, list_families, IMPLEMENTED_FAMILIES, PLANNED_FAMILY_AREAS
@@ -685,14 +686,15 @@ def handle_assistant_query(message: str, design: Any, session_id: str | None = N
     # Classify intent
     intent = classify_intent(text)
 
-    # Build or refresh session context
+    # Build or refresh session context (project-isolated & persistent)
+    project_id = getattr(design, "id", "default")
     session: ConversationSession | None = None
     stale_warning = False
     if session_id:
-        session = get_session(session_id)
+        session = get_session(session_id, project_id=project_id)
     if session is None:
         session = get_or_create_session(
-            project_id=getattr(design, "id", "default"),
+            project_id=project_id,
             family_id=design.family,
             revision=design.revision,
         )
@@ -706,6 +708,14 @@ def handle_assistant_query(message: str, design: Any, session_id: str | None = N
             session.refresh_context(design, calc, ver_dict)
         except Exception:
             session.refresh_context(design, {}, {})
+
+    # Record user turn
+    session.add_turn(ConversationTurn(
+        role="user",
+        content=text[:2000],
+        intent=intent.intent,
+        revision_at_turn=design.revision,
+    ))
 
     # Route to handler
     response: AssistantResponse
@@ -735,10 +745,10 @@ def handle_assistant_query(message: str, design: Any, session_id: str | None = N
     response.session_id = session.session_id
     response.stale_context_warning = stale_warning
 
-    # Record turn in session
+    # Record assistant turn and persist session atomically
     turn = ConversationTurn(
         role="assistant",
-        content=response.reply[:500],
+        content=response.reply[:2000],
         intent=response.intent,
         tool_calls=[tc.model_dump(mode="json") for tc in response.tool_calls],
         data={k: str(v)[:100] for k, v in response.data.items()},
@@ -748,5 +758,6 @@ def handle_assistant_query(message: str, design: Any, session_id: str | None = N
     )
     session.pending_action = response.pending_action.model_dump(mode="json") if response.pending_action else None
     session.add_turn(turn)
+    save_session(session)
 
     return response

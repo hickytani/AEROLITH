@@ -13,12 +13,20 @@ This module provides:
 """
 from __future__ import annotations
 
+import json
+import os
+import re
 import time
 import uuid
 from datetime import datetime, timezone
+from pathlib import Path
+from threading import RLock
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from . import store
+from .model_platform import redact_sensitive
 
 
 # ─── Intent Classification ────────────────────────────────────────────────────
@@ -64,6 +72,19 @@ class ConversationTurn(BaseModel):
     revision_at_turn: int | None = None
 
 
+class ProposalDecision(BaseModel):
+    """Persisted record of an accepted or rejected modification proposal."""
+    model_config = ConfigDict(extra="forbid")
+    decision_id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    action_type: str
+    description: str = ""
+    parameters: dict[str, Any] = Field(default_factory=dict)
+    decision: Literal["accepted", "rejected"]
+    expected_revision: int
+    resulting_revision: int | None = None
+    timestamp: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
 class ConversationSession(BaseModel):
     """Project-scoped conversation session. Revision-aware context refresh."""
     model_config = ConfigDict(extra="forbid")
@@ -77,6 +98,7 @@ class ConversationSession(BaseModel):
     turns: list[ConversationTurn] = Field(default_factory=list)
     engineering_context: dict[str, Any] = Field(default_factory=dict)
     pending_action: dict[str, Any] | None = None
+    proposal_decisions: list[ProposalDecision] = Field(default_factory=list)
 
     def is_stale(self, current_revision: int) -> bool:
         """True when the design has advanced since this session's last refresh."""
@@ -99,11 +121,19 @@ class ConversationSession(BaseModel):
         }
 
     def add_turn(self, turn: ConversationTurn) -> None:
+        turn.content = redact_sensitive(turn.content)
         self.turns.append(turn)
         self.last_active = datetime.now(timezone.utc).isoformat()
         # Keep last 50 turns only
         if len(self.turns) > 50:
             self.turns = self.turns[-50:]
+
+    def record_decision(self, decision: ProposalDecision) -> None:
+        self.proposal_decisions.append(decision)
+        if len(self.proposal_decisions) > 50:
+            self.proposal_decisions = self.proposal_decisions[-50:]
+        self.pending_action = None
+        self.last_active = datetime.now(timezone.utc).isoformat()
 
     def recent_context_summary(self) -> str:
         """Return a compact summary of recent turns for context injection."""
@@ -115,10 +145,76 @@ class ConversationSession(BaseModel):
         return "\n".join(lines)
 
 
-# ─── In-memory session store ──────────────────────────────────────────────────
+# ─── Persistent Project-Scoped Session Store ──────────────────────────────────
 
 _SESSION_STORE: dict[str, ConversationSession] = {}
+_CONV_LOCK = RLock()
 _MAX_SESSIONS_PER_PROJECT = 5
+
+
+def _conversations_dir() -> Path:
+    d = store.DATA_DIR / "conversations"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _project_conv_file(project_id: str) -> Path:
+    safe = re.sub(r"[^a-zA-Z0-9_-]", "-", project_id.strip()).strip("-") or "default"
+    return _conversations_dir() / f"{safe}.json"
+
+
+def _persist_project_sessions(project_id: str) -> None:
+    """Atomically persist all in-memory sessions for one project to disk."""
+    with _CONV_LOCK:
+        sessions = [
+            s.model_dump(mode="json")
+            for s in _SESSION_STORE.values()
+            if s.project_id == project_id
+        ]
+        sessions.sort(key=lambda s: s.get("last_active", ""))
+        sessions = sessions[-_MAX_SESSIONS_PER_PROJECT:]
+        path = _project_conv_file(project_id)
+        tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+        payload = {
+            "schema_version": "1.0",
+            "project_id": project_id,
+            "sessions": sessions,
+        }
+        try:
+            tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+            os.replace(tmp, path)
+        except OSError:
+            if tmp.exists():
+                tmp.unlink(missing_ok=True)
+
+
+def _load_project_sessions_from_disk(project_id: str) -> list[ConversationSession]:
+    """Load and validate sessions for one project from disk; corrupt files never crash."""
+    path = _project_conv_file(project_id)
+    if not path.is_file():
+        return []
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        rows = raw.get("sessions", []) if isinstance(raw, dict) else []
+        loaded: list[ConversationSession] = []
+        for item in rows:
+            try:
+                sess = ConversationSession.model_validate(item)
+                if sess.project_id == project_id:
+                    _SESSION_STORE[sess.session_id] = sess
+                    loaded.append(sess)
+            except ValidationError:
+                continue
+        return loaded
+    except (OSError, json.JSONDecodeError, TypeError):
+        return []
+
+
+def save_session(session: ConversationSession) -> None:
+    """Update session in memory and persist atomically to project conversation file."""
+    with _CONV_LOCK:
+        _SESSION_STORE[session.session_id] = session
+        _persist_project_sessions(session.project_id)
 
 
 def get_or_create_session(
@@ -127,44 +223,94 @@ def get_or_create_session(
     revision: int,
     session_id: str | None = None,
 ) -> ConversationSession:
-    """Return existing session or create a new one."""
-    if session_id and session_id in _SESSION_STORE:
-        return _SESSION_STORE[session_id]
+    """Return existing session (memory or disk) or create and persist a new one."""
+    with _CONV_LOCK:
+        _load_project_sessions_from_disk(project_id)
+        if session_id and session_id in _SESSION_STORE and _SESSION_STORE[session_id].project_id == project_id:
+            return _SESSION_STORE[session_id]
 
-    # Prune old sessions for this project (keep most recent)
-    project_sessions = [s for s in _SESSION_STORE.values() if s.project_id == project_id]
-    project_sessions.sort(key=lambda s: s.last_active)
-    while len(project_sessions) >= _MAX_SESSIONS_PER_PROJECT:
-        oldest = project_sessions.pop(0)
-        _SESSION_STORE.pop(oldest.session_id, None)
+        project_sessions = [s for s in _SESSION_STORE.values() if s.project_id == project_id]
+        project_sessions.sort(key=lambda s: s.last_active)
+        while len(project_sessions) >= _MAX_SESSIONS_PER_PROJECT:
+            oldest = project_sessions.pop(0)
+            _SESSION_STORE.pop(oldest.session_id, None)
 
-    session = ConversationSession(
-        project_id=project_id,
-        family_id=family_id,
-        revision_at_creation=revision,
-        last_known_revision=revision,
-    )
-    _SESSION_STORE[session.session_id] = session
-    return session
+        session = ConversationSession(
+            project_id=project_id,
+            family_id=family_id,
+            revision_at_creation=revision,
+            last_known_revision=revision,
+        )
+        _SESSION_STORE[session.session_id] = session
+        _persist_project_sessions(project_id)
+        return session
 
 
-def get_session(session_id: str) -> ConversationSession | None:
-    return _SESSION_STORE.get(session_id)
+def get_session(session_id: str, project_id: str | None = None) -> ConversationSession | None:
+    """Fetch a session from memory or disk, enforcing project isolation when project_id is supplied."""
+    with _CONV_LOCK:
+        if project_id:
+            _load_project_sessions_from_disk(project_id)
+        else:
+            for path in _conversations_dir().glob("*.json"):
+                _load_project_sessions_from_disk(path.stem)
+        sess = _SESSION_STORE.get(session_id)
+        if sess is not None and project_id and sess.project_id != project_id:
+            return None
+        return sess
 
 
 def list_sessions(project_id: str) -> list[dict]:
-    return [
-        {
-            "session_id": s.session_id,
-            "family_id": s.family_id,
-            "created_at": s.created_at,
-            "last_active": s.last_active,
-            "turn_count": len(s.turns),
-            "last_known_revision": s.last_known_revision,
-        }
-        for s in _SESSION_STORE.values()
-        if s.project_id == project_id
-    ]
+    with _CONV_LOCK:
+        _load_project_sessions_from_disk(project_id)
+        sessions = [s for s in _SESSION_STORE.values() if s.project_id == project_id]
+        sessions.sort(key=lambda s: s.last_active, reverse=True)
+        return [
+            {
+                "session_id": s.session_id,
+                "project_id": s.project_id,
+                "family_id": s.family_id,
+                "created_at": s.created_at,
+                "last_active": s.last_active,
+                "turn_count": len(s.turns),
+                "last_known_revision": s.last_known_revision,
+                "proposal_decisions_count": len(s.proposal_decisions),
+            }
+            for s in sessions
+        ]
+
+
+def record_proposal_decision(
+    project_id: str,
+    action_type: str,
+    description: str,
+    parameters: dict[str, Any],
+    decision: Literal["accepted", "rejected"],
+    expected_revision: int,
+    resulting_revision: int | None = None,
+    session_id: str | None = None,
+) -> None:
+    """Record an accepted/rejected modification proposal in the project's active session."""
+    with _CONV_LOCK:
+        sess = get_session(session_id, project_id=project_id) if session_id else None
+        if sess is None:
+            _load_project_sessions_from_disk(project_id)
+            candidates = [s for s in _SESSION_STORE.values() if s.project_id == project_id]
+            candidates.sort(key=lambda s: s.last_active, reverse=True)
+            sess = candidates[0] if candidates else None
+        if sess is None:
+            return
+        sess.record_decision(ProposalDecision(
+            action_type=action_type,
+            description=description,
+            parameters=parameters,
+            decision=decision,
+            expected_revision=expected_revision,
+            resulting_revision=resulting_revision,
+        ))
+        if resulting_revision is not None:
+            sess.last_known_revision = resulting_revision
+        _persist_project_sessions(project_id)
 
 
 # ─── Intent Classifier ───────────────────────────────────────────────────────
