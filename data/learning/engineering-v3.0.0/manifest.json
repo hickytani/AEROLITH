@@ -1,0 +1,29 @@
+{
+  "schema_version": "2.0",
+  "dataset_version": "engineering-v3.0.0",
+  "purpose": "Prompt 4 task-specific engineering intelligence dataset covering intent classification, requirement extraction with unit conversion, parameter modification, tool selection, material selection, verification interpretation, engineering explanation, and BOM/costing.",
+  "license": "CC0-1.0",
+  "split_policy": "Strict disjoint splits. Zero duplicate IDs or input text across train, validation, and test.",
+  "supported_categories": [
+    "bom_costing_request",
+    "engineering_explanation",
+    "intent_classification",
+    "material_selection",
+    "parameter_modification",
+    "requirement_extraction",
+    "tool_selection",
+    "verification_interpretation"
+  ],
+  "quality_status": "reviewed_engineering_fixtures_v3.0",
+  "record_counts": {
+    "train": 28,
+    "validation": 12,
+    "test": 14
+  },
+  "total_records": 54,
+  "sha256": {
+    "train": "dfbdd29ce24f725475458888e46e503f9a81221dca87eb4e543d5c4a2d203dc7",
+    "validation": "36c7955bd75d99ed7e2bfd111e0cb06c7a520c4060303b70c20221a9ef2b3e49",
+    "test": "0f9524aba19a5d2aebd463f7dc2d0f4bef8106041ca4e44f454e3f11796f5ccd"
+  }
+}

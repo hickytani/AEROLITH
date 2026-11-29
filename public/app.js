@@ -1902,22 +1902,37 @@ let _pendingAction = null;
   }
 })();
 
-// ── Phase 5: AI Engineering Assistant ─────────────────────────────────────────
+// ── Phase 5 / Prompt 4: AI Engineering Assistant ──────────────────────────────
 (function initAIAssistant() {
   const log = byId('ai-chat-log');
   const input = byId('ai-chat-input');
   const sendBtn = byId('ai-chat-send');
   const statusEl = byId('ai-chat-status');
+  const sessionBar = byId('ai-session-bar');
+  const modelBadge = byId('ai-model-badge');
   const confirmModal = byId('ai-confirm-modal');
   const confirmMsg = byId('ai-confirm-message');
   const confirmYes = byId('ai-confirm-yes');
   const confirmNo = byId('ai-confirm-no');
   if (!log || !input || !sendBtn) return;
 
-  function appendMsg(role, text) {
+  let _sessionId = null;
+
+  (async function loadModelPreflight() {
+    try {
+      const pre = await request('/assistant/model-preflight');
+      if (modelBadge) {
+        modelBadge.textContent = pre.slm_available ? `SLM: ${pre.slm_model}` : 'DETERMINISTIC FALLBACK';
+      }
+    } catch (_) {
+      if (modelBadge) modelBadge.textContent = 'DETERMINISTIC';
+    }
+  })();
+
+  function appendMsg(role, text, meta) {
     const p = document.createElement('p');
     p.className = role === 'user' ? 'msg-user' : 'msg-assistant';
-    p.textContent = text;
+    p.textContent = meta ? `[${meta}] ${text}` : text;
     log.appendChild(p);
     log.scrollTop = log.scrollHeight;
   }
@@ -1930,19 +1945,29 @@ let _pendingAction = null;
     if (statusEl) statusEl.textContent = 'Thinking…';
     appendMsg('user', msg);
     try {
+      const payload = _sessionId ? { message: msg, session_id: _sessionId } : { message: msg };
       const body = await request('/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: msg }),
+        body: JSON.stringify(payload),
       });
+      if (body.session_id) _sessionId = body.session_id;
+      if (sessionBar) {
+        const warn = body.stale_context_warning ? ' · Context refreshed for new revision' : '';
+        sessionBar.textContent = `Rev ${body.revision} · ${body.family_id}${warn}`;
+      }
       const reply = body.reply || body.message || body.response || JSON.stringify(body);
-      appendMsg('assistant', reply);
+      const tools = Array.isArray(body.tool_calls) && body.tool_calls.length
+        ? body.tool_calls.map((t) => t.tool_name).join(', ')
+        : null;
+      const meta = [body.intent, tools].filter(Boolean).join(' · ');
+      appendMsg('assistant', reply, meta || null);
       if (statusEl) statusEl.textContent = '';
       // Handle pending action requiring confirmation
       if (body.pending_action && body.requires_confirmation) {
         _pendingAction = body.pending_action;
         if (confirmModal) {
-          confirmMsg.textContent = body.confirmation_prompt || `Confirm: ${JSON.stringify(_pendingAction)}`;
+          confirmMsg.textContent = body.pending_action.description || `Confirm: ${JSON.stringify(_pendingAction)}`;
           confirmModal.hidden = false;
         }
       }

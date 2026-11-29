@@ -62,9 +62,10 @@
         <section id="vehicle-editor" class="vehicle-editor" hidden aria-labelledby="vehicle-editor-title"><div class="railhead"><span>EV</span><b id="vehicle-editor-title">Editable packaging parameters</b><small id="vehicle-edit-revision"></small></div><p>Lengths and placements in mm. Changes regenerate the conceptual envelope CAD and create a new revision.</p><div id="vehicle-edit-fields" class="vehicle-edit-fields"></div><button id="vehicle-apply" class="primary" type="button">Regenerate EV geometry</button><p id="vehicle-edit-status" role="status" aria-live="polite"></p></section>
         <section class="component-assistant" aria-labelledby="component-assistant-title"><h3 id="component-assistant-title">Ask about selected component</h3><label for="component-question">Question</label><input id="component-question" maxlength="2000" placeholder="What does this part do?" /><button id="component-ask" type="button">Ask using project context</button><p id="component-answer" role="status" aria-live="polite">Select a component to inspect its stored parameters and assumptions.</p></section>
 
-        <!-- Phase 5: AI Engineering Assistant chat panel -->
+        <!-- Phase 5 / Prompt 4: AI Engineering Assistant chat panel -->
         <section class="ai-assistant" aria-labelledby="ai-assistant-title">
-          <div class="railhead"><span>AI</span><b id="ai-assistant-title">Engineering Assistant</b><small>AEROLITH PLATFORM</small></div>
+          <div class="railhead"><span>AI</span><b id="ai-assistant-title">Engineering Assistant</b><small id="ai-model-badge">DETERMINISTIC</small></div>
+          <div id="ai-session-bar" style="font-size:12px;color:var(--dim);margin-bottom:4px;">Project-aware copilot ready.</div>
           <div id="ai-chat-log" class="ai-chat-log" aria-live="polite" aria-label="Assistant conversation"></div>
           <div class="ai-chat-input-row">
             <input id="ai-chat-input" type="text" maxlength="4000"

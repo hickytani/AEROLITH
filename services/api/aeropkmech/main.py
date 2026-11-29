@@ -28,6 +28,8 @@ from . import cad, store
 from . import artifacts as artifact_store
 from . import assessment as assessment_engine
 from . import assistant as assistant_engine
+from . import ai_conversation as ai_conv_engine
+from . import tool_orchestration as tool_orch_engine
 from . import calc_framework
 from . import costing as costing_engine
 from . import domain_calcs as _domain_calcs  # registers calculation providers
@@ -1431,11 +1433,12 @@ class MechanicalEditRequest(BaseModel):
 class AssistantChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1, max_length=4000)
+    session_id: str | None = Field(default=None, max_length=100)
 
 
 class AssistantConfirmRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    action_type: Literal["update_gear_parameters", "update_mechanical_parameters", "set_material"]
+    action_type: Literal["update_gear_parameters", "update_mechanical_parameters", "update_vehicle_parameters", "set_material", "initialize_project", "regenerate_cad", "accept_component_edit"]
     parameters: dict
     expected_revision: int = Field(ge=1)
 
@@ -1486,6 +1489,8 @@ def assign_project_material(body: MaterialAssignRequest):
     data["material_id"] = mat.id
     data["revision"] = design.revision + 1
     data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    if "parameter_records" in data:
+        data["parameter_records"] = {}
     candidate = type(design).model_validate(data)
     save_candidate_at_revision(candidate, design.revision)
     return response(candidate)
@@ -1567,13 +1572,20 @@ def project_costing_configured_endpoint(body: costing_engine.CostingConfig):
 
 @app.get("/api/v1/assistant/tools")
 def assistant_tools_endpoint():
-    return {"tools": list(assistant_engine.ASSISTANT_TOOL_REGISTRY)}
+    return {
+        "tools": list(assistant_engine.ASSISTANT_TOOL_REGISTRY),
+        "tool_registry": list(tool_orch_engine.TOOL_REGISTRY),
+        "schema_version": "4.0",
+    }
 
 
 @app.post("/api/v1/assistant/chat")
 def assistant_chat_endpoint(body: AssistantChatRequest):
     design = store.load()
-    return assistant_engine.handle_assistant_query(body.message, design).model_dump(mode="json")
+    session_id = getattr(body, "session_id", None)
+    return assistant_engine.handle_assistant_query(
+        body.message, design, session_id=session_id
+    ).model_dump(mode="json")
 
 
 @app.post("/api/v1/assistant/confirm")
@@ -1593,9 +1605,138 @@ def assistant_confirm_endpoint(body: AssistantConfirmRequest):
         return patch_mechanical_project(
             MechanicalEditRequest(expected_revision=body.expected_revision, **body.parameters)
         )
-    # update_gear_parameters
-    edit_req = EditRequest(**body.parameters)
-    return patch_project(edit_req)
+    if body.action_type == "update_vehicle_parameters":
+        return edit_vehicle_project(
+            VehicleParameterEditRequest(expected_revision=body.expected_revision, **body.parameters)
+        )
+    if body.action_type in ("update_gear_parameters",):
+        edit_req = EditRequest(**body.parameters)
+        return edit_project(edit_req)
+    raise HTTPException(status_code=422, detail=f"Unknown action_type: '{body.action_type}'.")
+
+
+# ─── Prompt 4: Intent classification endpoint ──────────────────────────────────
+
+class IntentClassifyRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text: str = Field(min_length=1, max_length=4000)
+
+
+@app.post("/api/v1/assistant/classify-intent")
+def classify_intent_endpoint(body: IntentClassifyRequest):
+    """Classify natural-language engineering intent deterministically."""
+    result = ai_conv_engine.classify_intent(body.text)
+    return result.model_dump(mode="json")
+
+
+# ─── Prompt 4: Conversation session endpoints ─────────────────────────────────
+
+class ConversationStartRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    session_id: str | None = None
+
+
+@app.post("/api/v1/assistant/conversation/start")
+def start_conversation_endpoint(body: ConversationStartRequest | None = None):
+    """Start or return a project-scoped conversation session."""
+    design = store.load()
+    session_id = body.session_id if body else None
+    session = ai_conv_engine.get_or_create_session(
+        project_id=design.id,
+        family_id=design.family,
+        revision=design.revision,
+        session_id=session_id,
+    )
+    return {
+        "session_id": session.session_id,
+        "project_id": session.project_id,
+        "family_id": session.family_id,
+        "revision": design.revision,
+        "created_at": session.created_at,
+        "turn_count": len(session.turns),
+        "is_stale": session.is_stale(design.revision),
+    }
+
+
+@app.get("/api/v1/assistant/conversation/{session_id}")
+def get_conversation_endpoint(session_id: str):
+    """Return the full conversation history for a session."""
+    session = ai_conv_engine.get_session(session_id)
+    if session is None:
+        raise HTTPException(status_code=404, detail=f"Conversation session '{session_id}' not found.")
+    design = store.load()
+    return {
+        "session_id": session.session_id,
+        "project_id": session.project_id,
+        "family_id": session.family_id,
+        "created_at": session.created_at,
+        "last_active": session.last_active,
+        "last_known_revision": session.last_known_revision,
+        "current_revision": design.revision,
+        "is_stale": session.is_stale(design.revision),
+        "turn_count": len(session.turns),
+        "turns": [t.model_dump(mode="json") for t in session.turns[-20:]],
+        "pending_action": session.pending_action,
+    }
+
+
+@app.get("/api/v1/assistant/conversations")
+def list_conversations_endpoint():
+    """List all conversation sessions for the active project."""
+    design = store.load()
+    sessions = ai_conv_engine.list_sessions(design.id)
+    return {"project_id": design.id, "sessions": sessions}
+
+
+# ─── Prompt 4: Tool registry and validation endpoint ──────────────────────────
+
+class ToolValidateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    tool_name: str = Field(min_length=1, max_length=100)
+    parameters: dict = Field(default_factory=dict)
+
+
+@app.post("/api/v1/assistant/tools/validate")
+def validate_tool_endpoint(body: ToolValidateRequest):
+    """Validate a tool call against the allowlist and parameter schema."""
+    valid, error = tool_orch_engine.validate_tool_call(body.tool_name, body.parameters)
+    return {
+        "tool_name": body.tool_name,
+        "valid": valid,
+        "error": error,
+        "permission": tool_orch_engine.TOOL_PERMISSIONS.get(body.tool_name, "unknown"),
+    }
+
+
+# ─── Prompt 4: Model status and preflight endpoint ────────────────────────────
+
+@app.get("/api/v1/assistant/model-preflight")
+async def model_preflight_endpoint():
+    """Return full AI provider status and fallback availability."""
+    model_name, model_id = configured_runtime_model(MODEL_REGISTRY, os.environ.get("AEROPKMECH_OLLAMA_MODEL", ""))
+    base = {
+        "deterministic_fallback": "active",
+        "deterministic_provider": "aeropkmech-deterministic-v4",
+        "intent_classifier": "deterministic-patterns-v2",
+        "conversation_sessions": "in-memory",
+        "tool_registry_size": len(tool_orch_engine.KNOWN_TOOLS),
+    }
+    if not model_name:
+        return {**base, "slm_available": False, "slm_status": "DISABLED",
+                "note": "No local SLM configured. Full deterministic engineering assistant is active."}
+    try:
+        provider = OllamaProvider(model_name, os.environ.get("AEROPKMECH_OLLAMA_URL", "http://127.0.0.1:11434"))
+    except ValueError:
+        return {**base, "slm_available": False, "slm_status": "INVALID_CONFIGURATION", "slm_model": model_name}
+    probe = await provider.probe()
+    return {
+        **base,
+        "slm_available": probe["service_reachable"] and probe["model_installed"],
+        "slm_status": "MODEL_READY" if probe.get("model_installed") else "MODEL_NOT_INSTALLED",
+        "slm_model": model_name,
+        "slm_model_id": model_id,
+        **probe,
+    }
 
 
 @app.get("/{path:path}")
