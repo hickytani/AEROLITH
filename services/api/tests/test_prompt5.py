@@ -451,7 +451,7 @@ class TestMultiSessionConversation:
         r2 = client.get(f"/api/v1/assistant/conversation/{sid}")
         assert r2.status_code == 200
         body = r2.json()
-        assert "session_id" in body or "turns" in body
+        assert "session_id" in body and "turns" in body and "proposal_decisions" in body
 
 
 # ─── 9. Export Endpoints ──────────────────────────────────────────────────────

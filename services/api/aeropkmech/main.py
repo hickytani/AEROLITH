@@ -1711,6 +1711,7 @@ def get_conversation_endpoint(session_id: str):
         "turn_count": len(session.turns),
         "turns": [t.model_dump(mode="json") for t in session.turns[-20:]],
         "pending_action": session.pending_action,
+        "proposal_decisions": [d.model_dump(mode="json") for d in session.proposal_decisions],
     }
 
 
