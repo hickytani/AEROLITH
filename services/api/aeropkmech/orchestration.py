@@ -2,8 +2,11 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import uuid
 from pathlib import Path
+from threading import RLock
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -186,6 +189,19 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
     )
 
 
+_PROJECTS_LOCK = RLock()
+
+
+def _write_text_atomic(path: Path, content: str) -> None:
+    tmp = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
+    try:
+        tmp.write_text(content, encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink(missing_ok=True)
+
+
 def _projects_dir() -> Path:
     d = store.DATA_DIR / "projects"
     d.mkdir(parents=True, exist_ok=True)
@@ -194,26 +210,27 @@ def _projects_dir() -> Path:
 
 def list_saved_projects() -> list[dict[str, Any]]:
     """List the active project plus any saved named projects in DATA_DIR/projects."""
-    active = store.load()
-    projects_dir = _projects_dir()
-    # Ensure active project is also mirrored in projects_dir for switching
-    active_mirror = projects_dir / f"{active.id}.json"
-    if not active_mirror.exists():
-        active_mirror.write_text(active.model_dump_json(indent=2), encoding="utf-8")
-    items: list[dict[str, Any]] = []
-    for path in sorted(projects_dir.glob("*.json")):
-        try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
-            items.append({
-                "id": raw.get("id", path.stem),
-                "family": raw.get("family", "spur_gear_pair"),
-                "revision": raw.get("revision", 1),
-                "updated_at": raw.get("updated_at"),
-                "active": raw.get("id", path.stem) == active.id,
-            })
-        except Exception:
-            continue
-    return items
+    with _PROJECTS_LOCK:
+        active = store.load()
+        projects_dir = _projects_dir()
+        # Ensure active project is also mirrored in projects_dir for switching
+        active_mirror = projects_dir / f"{active.id}.json"
+        if not active_mirror.exists():
+            _write_text_atomic(active_mirror, active.model_dump_json(indent=2))
+        items: list[dict[str, Any]] = []
+        for path in sorted(projects_dir.glob("*.json")):
+            try:
+                raw = json.loads(path.read_text(encoding="utf-8"))
+                items.append({
+                    "id": raw.get("id", path.stem),
+                    "family": raw.get("family", "spur_gear_pair"),
+                    "revision": raw.get("revision", 1),
+                    "updated_at": raw.get("updated_at"),
+                    "active": raw.get("id", path.stem) == active.id,
+                })
+            except Exception:
+                continue
+        return items
 
 
 def create_named_project(project_id: str, family_id: str, material_id: str | None = None) -> Any:
@@ -222,38 +239,42 @@ def create_named_project(project_id: str, family_id: str, material_id: str | Non
     if not clean_id:
         raise ValueError("Project ID must contain alphanumeric characters.")
     family = get_family(family_id)
-    # Save current active project snapshot first
-    current = store.load()
-    (_projects_dir() / f"{current.id}.json").write_text(current.model_dump_json(indent=2), encoding="utf-8")
+    with _PROJECTS_LOCK:
+        # Save current active project snapshot first
+        current = store.load()
+        _write_text_atomic(_projects_dir() / f"{current.id}.json", current.model_dump_json(indent=2))
 
-    design = family.default_design()
-    data = design.model_dump(mode="json")
-    data["id"] = clean_id
-    if material_id is not None and "material_id" in type(design).model_fields:
-        data["material_id"] = material_id
-    new_design = type(design).model_validate(data)
-    (_projects_dir() / f"{clean_id}.json").write_text(new_design.model_dump_json(indent=2), encoding="utf-8")
-    store.save(new_design)
-    return new_design
+        design = family.default_design()
+        data = design.model_dump(mode="json")
+        data["id"] = clean_id
+        if "parameter_records" in data:
+            data["parameter_records"] = {}
+        if material_id is not None and "material_id" in type(design).model_fields:
+            data["material_id"] = material_id
+        new_design = type(design).model_validate(data)
+        _write_text_atomic(_projects_dir() / f"{clean_id}.json", new_design.model_dump_json(indent=2))
+        store.save(new_design)
+        return new_design
 
 
 def switch_active_project(project_id: str) -> Any:
     """Persist current active project snapshot and load the requested project_id."""
-    projects_dir = _projects_dir()
-    target = projects_dir / f"{project_id}.json"
-    if not target.exists():
-        raise FileNotFoundError(f"Saved project '{project_id}' not found.")
-    current = store.load()
-    (projects_dir / f"{current.id}.json").write_text(current.model_dump_json(indent=2), encoding="utf-8")
+    with _PROJECTS_LOCK:
+        projects_dir = _projects_dir()
+        target = projects_dir / f"{project_id}.json"
+        if not target.exists():
+            raise FileNotFoundError(f"Saved project '{project_id}' not found.")
+        current = store.load()
+        _write_text_atomic(projects_dir / f"{current.id}.json", current.model_dump_json(indent=2))
 
-    raw = json.loads(target.read_text(encoding="utf-8"))
-    fam = raw.get("family", "spur_gear_pair")
-    if fam == "electric_vehicle":
-        loaded = VehicleDesign.model_validate(raw)
-    elif fam == "mechanical_assembly":
-        loaded = MechanicalDesign.model_validate(raw)
-    else:
-        from .domain import Design
-        loaded = Design.model_validate(raw)
-    store.save(loaded)
-    return loaded
+        raw = json.loads(target.read_text(encoding="utf-8"))
+        fam = raw.get("family", "spur_gear_pair")
+        if fam == "electric_vehicle":
+            loaded = VehicleDesign.model_validate(raw)
+        elif fam == "mechanical_assembly":
+            loaded = MechanicalDesign.model_validate(raw)
+        else:
+            from .domain import Design
+            loaded = Design.model_validate(raw)
+        store.save(loaded)
+        return loaded

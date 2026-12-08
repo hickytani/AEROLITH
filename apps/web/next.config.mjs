@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: { cpus: 1, agentUpgrade: "security" },
+  experimental: { cpus: 1, agentUpgrade: "security", proxyTimeout: 60000 },
   async rewrites() {
     const api = process.env.AEROPKMECH_API_ORIGIN || 'http://127.0.0.1:8000';
     return [

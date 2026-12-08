@@ -19,6 +19,8 @@ let selectedId = null;
 let buildSequence = 0;
 let applying = false;
 let disposed = false;
+const studioAbort = new AbortController();
+const signal = studioAbort.signal;
 let resizeObserver;
 let activeSpecification = null;
 let specificationRevision = null;
@@ -27,10 +29,11 @@ let specificationRequestSequence = 0;
 const visibilityById = { pinion: true, gear: true };
 let gearComponentMarkup = null;
 let exploded = false;
+let currentView = 'iso';
 let hoveredId = null;
 
 function getExplodedOffset(id) {
-  if (project?.family === 'spur_gear') {
+  if (project?.family === 'spur_gear_pair' || project?.family === 'spur_gear') {
     return id === 'pinion' ? [-30, 0, 0] : [30, 0, 0];
   }
   const offsets = {
@@ -67,7 +70,7 @@ function toggleExploded() {
     btn.setAttribute('aria-pressed', String(exploded));
     btn.textContent = exploded ? 'COLLAPSE' : 'EXPLODE';
   }
-  fitView();
+  fitView(currentView);
 }
 
 function handlePointerMove(event) {
@@ -214,6 +217,7 @@ function init() {
 
 function disposeStudio({ keepLifecycle = false } = {}) {
   disposed = true;
+  studioAbort.abort();
   buildSequence += 1;
   resizeObserver?.disconnect();
   renderer?.setAnimationLoop(null);
@@ -259,8 +263,9 @@ window.addEventListener('aeropkmech:studio-dispose', handleStudioDispose);
 window.addEventListener('pagehide', handlePageHide);
 window.addEventListener('pageshow', handlePageShow);
 
-function fitView(view = 'iso') {
+function fitView(view = currentView) {
   if (!project || !camera) return;
+  currentView = view || 'iso';
   scene.updateMatrixWorld(true);
   const visibleMeshes = Object.values(meshes).filter((mesh) => mesh.visible);
   const bounds = new THREE.Box3();
@@ -283,15 +288,24 @@ function fitView(view = 'iso') {
     return { min: box.min.toArray(), max: box.max.toArray() };
   }));
   const selectedBounds = visibleBounds || { min: bounds.min.toArray(), max: bounds.max.toArray() };
-  const cameraView = project.family === 'electric_vehicle' && view === 'front' ? 'vehicle-front' : view;
+  const cameraView = project.family === 'electric_vehicle' && currentView === 'front' ? 'vehicle-front' : currentView;
   const pose = cameraFitPose(selectedBounds.min, selectedBounds.max, camera.aspect, camera.fov, cameraView);
+  const prevUp = camera.up.clone();
   camera.up.fromArray(pose.up);
   camera.position.fromArray(pose.position);
   camera.near = pose.near;
   camera.far = pose.far;
   camera.updateProjectionMatrix();
+  if (!camera.up.equals(prevUp)) {
+    controls.dispose();
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+  }
   controls.target.fromArray(pose.target);
+  const prevDamping = controls.enableDamping;
+  controls.enableDamping = false;
   controls.update();
+  controls.enableDamping = prevDamping;
 }
 
 let activePreview = null;
@@ -1227,6 +1241,16 @@ function fill() {
   const derived = project.derived;
   required('rev').textContent = `REVISION ${String(project.revision).padStart(2, '0')}`;
   required('result-rev').textContent = `REVISION ${String(project.revision).padStart(2, '0')}`;
+  const switcherEl = byId('project-switcher');
+  if (switcherEl && project.id) {
+    const activeOpt = Array.from(switcherEl.options).find((o) => o.value === project.id);
+    if (activeOpt) switcherEl.value = project.id;
+  }
+  const matSelEl = byId('material-select');
+  if (matSelEl && project.material_id) {
+    const matOpt = Array.from(matSelEl.options).find((o) => o.value === project.material_id);
+    if (matOpt) matSelEl.value = project.material_id;
+  }
   if (project.family === 'electric_vehicle') {
     const p = requirements;
     renderVehicleEditor();
@@ -1728,6 +1752,7 @@ async function commitEditProposal(proposal) {
   }
 }
 required('component-ask').addEventListener('click', async () => {
+  if (disposed) return;
   const output = required('component-answer');
   const question = required('component-question').value.trim();
   if (!project || !selectedId) { output.textContent = 'Select a component first.'; return; }
@@ -1735,14 +1760,15 @@ required('component-ask').addEventListener('click', async () => {
   output.textContent = 'Checking current component context…';
   try {
     const result = await request('/components/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ component_id: selectedId, question }) });
+    if (disposed) return;
     output.textContent = `${result.answer} Evidence: ${result.evidence.join('; ')} Limitations: ${result.limitations.join('; ')}${result.model_status ? ` Model status: ${result.model_status}.` : ''}`;
-  } catch (error) { output.textContent = `Could not answer from the current project: ${error.message}`; }
-});
-required('apply').addEventListener('click', () => { if (!disposed) applyChanges(); });
-required('vehicle-apply').addEventListener('click', () => { if (!disposed) applyVehicleEdits(); });
-required('restore-demo').addEventListener('click', () => { if (!disposed) restoreDemo(); });
-required('reset').addEventListener('click', () => fitView());
-for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => fitView(button.dataset.view));
+  } catch (error) { if (!disposed) output.textContent = `Could not answer from the current project: ${error.message}`; }
+}, { signal });
+required('apply').addEventListener('click', () => { if (!disposed) applyChanges(); }, { signal });
+required('vehicle-apply').addEventListener('click', () => { if (!disposed) applyVehicleEdits(); }, { signal });
+required('restore-demo').addEventListener('click', () => { if (!disposed) restoreDemo(); }, { signal });
+required('reset').addEventListener('click', () => { if (!disposed) fitView(); }, { signal });
+for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => { if (!disposed) fitView(button.dataset.view); }, { signal });
 for (const link of document.querySelectorAll('.exports > a')) {
   link.addEventListener('click', async (event) => {
     if (disposed || !project) return;
@@ -1776,20 +1802,21 @@ for (const link of document.querySelectorAll('.exports > a')) {
     } finally {
       if (!disposed) link.textContent = previousText;
     }
-  });
+  }, { signal });
 }
 
-required('parse-request').addEventListener('click', () => { if (!disposed) interpretSpecification(); });
-required('propose-edit-btn').addEventListener('click', () => { if (!disposed) proposeParameterEdit(); });
-required('explode-toggle').addEventListener('click', () => { if (!disposed) toggleExploded(); });
+required('parse-request').addEventListener('click', () => { if (!disposed) interpretSpecification(); }, { signal });
+required('propose-edit-btn').addEventListener('click', () => { if (!disposed) proposeParameterEdit(); }, { signal });
+required('explode-toggle').addEventListener('click', () => { if (!disposed) toggleExploded(); }, { signal });
 required('request-text').addEventListener('input', () => {
+  if (disposed) return;
   specificationRequestSequence += 1;
   required('parse-request').disabled = false;
   activeSpecification = null;
   required('specification-review').hidden = true;
   byId('edit-proposal-review').hidden = true;
   required('intake-result').textContent = 'Request changed. Interpret it again to create a fresh, uncommitted proposal.';
-});
+}, { signal });
 
 load();
 
@@ -1804,20 +1831,23 @@ let _pendingAction = null;
   if (!sel || !applyBtn) return;
   try {
     const body = await request('/materials');
+    if (disposed) return;
     const materials = body.materials || body;
     sel.innerHTML = '<option value="">— choose material —</option>';
     for (const m of materials) {
       const opt = document.createElement('option');
       opt.value = m.id;
       opt.textContent = `${m.name} (ρ ${m.density_kg_m3} kg/m³)`;
+      if (project?.material_id && m.id === project.material_id) opt.selected = true;
       sel.appendChild(opt);
     }
     sel.disabled = false;
     applyBtn.disabled = false;
   } catch (err) {
-    if (status) status.textContent = `Could not load materials: ${err.message}`;
+    if (!disposed && status) status.textContent = `Could not load materials: ${err.message}`;
   }
   applyBtn.addEventListener('click', async () => {
+    if (disposed) return;
     const matId = sel.value;
     if (!matId) { if (status) status.textContent = 'Select a material first.'; return; }
     if (!project) { if (status) status.textContent = 'No active project loaded.'; return; }
@@ -1829,15 +1859,18 @@ let _pendingAction = null;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ material_id: matId }),
       });
+      if (disposed) return;
       project = result;
       fill();
+      build();
+      loadArtifacts(project.revision);
       if (status) status.textContent = `Material set: ${matId} (revision ${project.revision})`;
     } catch (err) {
-      if (status) status.textContent = `Failed: ${err.message}`;
+      if (!disposed && status) status.textContent = `Failed: ${err.message}`;
     } finally {
-      applyBtn.disabled = false;
+      if (!disposed) applyBtn.disabled = false;
     }
-  });
+  }, { signal });
 })();
 
 // ── Phase 5: Project switcher & new project ───────────────────────────────────
@@ -1849,13 +1882,16 @@ let _pendingAction = null;
   async function refreshProjectList() {
     try {
       const body = await request('/projects');
+      if (disposed) return;
       const projects = body.projects || body;
+      const activeId = project?.project_id || project?.id || null;
       switcher.innerHTML = '<option value="">— projects —</option>';
       for (const p of projects) {
+        const pid = p.project_id || p.id || p;
         const opt = document.createElement('option');
-        opt.value = p.project_id || p.id || p;
-        opt.textContent = p.name || p.project_id || p.id || p;
-        if (project && (p.project_id === project.project_id || p.id === project.project_id)) {
+        opt.value = pid;
+        opt.textContent = p.name || pid;
+        if ((activeId && pid === activeId) || p.active === true) {
           opt.selected = true;
         }
         switcher.appendChild(opt);
@@ -1863,27 +1899,30 @@ let _pendingAction = null;
     } catch (_) { /* silent — optional feature */ }
   }
   await refreshProjectList();
+  if (disposed) return;
 
   switcher.addEventListener('change', async () => {
+    if (disposed) return;
     const pid = switcher.value;
     if (!pid) return;
     try {
       const result = await request(`/projects/${encodeURIComponent(pid)}/activate`, { method: 'POST' });
+      if (disposed) return;
       project = result;
       fill();
       build();
       loadArtifacts(project.revision);
       // Clear session on project switch — new project, new conversation context
       sessionStorage.removeItem('aerolith_session_id');
-      // _sessionId is scoped inside initAIPanel — notify via custom event
       window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: pid } }));
     } catch (err) {
-      byId('error').textContent = `Could not activate project: ${err.message}`;
+      if (!disposed) byId('error').textContent = `Could not activate project: ${err.message}`;
     }
-  });
+  }, { signal });
 
   if (newBtn) {
     newBtn.addEventListener('click', async () => {
+      if (disposed) return;
       const name = prompt('Project ID (letters, digits, underscores):');
       if (!name) return;
       const familyId = prompt('Family (spur_gear_pair | mechanical_assembly | electric_vehicle):', 'spur_gear_pair');
@@ -1894,15 +1933,18 @@ let _pendingAction = null;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ project_id: name.trim(), family_id: familyId.trim() }),
         });
+        if (disposed) return;
         project = result;
         fill();
         build();
         loadArtifacts(project.revision);
+        sessionStorage.removeItem('aerolith_session_id');
+        window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: project.id } }));
         await refreshProjectList();
       } catch (err) {
-        byId('error').textContent = `Could not create project: ${err.message}`;
+        if (!disposed) byId('error').textContent = `Could not create project: ${err.message}`;
       }
-    });
+    }, { signal });
   }
 })();
 
@@ -1926,11 +1968,12 @@ let _pendingAction = null;
   (async function loadModelPreflight() {
     try {
       const pre = await request('/assistant/model-preflight');
+      if (disposed) return;
       if (modelBadge) {
         modelBadge.textContent = pre.slm_available ? `SLM: ${pre.slm_model}` : 'DETERMINISTIC FALLBACK';
       }
     } catch (_) {
-      if (modelBadge) modelBadge.textContent = 'DETERMINISTIC';
+      if (!disposed && modelBadge) modelBadge.textContent = 'DETERMINISTIC';
     }
   })();
 
@@ -1942,7 +1985,36 @@ let _pendingAction = null;
     log.scrollTop = log.scrollHeight;
   }
 
+  (async function restoreSavedConversation() {
+    if (!_sessionId) return;
+    try {
+      const conv = await request(`/assistant/conversation/${encodeURIComponent(_sessionId)}`);
+      if (disposed) return;
+      if (project && conv.project_id && conv.project_id !== project.id) {
+        _sessionId = null;
+        sessionStorage.removeItem('aerolith_session_id');
+        return;
+      }
+      if (!log.childElementCount && Array.isArray(conv.turns)) {
+        for (const t of conv.turns) {
+          const meta = t.role === 'assistant' && t.intent ? t.intent : null;
+          appendMsg(t.role, t.content, meta);
+        }
+      }
+      if (sessionBar) {
+        const warn = conv.is_stale ? ' · Context refreshed on next query' : '';
+        sessionBar.textContent = `Rev ${conv.current_revision} · ${conv.family_id} · ${conv.turn_count} turns${warn}`;
+      }
+    } catch (_) {
+      if (!disposed) {
+        _sessionId = null;
+        sessionStorage.removeItem('aerolith_session_id');
+      }
+    }
+  })();
+
   async function sendMessage() {
+    if (disposed) return;
     const msg = input.value.trim();
     if (!msg) return;
     input.value = '';
@@ -1956,6 +2028,7 @@ let _pendingAction = null;
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
       });
+      if (disposed) return;
       if (body.session_id) {
         _sessionId = body.session_id;
         sessionStorage.setItem('aerolith_session_id', _sessionId);
@@ -1980,55 +2053,67 @@ let _pendingAction = null;
         }
       }
     } catch (err) {
-      appendMsg('assistant', `Error: ${err.message}`);
-      if (statusEl) statusEl.textContent = '';
+      if (!disposed) {
+        appendMsg('assistant', `Error: ${err.message}`);
+        if (statusEl) statusEl.textContent = '';
+      }
     } finally {
-      sendBtn.disabled = false;
+      if (!disposed) sendBtn.disabled = false;
     }
   }
 
-  sendBtn.addEventListener('click', sendMessage);
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } });
+  sendBtn.addEventListener('click', sendMessage, { signal });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); } }, { signal });
 
-  // Clear session ID when user switches project
+  // Clear session ID and rendered log when user switches project
   window.addEventListener('aerolith:project-switched', () => {
+    if (disposed) return;
     _sessionId = null;
+    _pendingAction = null;
     sessionStorage.removeItem('aerolith_session_id');
+    log.replaceChildren();
+    if (confirmModal) confirmModal.hidden = true;
     if (sessionBar) sessionBar.textContent = 'Session cleared — new project loaded';
-  });
+  }, { signal });
 
   if (confirmYes) {
     confirmYes.addEventListener('click', async () => {
-      if (!_pendingAction || !project) return;
+      if (disposed || !_pendingAction || !project) return;
       confirmModal.hidden = true;
       if (statusEl) statusEl.textContent = 'Applying confirmed action…';
       try {
         const confirmPayload = {
-            action_type: _pendingAction.action_type,
-            parameters: _pendingAction.parameters || {},
-            expected_revision: project.revision,
-          };
-          if (_sessionId) confirmPayload.session_id = _sessionId;
-          if (_pendingAction.description) confirmPayload.description = _pendingAction.description;
-          const body = await request('/assistant/confirm', {
+          action_type: _pendingAction.action_type,
+          parameters: _pendingAction.parameters || {},
+          expected_revision: project.revision,
+        };
+        if (_sessionId) confirmPayload.session_id = _sessionId;
+        if (_pendingAction.description) confirmPayload.description = _pendingAction.description;
+        const body = await request('/assistant/confirm', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(confirmPayload),
         });
+        if (disposed) return;
         project = body;
         fill();
+        build();
+        loadArtifacts(project.revision);
         if (statusEl) statusEl.textContent = `Action applied. Now at revision ${project.revision}.`;
         appendMsg('assistant', `Done. Design is now at revision ${project.revision}. ✅ Accepted`);
       } catch (err) {
-        appendMsg('assistant', `Confirmation failed: ${err.message}`);
-        if (statusEl) statusEl.textContent = '';
+        if (!disposed) {
+          appendMsg('assistant', `Confirmation failed: ${err.message}`);
+          if (statusEl) statusEl.textContent = '';
+        }
       } finally {
         _pendingAction = null;
       }
-    });
+    }, { signal });
   }
   if (confirmNo) {
     confirmNo.addEventListener('click', async () => {
+      if (disposed) return;
       if (confirmModal) confirmModal.hidden = true;
       appendMsg('assistant', 'Action cancelled. ✕ Rejected');
       // Record rejection in backend if we have an action and revision
@@ -2049,7 +2134,7 @@ let _pendingAction = null;
         } catch (_) { /* silent — rejection logging is best-effort */ }
       }
       _pendingAction = null;
-    });
+    }, { signal });
   }
 })();
 
@@ -2060,10 +2145,12 @@ let _pendingAction = null;
   if (!refreshBtn || !summaryEl) return;
 
   refreshBtn.addEventListener('click', async () => {
+    if (disposed) return;
     refreshBtn.disabled = true;
     summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Loading cost breakdown…</p>';
     try {
       const data = await request('/project/costing');
+      if (disposed) return;
       let html = '';
       const unit = data.unit_cost_inr != null ? data.unit_cost_inr : (data.batch_total_inr || 0);
       const batch = data.batch_total_inr != null ? data.batch_total_inr : unit;
@@ -2097,11 +2184,11 @@ let _pendingAction = null;
       }
       summaryEl.innerHTML = html;
     } catch (err) {
-      summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Cost estimate failed: ${err.message}</p>`;
+      if (!disposed) summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Cost estimate failed: ${err.message}</p>`;
     } finally {
-      refreshBtn.disabled = false;
+      if (!disposed) refreshBtn.disabled = false;
     }
-  });
+  }, { signal });
 })();
 
 // ── Prompt 3: Unified engineering assessment, calculations & recommendations ──
@@ -2111,6 +2198,7 @@ let _pendingAction = null;
   if (!refreshBtn || !summaryEl) return;
 
   refreshBtn.addEventListener('click', async () => {
+    if (disposed) return;
     refreshBtn.disabled = true;
     summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Running calculations and assessment…</p>';
     try {
@@ -2118,6 +2206,7 @@ let _pendingAction = null;
         request('/project/assessment'),
         request('/project/calculations'),
       ]);
+      if (disposed) return;
       let html = `<div class="cost-total">Status: ${assess.overall_status} (R${assess.revision})</div>`;
       if (calcs?.summary) {
         html += `<div class="cost-item"><span>Calculations</span><span>${calcs.summary.calculated}/${calcs.summary.total} calculated</span></div>`;
@@ -2133,9 +2222,9 @@ let _pendingAction = null;
       }
       summaryEl.innerHTML = html;
     } catch (err) {
-      summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Assessment failed: ${err.message}</p>`;
+      if (!disposed) summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Assessment failed: ${err.message}</p>`;
     } finally {
-      refreshBtn.disabled = false;
+      if (!disposed) refreshBtn.disabled = false;
     }
-  });
+  }, { signal });
 })();

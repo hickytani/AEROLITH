@@ -7,6 +7,7 @@ const startupController = new AbortController();
 const api = spawn('uv', [
   'run', '--cache-dir', '.uv-cache', 'uvicorn', 'aeropkmech.main:app',
   '--app-dir', 'services/api', '--host', '127.0.0.1', '--port', '8000',
+  '--timeout-keep-alive', '75',
 ], { stdio: 'inherit' });
 let web;
 let closing = false;

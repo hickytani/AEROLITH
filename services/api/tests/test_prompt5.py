@@ -469,3 +469,31 @@ class TestExportEndpoints:
         if r.status_code == 200:
             body = r.json()
             assert "artifacts" in body or isinstance(body, list)
+
+
+class TestConcurrentProjectSwitch:
+
+    def test_concurrent_switch_active_project_atomic(self, client):
+        """Regression test: concurrent project activation must not truncate or raise JSONDecodeError."""
+        from concurrent.futures import ThreadPoolExecutor
+        from aeropkmech import orchestration as orch, store
+
+        original = store.load()
+        tmp_id = "concurrent-switch-test-" + uuid.uuid4().hex[:6]
+        tmp_file = store.DATA_DIR / "projects" / f"{tmp_id}.json"
+        orig_mirror = store.DATA_DIR / "projects" / f"{original.id}.json"
+        mirror_existed = orig_mirror.exists()
+        try:
+            orch.create_named_project(tmp_id, original.family)
+            def _activate(_):
+                return orch.switch_active_project(tmp_id)
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                results = list(pool.map(_activate, range(12)))
+            assert len(results) == 12
+            assert all(res.id == tmp_id for res in results)
+        finally:
+            store.save(original)
+            tmp_file.unlink(missing_ok=True)
+            if not mirror_existed:
+                orig_mirror.unlink(missing_ok=True)
