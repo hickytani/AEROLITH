@@ -36,25 +36,49 @@ function getExplodedOffset(id) {
   if (project?.family === 'spur_gear_pair' || project?.family === 'spur_gear') {
     return id === 'pinion' ? [-30, 0, 0] : [30, 0, 0];
   }
+  if (project?.family === 'mechanical_assembly') {
+    const mechOffsets = {
+      baseplate: [0, 0, -45],
+      fasteners: [0, 0, -85],
+      pillow_left: [-55, 0, 25],
+      pillow_right: [55, 0, 25],
+      shaft: [0, 0, 50],
+      coupling: [120, 0, 50],
+    };
+    return mechOffsets[id] || [0, 0, 0];
+  }
   const offsets = {
-    front_left_wheel: [60, 160, 0],
-    front_right_wheel: [60, -160, 0],
-    rear_left_wheel: [-60, 160, 0],
-    rear_right_wheel: [-60, -160, 0],
-    cabin_envelope: [0, 0, 200],
-    body_envelope: [0, 0, 200],
-    seating_buck: [0, 0, 140],
-    battery_pack: [0, 0, -150],
-    battery_enclosure: [0, 0, -100],
-    front_axle: [80, 0, 0],
-    front_subframe: [50, 0, 0],
-    steering_rack: [60, 0, 0],
-    rear_axle: [-80, 0, 0],
-    rear_subframe: [-50, 0, 0],
-    traction_motor: [-110, 0, 0],
-    inverter: [0, 0, 90],
-    high_voltage_junction: [0, 0, 70],
-    chassis_frame: [0, 0, 0],
+    'tire-front-left': [60, 180, 0],
+    'rim-front-left': [60, 150, 0],
+    'hub-front-left': [60, 120, 0],
+    'brake-disc-front-left': [60, 100, 0],
+    'suspension-link-front-left': [40, 80, 0],
+    'tire-front-right': [60, -180, 0],
+    'rim-front-right': [60, -150, 0],
+    'hub-front-right': [60, -120, 0],
+    'brake-disc-front-right': [60, -100, 0],
+    'suspension-link-front-right': [40, -80, 0],
+    'tire-rear-left': [-60, 180, 0],
+    'rim-rear-left': [-60, 150, 0],
+    'hub-rear-left': [-60, 120, 0],
+    'brake-disc-rear-left': [-60, 100, 0],
+    'suspension-link-rear-left': [-40, 80, 0],
+    'tire-rear-right': [-60, -180, 0],
+    'rim-rear-right': [-60, -150, 0],
+    'hub-rear-right': [-60, -120, 0],
+    'brake-disc-rear-right': [-60, -100, 0],
+    'suspension-link-rear-right': [-40, -80, 0],
+    'body-envelope': [0, 0, 320],
+    'battery-pack-envelope': [0, 0, -180],
+    'front-axle-reference': [90, 0, -40],
+    'rear-axle-reference': [-90, 0, -40],
+    'front-crossmember': [120, 0, 0],
+    'rear-crossmember': [-120, 0, 0],
+    'traction-motor-envelope': [-140, 0, 60],
+    'inverter-envelope': [-80, 0, 120],
+    'reduction-drive-envelope': [-100, 0, 40],
+    'frame-rail-left': [0, 90, 0],
+    'frame-rail-right': [0, -90, 0],
   };
   return offsets[id] || [0, 0, 0];
 }
@@ -101,9 +125,9 @@ function handlePointerMove(event) {
       tooltip.hidden = false;
       tooltip.style.left = `${Math.min(rect.width - 240, Math.max(10, event.clientX - rect.left + 14))}px`;
       tooltip.style.top = `${Math.min(rect.height - 80, Math.max(10, event.clientY - rect.top + 14))}px`;
-      const comp = project?.derived?.components?.find((c) => c.id === id);
+      const comp = project?.derived?.components?.find((c) => c.id === id) || project?.components?.find((c) => c.id === id);
       const name = comp?.name || id;
-      const dims = comp?.dimensions ? `${comp.dimensions.length_mm?.toFixed(0)} × ${comp.dimensions.width_mm?.toFixed(0)} × ${comp.dimensions.height_mm?.toFixed(0)} mm` : (comp?.pitch_diameter_mm ? `d=${comp.pitch_diameter_mm.toFixed(1)} mm, z=${comp.teeth}` : '');
+      const dims = comp?.dimensions ? `${comp.dimensions.length_mm?.toFixed(0)} × ${comp.dimensions.width_mm?.toFixed(0)} × ${comp.dimensions.height_mm?.toFixed(0)} mm` : (comp?.pitch_diameter_mm ? `d=${comp.pitch_diameter_mm.toFixed(1)} mm, z=${comp.teeth}` : (comp?.role ? comp.role : ''));
       const parent = comp?.parent_id ? ` · Parent: ${comp.parent_id}` : '';
       tooltip.textContent = `${name} [${id}]${parent}${dims ? `\n${dims}` : ''}\nClick to pin · Double-click to focus`;
     }
@@ -272,15 +296,18 @@ function fitView(view = currentView) {
   for (const mesh of visibleMeshes) bounds.expandByObject(mesh);
   if (bounds.isEmpty()) {
     const derived = project.derived;
-    if (derived.geometry_bounds_mm) {
+    if (derived?.geometry_bounds_mm) {
       const size = derived.geometry_bounds_mm;
       bounds.min.set(-size.length / 2, -size.width / 2, 0);
       bounds.max.set(size.length / 2, size.width / 2, size.height);
+    } else if (Array.isArray(derived?.components) && derived.components.length) {
+      const largestDiameter = Math.max(...derived.components.map((component) => component.outer_diameter_mm || 40));
+      const center = derived.center_distance_mm || 72;
+      bounds.min.set(-largestDiameter / 2, -largestDiameter / 2, -(project.requirements?.face_width_mm || 12) / 2);
+      bounds.max.set(center + largestDiameter / 2, largestDiameter / 2, (project.requirements?.face_width_mm || 12) / 2);
     } else {
-      const largestDiameter = Math.max(...derived.components.map((component) => component.outer_diameter_mm));
-      const center = derived.center_distance_mm;
-      bounds.min.set(-largestDiameter / 2, -largestDiameter / 2, -project.requirements.face_width_mm / 2);
-      bounds.max.set(center + largestDiameter / 2, largestDiameter / 2, project.requirements.face_width_mm / 2);
+      bounds.min.set(-140, -90, -40);
+      bounds.max.set(140, 90, 90);
     }
   }
   const visibleBounds = unionBounds(visibleMeshes.map((mesh) => {
@@ -707,7 +734,7 @@ function renderAssemblyInspector() {
     panel.append(textElement('strong', `${selected.id} · parent ${selected.parent_id}`));
     panel.append(textElement('p', `Placement: ${JSON.stringify(selected.placement)} · bounds: ${selected.bounds_mm.join(' × ')} mm · valid solid: ${selected.geometry_valid} · volume: ${selected.volume_mm3.toPrecision(5)} mm³`));
     panel.append(textElement('p', `Canonical parameter dependencies: ${selected.parameter_refs.join(', ') || 'none'}`, 'assembly-evidence'));
-    if (project?.derived?.components) {
+    if (project?.family === 'spur_gear_pair' && project?.derived?.components) {
       const compData = project.derived.components.find((c) => c.id === selected.id);
       if (compData) {
         panel.append(textElement('p', `Parametric: ${compData.teeth} teeth · Pitch d_p = ${compData.pitch_diameter_mm.toFixed(2)} mm · Tip d_a = ${compData.outer_diameter_mm.toFixed(2)} mm · Root d_f = ${compData.root_diameter_mm.toFixed(2)} mm · Lewis \u03c3_b = ${compData.bending_stress_MPa ? compData.bending_stress_MPa.toFixed(1) + ' MPa' : 'N/A'}`));
@@ -744,6 +771,9 @@ function disposeMeshes() {
     mesh.material.dispose();
   }
   meshes = {};
+  hoveredId = null;
+  const tooltip = byId('viewport-tooltip');
+  if (tooltip) tooltip.hidden = true;
 }
 
 function setGeometryStatus(state, label) {
@@ -767,7 +797,7 @@ async function build() {
   const revision = project.revision;
   const sequence = ++buildSequence;
   disposeMeshes();
-  const parts = project.derived.components;
+  const parts = project.derived?.components || project.components || [];
   let refreshingStale = false;
   required('geometry-rev').textContent = `LOADING COMMITTED REVISION ${revision}`;
   setGeometryStatus('loading', 'LOADING GEOMETRY');
@@ -1234,9 +1264,25 @@ async function commitSpecification() {
   }
 }
 
+function resetWorkspaceSelection() {
+  selectedId = null;
+  hoveredId = null;
+  exploded = false;
+  for (const k of Object.keys(visibilityById)) delete visibilityById[k];
+  const exBtn = byId('explode-toggle');
+  if (exBtn) {
+    exBtn.setAttribute('aria-pressed', 'false');
+    exBtn.textContent = 'EXPLODE';
+  }
+  const tip = byId('viewport-tooltip');
+  if (tip) tip.hidden = true;
+}
+
 function fill() {
   if (!project) return;
   if (gearComponentMarkup === null) gearComponentMarkup = required('components').innerHTML;
+  const errEl = byId('error');
+  if (errEl) errEl.textContent = '';
   const requirements = project.requirements;
   const derived = project.derived;
   required('rev').textContent = `REVISION ${String(project.revision).padStart(2, '0')}`;
@@ -1263,10 +1309,10 @@ function fill() {
     components.append(restoreBtn);
 
     const EV_SUBSYSTEMS = [
-      { name: 'Chassis & Frame', ids: ['chassis_frame', 'front_subframe', 'rear_subframe', 'battery_enclosure'] },
-      { name: 'Powertrain & Energy', ids: ['battery_pack', 'traction_motor', 'inverter', 'high_voltage_junction'] },
-      { name: 'Suspension & Running Gear', ids: ['front_left_wheel', 'front_right_wheel', 'rear_left_wheel', 'rear_right_wheel', 'front_axle', 'rear_axle', 'steering_rack'] },
-      { name: 'Cabin & Envelopes', ids: ['cabin_envelope', 'body_envelope', 'seating_buck'] }
+      { name: 'Chassis & Frame', ids: ['frame-rail-left', 'frame-rail-right', 'front-crossmember', 'rear-crossmember'] },
+      { name: 'Powertrain & Energy', ids: ['battery-pack-envelope', 'traction-motor-envelope', 'inverter-envelope', 'reduction-drive-envelope'] },
+      { name: 'Suspension, Wheels & Brakes', ids: ['front-axle-reference', 'rear-axle-reference', 'tire-front-left', 'rim-front-left', 'hub-front-left', 'brake-disc-front-left', 'suspension-link-front-left', 'tire-front-right', 'rim-front-right', 'hub-front-right', 'brake-disc-front-right', 'suspension-link-front-right', 'tire-rear-left', 'rim-rear-left', 'hub-rear-left', 'brake-disc-rear-left', 'suspension-link-rear-left', 'tire-rear-right', 'rim-rear-right', 'hub-rear-right', 'brake-disc-rear-right', 'suspension-link-rear-right'] },
+      { name: 'Body & Envelopes', ids: ['body-envelope'] }
     ];
     const placedIds = new Set();
     for (const sub of EV_SUBSYSTEMS) {
@@ -1362,7 +1408,86 @@ function fill() {
       checks.append(row);
     }
     renderAssemblyInspector();
-    required('assumptions').textContent=project.assumptions.join(' ');
+    required('assumptions').textContent = (project.assumptions || []).join(' ');
+    return;
+  }
+  if (project.family === 'mechanical_assembly') {
+    required('vehicle-editor').hidden = true;
+    for (const id of ['pinion', 'gear', 'module', 'pressure-angle', 'width', 'torque', 'speed', 'apply']) {
+      const el = byId(id);
+      if (el) { el.hidden = true; if (el.tagName === 'INPUT') el.parentElement.hidden = true; }
+    }
+    for (const rowId of ['row-tangential-load', 'row-pinion-stress', 'row-gear-stress']) {
+      const el = byId(rowId);
+      if (el) el.hidden = false;
+    }
+    for (const link of document.querySelectorAll('.exports > a[data-artifact]')) {
+      link.hidden = ['gear-drawing', 'gear-bom', 'drawing', 'manifest', 'bom'].includes(link.dataset.artifact);
+      if (link.dataset.artifact === 'report.pdf') link.href = `${api}/report.pdf`;
+      else if (['step', 'stl'].includes(link.dataset.artifact)) link.href = `${api}/export/${link.dataset.artifact}`;
+    }
+    const components = required('components');
+    components.replaceChildren(textElement('div', '02', 'railhead'), textElement('b', 'Mechanical assembly components'));
+    const restoreBtn = textElement('button', 'Restore all components', 'text-button');
+    restoreBtn.id = 'restore-visibility';
+    restoreBtn.type = 'button';
+    restoreBtn.style.cssText = 'margin-top: 2px; font-size: 12px; margin-bottom: 6px;';
+    components.append(restoreBtn);
+    for (const component of project.components || []) {
+      const row = document.createElement('div');
+      row.className = 'component';
+      row.dataset.id = component.id;
+      const select = textElement('button', component.name, 'component-select');
+      select.type = 'button';
+      select.dataset.id = component.id;
+      select.setAttribute('aria-pressed', String(selectedId === component.id));
+      const meta = textElement('small', component.role || component.family || 'Mechanical component');
+      select.append(meta);
+      const isolate = textElement('button', 'Isolate', 'isolate-btn');
+      isolate.type = 'button';
+      isolate.dataset.isolate = component.id;
+      isolate.setAttribute('aria-label', `Isolate ${component.name}`);
+      const eye = textElement('button', visibilityById[component.id] === false ? 'Hidden' : 'Visible', 'eye');
+      eye.type = 'button';
+      eye.dataset.visibility = component.id;
+      eye.setAttribute('aria-pressed', String(visibilityById[component.id] !== false));
+      eye.setAttribute('aria-label', `${visibilityById[component.id] === false ? 'Show' : 'Hide'} ${component.name}`);
+      row.append(select, isolate, eye);
+      components.append(row);
+    }
+    required('intro-title').textContent = 'Mechanical shaft assembly';
+    required('family-label').textContent = 'MECHANICAL ASSEMBLY · SCHEMA 1.0';
+    required('stage-title').textContent = 'MECHANICAL ASSEMBLY VIEW';
+    required('gear-label').textContent = `SHAFT Ø${Number(requirements.shaft_diameter_mm).toFixed(0)} mm · ${Number(requirements.transmitted_torque_Nm).toFixed(0)} N·m`;
+    required('geometry-note').textContent = 'PARAMETRIC OCCT SOLIDS · mm';
+    required('ratio').textContent = derived.shaft_yield_safety_factor != null ? `${Number(derived.shaft_yield_safety_factor).toFixed(2)} SF` : 'UNKNOWN';
+    required('center').textContent = `Span ${Number(derived.bearing_span_mm).toFixed(1)} mm`;
+    required('out-speed').textContent = `${Number(requirements.speed_rpm).toFixed(0)} rpm · ${Number(derived.transmitted_power_kW).toFixed(2)} kW`;
+    required('out-torque').textContent = `Von Mises ${Number(derived.shaft_von_mises_stress_MPa).toFixed(1)} MPa`;
+    required('bore').textContent = `Shaft Ø ${Number(requirements.shaft_diameter_mm).toFixed(1)} mm`;
+    if (byId('tangential-load')) byId('tangential-load').textContent = `Key shear ${Number(derived.key_shear_stress_MPa).toFixed(1)} MPa`;
+    if (byId('pinion-stress')) byId('pinion-stress').textContent = derived.bearing_l10_life_hours != null ? `L10 ${Number(derived.bearing_l10_life_hours).toFixed(0)} hr` : 'L10 N/A';
+    if (byId('gear-stress')) byId('gear-stress').textContent = `Coupling ${Number(derived.coupling_torque_capacity_Nm).toFixed(1)} N·m`;
+    required('assumptions').textContent = (project.assumptions || []).join(' ');
+
+    const mechDetails = required('calculation-details');
+    mechDetails.replaceChildren();
+    mechDetails.append(textElement('p', `Material: ${derived.material_name || derived.material_id || project.material_id} · Est. mass: ${derived.estimated_mass_kg ?? 'N/A'} kg`));
+    mechDetails.append(textElement('p', `Shaft torsion ${Number(derived.shaft_torsional_stress_MPa).toFixed(2)} MPa · Bending ${Number(derived.shaft_bending_stress_MPa).toFixed(2)} MPa · Twist ${Number(derived.shaft_angle_of_twist_deg).toFixed(3)} deg · Deflection ${Number(derived.shaft_midspan_deflection_mm).toFixed(4)} mm`));
+    mechDetails.append(textElement('p', `Fastener combined stress ${Number(derived.fastener_combined_stress_MPa).toFixed(2)} MPa · Bearing reaction ${Number(derived.bearing_reaction_kN).toFixed(3)} kN`));
+
+    const checks = required('checks');
+    checks.replaceChildren();
+    for (const [name, item] of Object.entries(project.verification || {})) {
+      const row = document.createElement('p');
+      row.append(textElement('span', '', `status ${String(item.state).toLowerCase()}`));
+      row.append(textElement('span', `${name.replaceAll('_', ' ')} · ${item.summary}`));
+      row.append(textElement('b', item.state));
+      if (item.evidence?.length) row.title = item.evidence.join(' ');
+      checks.append(row);
+    }
+    renderAssemblyInspector();
+    renderComponentEditor(selectedId);
     return;
   }
   required('vehicle-editor').hidden=true;
@@ -1905,9 +2030,12 @@ let _pendingAction = null;
     if (disposed) return;
     const pid = switcher.value;
     if (!pid) return;
+    const errBox = byId('error');
+    if (errBox) errBox.textContent = '';
     try {
       const result = await request(`/projects/${encodeURIComponent(pid)}/activate`, { method: 'POST' });
       if (disposed) return;
+      resetWorkspaceSelection();
       project = result;
       fill();
       build();
@@ -1927,6 +2055,8 @@ let _pendingAction = null;
       if (!name) return;
       const familyId = prompt('Family (spur_gear_pair | mechanical_assembly | electric_vehicle):', 'spur_gear_pair');
       if (!familyId) return;
+      const errBox = byId('error');
+      if (errBox) errBox.textContent = '';
       try {
         const result = await request('/projects', {
           method: 'POST',
@@ -1934,13 +2064,15 @@ let _pendingAction = null;
           body: JSON.stringify({ project_id: name.trim(), family_id: familyId.trim() }),
         });
         if (disposed) return;
+        resetWorkspaceSelection();
         project = result;
+        await refreshProjectList();
+        if (disposed) return;
         fill();
         build();
         loadArtifacts(project.revision);
         sessionStorage.removeItem('aerolith_session_id');
         window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: project.id } }));
-        await refreshProjectList();
       } catch (err) {
         if (!disposed) byId('error').textContent = `Could not create project: ${err.message}`;
       }

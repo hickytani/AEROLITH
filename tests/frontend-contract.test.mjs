@@ -349,3 +349,21 @@ test('Studio shows selected-component assembly relationships and revision-bound 
   assert.ok(script.includes('check.limitations'));
   assert.match(style, /\.assembly-inspector/);
 });
+
+test('Studio supports mechanical_assembly without gear-only assumptions and resets state across project switches', async () => {
+  const script = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(script, /if \(project\.family === 'mechanical_assembly'\)/);
+  assert.ok(script.includes('project.derived?.components || project.components || []'));
+  assert.ok(script.includes("function resetWorkspaceSelection()"));
+  assert.ok(script.includes("tooltip.hidden = true"));
+  assert.match(script, /resetWorkspaceSelection\(\);\s*project = result;\s*await refreshProjectList\(\);\s*if \(disposed\) return;\s*fill\(\)/);
+});
+
+test('Studio EV subsystems and explode offsets match automotive hyphenated component IDs', async () => {
+  const script = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.ok(script.includes("'battery-pack-envelope'"));
+  assert.ok(script.includes("'body-envelope'"));
+  assert.ok(script.includes("'brake-disc-front-left'"));
+  assert.ok(script.includes("'tire-front-left'"));
+  assert.ok(!script.includes("battery_pack:"));
+});
