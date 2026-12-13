@@ -1,0 +1,251 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 1190.551 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (AeroPKmech Studio) /CreationDate (D:20261213213829+05'00') /Creator (anonymous) /Keywords (project:local-393a0186da19, family:electric_vehicle, schema:1.0, revision:4, conceptual packaging, units:mm) /ModDate (D:20261213213829+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject ({"component_ids":["battery-pack-envelope","body-envelope","brake-disc-front-left","brake-disc-front-right","brake-disc-rear-left","brake-disc-rear-right","frame-rail-left","frame-rail-right","front-axle-reference","front-crossmember","hub-front-left","hub-front-right","hub-rear-left","hub-rear-right","inverter-envelope","rear-axle-reference","rear-crossmember","reduction-drive-envelope","rim-front-left","rim-front-right","rim-rear-left","rim-rear-right","suspension-link-front-left","suspension-link-front-right","suspension-link-rear-left","suspension-link-rear-right","tire-front-left","tire-front-right","tire-rear-left","tire-rear-right","traction-motor-envelope"],"dimension_semantics":"Conceptual package/envelope projections; source-tagged inputs or assumptions, not validated interfaces or manufacturing dimensions.","family_id":"electric_vehicle","family_schema_version":"1.0","limitations":"No mass, range/power sizing, structural, crash, thermal, safety, regulatory, fit, or manufacturing validation.","parameter_records":{"battery_pack_height_mm":{"evidence":"Default underfloor battery pack envelope height.","id":"local-393a0186da19:battery_pack_height_mm","source":"assumed","unit":"mm","value":150.0},"battery_pack_length_mm":{"evidence":"Default underfloor battery pack envelope length.","id":"local-393a0186da19:battery_pack_length_mm","source":"assumed","unit":"mm","value":1250.0},"battery_pack_width_mm":{"evidence":"Default underfloor battery pack envelope width.","id":"local-393a0186da19:battery_pack_width_mm","source":"assumed","unit":"mm","value":1050.0},"body_height_mm":{"evidence":null,"id":"local-393a0186da19:body_height_mm","source":"assumed","unit":"mm","value":1400.0},"body_length_mm":{"evidence":null,"id":"local-393a0186da19:body_length_mm","source":"assumed","unit":"mm","value":4200.0},"body_width_mm":{"evidence":null,"id":"local-393a0186da19:body_width_mm","source":"assumed","unit":"mm","value":1260.0},"brake_rotor_diameter_mm":{"evidence":"Default ventilated brake rotor outer diameter.","id":"local-393a0186da19:brake_rotor_diameter_mm","source":"assumed","unit":"mm","value":310.0},"frame_rail_height_mm":{"evidence":null,"id":"local-393a0186da19:frame_rail_height_mm","source":"assumed","unit":"mm","value":80.0},"frame_rail_width_mm":{"evidence":null,"id":"local-393a0186da19:frame_rail_width_mm","source":"assumed","unit":"mm","value":60.0},"front_track_mm":{"evidence":null,"id":"local-393a0186da19:front_track_mm","source":"assumed","unit":"mm","value":1575.0},"ground_clearance_mm":{"evidence":null,"id":"local-393a0186da19:ground_clearance_mm","source":"assumed","unit":"mm","value":150.0},"occupant_capacity":{"evidence":null,"id":"local-393a0186da19:occupant_capacity","source":"assumed","unit":"persons","value":2.0},"overall_length_mm":{"evidence":null,"id":"local-393a0186da19:overall_length_mm","source":"assumed","unit":"mm","value":4200.0},"overall_width_mm":{"evidence":null,"id":"local-393a0186da19:overall_width_mm","source":"assumed","unit":"mm","value":1800.0},"rear_track_mm":{"evidence":null,"id":"local-393a0186da19:rear_track_mm","source":"assumed","unit":"mm","value":1575.0},"target_range_km":{"evidence":null,"id":"local-393a0186da19:target_range_km","source":"assumed","unit":"km","value":300.0},"tire_outer_diameter_mm":{"evidence":null,"id":"local-393a0186da19:tire_outer_diameter_mm","source":"assumed","unit":"mm","value":650.0},"tire_width_mm":{"evidence":null,"id":"local-393a0186da19:tire_width_mm","source":"assumed","unit":"mm","value":225.0},"wheelbase_mm":{"evidence":null,"id":"local-393a0186da19:wheelbase_mm","source":"assumed","unit":"mm","value":2520.0}},"project_id":"local-393a0186da19","source_revision":4,"units":"mm"}) /Title (AeroPKmech EV layout vehicle-layout-drawing-0.2 R4) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 5692
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 18 Tf 21.6 TL ET
+BT 1 0 0 1 36 801.8898 Tm (Concept EV packaging layout) Tj T* ET
+BT /F1 10 Tf 12 TL ET
+BT 1 0 0 1 36 783.8898 Tm (Design local-393a0186da19 \267 revision 4 \267 all dimensions mm \267 scale 1:20) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 45 420 Tm (TOP PROJECTION) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 45 180 Tm (SIDE PROJECTION) Tj T* ET
+BT /F2 12 Tf 14.4 TL ET
+BT 1 0 0 1 520 420 Tm (FRONT PROJECTION) Tj T* ET
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 110.04 324.2125 115.92 3 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 110.04 262.7875 115.92 3 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 214.51 262.7875 4 64.425 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 117.49 262.7875 4 64.425 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 229.25 253.1228 3.502175 83.75435 re B*
+.47451 .521569 .545098 rg
+.207843 .337255 .415686 RG
+n 214.75 328.7298 32.5202 11.2904 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 219.625 330.3109 22.76414 8.12828 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 228.75 329.8722 4.502797 9.005594 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 221.2789 313.2038 10.62216 13.20487 re B*
+.47451 .521569 .545098 rg
+.207843 .337255 .415686 RG
+n 214.75 249.9798 32.5202 11.2904 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 219.625 251.5609 22.76414 8.12828 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 228.75 251.1222 4.502797 9.005594 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 221.2789 263.5913 10.62216 13.20487 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 103.25 253.1228 3.502175 83.75435 re B*
+.47451 .521569 .545098 rg
+.207843 .337255 .415686 RG
+n 88.75 328.7298 32.5202 11.2904 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 93.625 330.3109 22.76414 8.12828 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 102.75 329.8722 4.502797 9.005594 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 104.0989 313.2292 10.62216 13.15404 re B*
+.47451 .521569 .545098 rg
+.207843 .337255 .415686 RG
+n 88.75 249.9798 32.5202 11.2904 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 93.625 251.5609 22.76414 8.12828 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 102.75 251.1222 4.502797 9.005594 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 104.0989 263.6167 10.62216 13.15404 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 63 263.5 210 63 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 134.25 268.75 62.5 52.5 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 136.69 288.5 16 13 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 105.06 288 15 14 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 110.04 102.5 115.92 4 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 110.04 102.5 115.92 4 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 63 111.5 210 53.5 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 134.25 106.5 62.5 7.5 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 109.6319 106.0419 26.01616 13.00808 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 136.69 115.5 16 6 re B*
+.862745 .917647 .941176 rg
+.207843 .337255 .415686 RG
+n 105.06 106.725 15 11 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 551.5 326.5 63 53.5 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 612.2125 317.5 3 4 re B*
+.792157 .87451 .905882 rg
+.207843 .337255 .415686 RG
+n 550.7875 317.5 3 4 re B*
+.47451 .521569 .545098 rg
+.207843 .337255 .415686 RG
+n 616.7298 309.9849 11.2904 32.5303 re B*
+.47451 .521569 .545098 rg
+.207843 .337255 .415686 RG
+n 537.9798 309.9849 11.2904 32.5303 re B*
+0 0 0 RG
+0 0 0 rg
+BT /F1 9 Tf 10.8 TL ET
+.207843 .337255 .415686 RG
+.141176 .231373 .294118 rg
+n 63 242 m 273 242 l S
+n 63 238 m 63 252 l S
+n 273 238 m 273 252 l S
+n 53 250 m 53 340 l S
+n 49 250 m 63 250 l S
+n 49 340 m 63 340 l S
+0 0 0 rg
+BT 1 0 0 1 149.244 228 Tm (4200 mm) Tj T* ET
+q
+0 1 -1 0 43 295 cm
+BT 1 0 0 1 -18.756 0 Tm (1800 mm) Tj T* ET
+Q
+BT 1 0 0 1 45 220 Tm (Overall length 4200 mm \(assumed\)) Tj T* ET
+BT 1 0 0 1 45 206 Tm (Overall width 1800 mm \(assumed\)) Tj T* ET
+BT 1 0 0 1 45 192 Tm (Wheelbase 2520 mm \(assumed\); front/rear track 1575/1575 mm \(assumed\)) Tj T* ET
+.207843 .337255 .415686 RG
+.65 w
+n 36 19 1118.551 52 re S
+n 511.937 19 m 511.937 71 l S
+n 714.3307 19 m 714.3307 71 l S
+n 857.1969 19 m 857.1969 71 l S
+n 1000.063 19 m 1000.063 71 l S
+.141176 .231373 .294118 rg
+BT /F2 7 Tf 8.4 TL ET
+BT 1 0 0 1 42 56 Tm (DWG AER-EV-local-393a0186da) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 42 42 Tm (CONCEPT VEHICLE PACKAGING LAYOUT) Tj T* ET
+BT 1 0 0 1 42 28 Tm (THREE-VIEW ENVELOPE PROJECTIONS) Tj T* ET
+BT 1 0 0 1 523.8425 56 Tm (REVISION 4) Tj T* ET
+BT 1 0 0 1 523.8425 42 Tm (SCALE 1:20) Tj T* ET
+BT 1 0 0 1 523.8425 28 Tm (UNITS mm) Tj T* ET
+BT 1 0 0 1 726.2362 56 Tm (SHEET 1 OF 1) Tj T* ET
+BT 1 0 0 1 726.2362 42 Tm (STATUS CONCEPTUAL) Tj T* ET
+BT 1 0 0 1 726.2362 28 Tm (CONCEPTUAL ENVELOPES ONLY) Tj T* ET
+.552941 .160784 .117647 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 869.1024 53 Tm (NOT A MANUFACTURING) Tj T* ET
+BT 1 0 0 1 869.1024 39 Tm (DRAWING - NO SAFETY) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 6.5 Tf 7.8 TL ET
+BT 1 0 0 1 869.1024 27 Tm (or regulatory validation) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 1011.969 53 Tm (DESIGN FAMILY) Tj T* ET
+BT 1 0 0 1 1011.969 39 Tm (ELECTRIC VEHICLE) Tj T* ET
+BT 1 0 0 1 1011.969 27 Tm (mm unless noted) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000004716 00000 n 
+0000004775 00000 n 
+trailer
+<<
+/ID 
+[<2495f661beddcb066d4af859daf3f047><2495f661beddcb066d4af859daf3f047>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+10518
+%%EOF

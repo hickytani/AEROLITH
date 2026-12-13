@@ -12,6 +12,7 @@ from .domain import Design
 from .engineering import derive
 
 GEAR_DRAWING_VERSION = "gear-reference-drawing-0.3"
+MECHANICAL_DRAWING_VERSION = "mechanical-assembly-envelope-0.1"
 
 
 def _arrow(c: canvas.Canvas, x: float, y: float, direction: int) -> None:
@@ -242,9 +243,203 @@ def gear_pair_reference_pdf(design: Design) -> bytes:
     c.setFillColor(colors.HexColor("#8d291e"))
     c.setFont("Helvetica-Bold", 7.0)
     c.drawString(34, 64, "REFERENCE ONLY. Sampled involute flanks; straight radial root connector, not a cutter trochoid. No contact, clearance, strength, fit, tolerance or manufacturing validation.")
-    c.setFillColor(muted)
+    title_y = 23
+    c.setStrokeColor(colors.HexColor("#536675"))
+    c.setLineWidth(0.55)
+    c.rect(34, title_y, page_w - 68, 30, stroke=1, fill=0)
+    for divider in (page_w * 0.48, page_w * 0.68, page_w * 0.82):
+        c.line(divider, title_y, divider, title_y + 30)
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 7)
+    c.drawString(40, title_y + 18, f"DWG AER-GEAR-{design.id[:16]}")
     c.setFont("Helvetica", 7)
-    c.drawRightString(page_w - 34, 38, f"Revision {design.revision} · all dimensions mm unless stated · page 1 of 1")
+    c.drawString(40, title_y + 7, "SPUR GEAR PAIR REFERENCE LAYOUT")
+    c.drawString(page_w * 0.49, title_y + 18, f"REV {design.revision}")
+    c.drawString(page_w * 0.49, title_y + 7, "SCALE: NTS (SCHEMATIC)")
+    c.drawString(page_w * 0.69, title_y + 18, "UNITS: mm")
+    c.drawString(page_w * 0.69, title_y + 7, "SHEET: 1 OF 1")
+    c.drawString(page_w * 0.83, title_y + 18, "STATUS: REFERENCE")
+    c.drawString(page_w * 0.83, title_y + 7, "NOT FOR MANUFACTURE")
+    c.setFillColor(muted)
+    c.setFont("Helvetica", 6.5)
+    c.drawRightString(page_w - 34, 13, "Calculated reference circles; bore is illustrative; no tolerances or manufacturing validation.")
+    c.showPage()
+    c.save()
+    return buffer.getvalue()
+
+
+def mechanical_assembly_reference_pdf(design) -> bytes:
+    """Draw labeled orthographic CAD-envelope projections for a mechanical assembly."""
+    from reportlab.lib.pagesizes import A3, landscape
+
+    from . import mechanical
+
+    if design.family != "mechanical_assembly":
+        raise ValueError("Mechanical assembly drawing requires a mechanical_assembly project.")
+    solids = mechanical.mechanical_component_solids(design)
+    components = {component.id: component for component in design.components}
+    bounds = {}
+    for component_id, workplane in solids.items():
+        shape = workplane.val()
+        if shape is None or shape.isNull() or not shape.isValid():
+            raise ValueError(f"Component {component_id} has invalid CAD geometry.")
+        bounds[component_id] = shape.BoundingBox()
+
+    projections = (
+        ("TOP VIEW (X-Y)", "xmin", "xmax", "ymin", "ymax"),
+        ("FRONT VIEW (X-Z)", "xmin", "xmax", "zmin", "zmax"),
+        ("END VIEW (Y-Z)", "ymin", "ymax", "zmin", "zmax"),
+    )
+    overall = {}
+    for label, amin, amax, bmin, bmax in projections:
+        overall[label] = (
+            min(getattr(box, amin) for box in bounds.values()),
+            max(getattr(box, amax) for box in bounds.values()),
+            min(getattr(box, bmin) for box in bounds.values()),
+            max(getattr(box, bmax) for box in bounds.values()),
+        )
+
+    buffer = BytesIO()
+    page_w, page_h = landscape(A3)
+    c = canvas.Canvas(buffer, pagesize=(page_w, page_h), pageCompression=0)
+    c.setTitle(f"{MECHANICAL_DRAWING_VERSION} Mechanical assembly envelope {design.id} R{design.revision}")
+    c.setAuthor("AEROLITH Engineering Studio")
+    metadata = {
+        "project_id": design.id,
+        "family_id": design.family,
+        "source_revision": design.revision,
+        "units": "mm",
+        "drawing_number": f"AER-MECH-{design.id[:16]}",
+        "scale": "common fit scale; not a manufacturing scale",
+        "projection_semantics": "Orthographic component bounding rectangles projected from current CadQuery/Open CASCADE shape bounds.",
+        "dimension_semantics": "All envelope dimensions marked REF are measured from generated CAD component bounds; input parameters are retained separately.",
+        "component_bounds_mm": {
+            component_id: {
+                "minimum": [round(box.xmin, 4), round(box.ymin, 4), round(box.zmin, 4)],
+                "maximum": [round(box.xmax, 4), round(box.ymax, 4), round(box.zmax, 4)],
+                "dimensions": [round(box.xlen, 4), round(box.ylen, 4), round(box.zlen, 4)],
+            }
+            for component_id, box in bounds.items()
+        },
+        "limitations": "SIMPLIFIED ASSEMBLY ENVELOPE ONLY; rectangular bounds are not component silhouettes or manufacturing details. No GD&T, tolerances, material certifications, fits, or standards compliance.",
+    }
+    c.setSubject(json.dumps(metadata, ensure_ascii=True, sort_keys=True, separators=(",", ":")))
+    c.setKeywords(f"project:{design.id}, family:mechanical_assembly, revision:{design.revision}, units:mm, CAD-envelope")
+    ink = colors.HexColor("#203443")
+    muted = colors.HexColor("#536675")
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 17)
+    c.drawString(36, page_h - 38, "MECHANICAL DRIVE ASSEMBLY - CAD ENVELOPE DRAWING")
+    c.setFont("Helvetica", 9)
+    c.setFillColor(muted)
+    c.drawString(36, page_h - 55, f"Project {design.id} | revision {design.revision} | generated from current CAD bounds | units: mm")
+    c.setFillColor(colors.HexColor("#8d291e"))
+    c.setFont("Helvetica-Bold", 10)
+    c.drawRightString(page_w - 36, page_h - 38, "REFERENCE ONLY - NOT FOR MANUFACTURE")
+
+    panel_width = 350.0
+    panel_height = 260.0
+    panel_x = (42.0, 420.0, 798.0)
+    panel_bottom = 430.0
+    scale = min(
+        min((panel_width - 54) / max(1e-9, overall[label][1] - overall[label][0]),
+            (panel_height - 56) / max(1e-9, overall[label][3] - overall[label][2]))
+        for label, *_ in projections
+    )
+    palette = [
+        colors.HexColor("#167d91"), colors.HexColor("#3a6e9a"), colors.HexColor("#6389a5"),
+        colors.HexColor("#b66a31"), colors.HexColor("#8063a1"), colors.HexColor("#58666f"),
+    ]
+    for panel_index, (label, amin, amax, bmin, bmax) in enumerate(projections):
+        x0, x1, y0, y1 = overall[label]
+        center_x = panel_x[panel_index] + panel_width / 2
+        center_y = panel_bottom + panel_height / 2
+        c.setFillColor(ink)
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(panel_x[panel_index], panel_bottom + panel_height + 12, label)
+        c.setStrokeColor(colors.HexColor("#d5dde2"))
+        c.rect(panel_x[panel_index] - 6, panel_bottom - 8, panel_width + 12, panel_height + 40, stroke=1, fill=0)
+        for component_index, component_id in enumerate(solids):
+            box = bounds[component_id]
+            left = center_x + (getattr(box, amin) - x0 - (x1 - x0) / 2) * scale
+            right = center_x + (getattr(box, amax) - x0 - (x1 - x0) / 2) * scale
+            bottom = center_y + (getattr(box, bmin) - y0 - (y1 - y0) / 2) * scale
+            top = center_y + (getattr(box, bmax) - y0 - (y1 - y0) / 2) * scale
+            c.setStrokeColor(palette[component_index % len(palette)])
+            c.setLineWidth(1.0)
+            c.rect(left, bottom, right - left, top - bottom, stroke=1, fill=0)
+            if right - left > 22 and top - bottom > 14:
+                c.setFillColor(palette[component_index % len(palette)])
+                c.setFont("Helvetica", 6)
+                c.drawCentredString((left + right) / 2, (bottom + top) / 2 - 2, str(component_index + 1))
+        dimension_y = panel_bottom + 14
+        c.setStrokeColor(muted)
+        c.setLineWidth(0.45)
+        c.line(center_x + (x0 - (x0 + x1) / 2) * scale, dimension_y,
+               center_x + (x1 - (x0 + x1) / 2) * scale, dimension_y)
+        c.line(center_x + (x0 - (x0 + x1) / 2) * scale, dimension_y - 3,
+               center_x + (x0 - (x0 + x1) / 2) * scale, dimension_y + 3)
+        c.line(center_x + (x1 - (x0 + x1) / 2) * scale, dimension_y - 3,
+               center_x + (x1 - (x0 + x1) / 2) * scale, dimension_y + 3)
+        c.setFont("Helvetica", 7)
+        c.setFillColor(ink)
+        c.drawCentredString(center_x, dimension_y - 11, f"REF {(x1 - x0):.1f} mm")
+        c.setFillColor(muted)
+        c.setFont("Helvetica", 6)
+        c.drawCentredString(center_x, panel_bottom - 21, "Component CAD bounding envelopes; dimensions are reference only.")
+
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 9)
+    c.drawString(38, 375, "COMPONENT ENVELOPES (CAD-derived; X x Y x Z, reference dimensions)")
+    c.setFont("Helvetica-Bold", 7)
+    c.drawString(42, 359, "NO.")
+    c.drawString(76, 359, "COMPONENT ID / DESCRIPTION")
+    c.drawString(410, 359, "CAD BOUNDING DIMENSIONS (mm) - REF")
+    c.setStrokeColor(colors.HexColor("#d5dde2"))
+    c.line(38, 354, page_w - 38, 354)
+    c.setFont("Helvetica", 7)
+    for component_index, (component_id, box) in enumerate(bounds.items()):
+        row_y = 340 - component_index * 13
+        component = components[component_id]
+        c.setFillColor(palette[component_index % len(palette)])
+        c.drawString(44, row_y, str(component_index + 1))
+        c.setFillColor(ink)
+        c.drawString(76, row_y, f"{component_id} - {component.name[:44]}")
+        c.drawString(410, row_y, f"{box.xlen:.1f} x {box.ylen:.1f} x {box.zlen:.1f}")
+
+    physical_scale = scale * 25.4 / 72
+    scale_text = f"1:{1 / physical_scale:.2f}" if physical_scale > 0 else "NTS"
+    title_y = 30
+    title_h = 56
+    c.setStrokeColor(muted)
+    c.rect(36, title_y, page_w - 72, title_h, stroke=1, fill=0)
+    dividers = (page_w * 0.45, page_w * 0.62, page_w * 0.76, page_w * 0.88)
+    for divider in dividers:
+        c.line(divider, title_y, divider, title_y + title_h)
+    c.setFillColor(ink)
+    c.setFont("Helvetica-Bold", 7)
+    c.drawString(42, title_y + 39, f"DWG {metadata['drawing_number']}")
+    c.setFont("Helvetica", 7)
+    c.drawString(42, title_y + 25, "MECHANICAL DRIVE ASSEMBLY")
+    c.drawString(42, title_y + 11, "SIMPLIFIED ENVELOPE PROJECTIONS")
+    c.drawString(page_w * 0.46, title_y + 39, f"REVISION {design.revision}")
+    c.drawString(page_w * 0.46, title_y + 25, f"SCALE {scale_text} (COMMON FIT)")
+    c.drawString(page_w * 0.46, title_y + 11, "UNITS mm")
+    c.drawString(page_w * 0.63, title_y + 39, "SHEET 1 OF 1")
+    c.drawString(page_w * 0.63, title_y + 25, "PROJECTION: ORTHOGRAPHIC")
+    c.drawString(page_w * 0.63, title_y + 11, "STATUS: REFERENCE")
+    c.drawString(page_w * 0.77, title_y + 39, f"TORQUE {design.requirements.transmitted_torque_Nm:.1f} N.m")
+    c.drawString(page_w * 0.77, title_y + 25, f"SHAFT DIA {design.requirements.shaft_diameter_mm:.1f} mm")
+    c.drawString(page_w * 0.77, title_y + 11, "INPUT PARAMETERS")
+    c.setFillColor(colors.HexColor("#8d291e"))
+    c.setFont("Helvetica-Bold", 7)
+    c.drawString(page_w * 0.89, title_y + 39, "NOT FOR")
+    c.drawString(page_w * 0.89, title_y + 25, "MANUFACTURE")
+    c.setFillColor(muted)
+    c.setFont("Helvetica", 6)
+    c.drawString(page_w * 0.89, title_y + 11, "No GD&T / tolerances")
+    c.setFont("Helvetica", 7)
+    c.drawCentredString(page_w / 2, 15, f"Envelope projection only; generated from CAD bounds. Common fit scale {scale:.4f} pt/mm; no standards-compliance claim.")
     c.showPage()
     c.save()
     return buffer.getvalue()

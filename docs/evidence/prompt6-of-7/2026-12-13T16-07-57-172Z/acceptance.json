@@ -1,0 +1,1178 @@
+{
+  "run_id": "2026-12-13T16-07-57-172Z",
+  "api_origin": "http://127.0.0.1:8186",
+  "studio_origin": "http://127.0.0.1:3186",
+  "checks": {
+    "gear_reference_calculations": {
+      "inputs": {
+        "teeth": [
+          18,
+          54
+        ],
+        "module_mm": 2,
+        "face_width_mm": 12,
+        "torque_Nm": 8
+      },
+      "expected": {
+        "tangential_load_N": 444.444,
+        "pinion_lewis_stress_MPa": 59.93,
+        "gear_lewis_stress_MPa": 44.709
+      },
+      "actual": {
+        "tangential_load_N": 444.44444444444446,
+        "pinion_lewis_stress_MPa": 59.930480642454754,
+        "gear_lewis_stress_MPa": 44.70912244934457
+      }
+    },
+    "spur_gear_pair": {
+      "project_id": "local-5ae57ce27bab",
+      "revision": 2,
+      "drawing": {
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\drawing.pdf",
+        "size_bytes": 12212,
+        "valid_pdf_signature": true
+      },
+      "package": {
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\deliverables.zip",
+        "size_bytes": 844382,
+        "roundtrip_valid": "true"
+      },
+      "component_ids": [
+        "pinion",
+        "gear"
+      ],
+      "stale_request": {
+        "status": 409,
+        "current_revision": "2"
+      },
+      "component_step": {
+        "component_id": "pinion",
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\pinion.step",
+        "size_bytes": 789288,
+        "revision": 2,
+        "cad_roundtrip_valid": "true",
+        "checksum_verified_by_studio": true
+      }
+    },
+    "shaft_torsion_reference": {
+      "inputs": {
+        "torque_Nm": 35,
+        "diameter_mm": 24
+      },
+      "expected_stress_MPa": 12.8945,
+      "actual_stress_MPa": 12.8945
+    },
+    "mechanical_assembly": {
+      "project_id": "local-bac97ec5c516",
+      "revision": 3,
+      "drawing": {
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\drawing.pdf",
+        "size_bytes": 10628,
+        "valid_pdf_signature": true
+      },
+      "package": {
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\deliverables.zip",
+        "size_bytes": 320267,
+        "roundtrip_valid": "true"
+      },
+      "component_ids": [
+        "baseplate",
+        "pillow_left",
+        "pillow_right",
+        "shaft",
+        "coupling",
+        "fasteners"
+      ],
+      "stale_request": {
+        "status": 409,
+        "current_revision": "3"
+      },
+      "component_step": {
+        "component_id": "baseplate",
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\baseplate.step",
+        "size_bytes": 70199,
+        "revision": 3,
+        "cad_roundtrip_valid": "true",
+        "checksum_verified_by_studio": true
+      }
+    },
+    "electric_vehicle": {
+      "project_id": "local-393a0186da19",
+      "revision": 4,
+      "drawing": {
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\drawing.pdf",
+        "size_bytes": 10910,
+        "valid_pdf_signature": true
+      },
+      "package": {
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\deliverables.zip",
+        "size_bytes": 413400,
+        "roundtrip_valid": "true"
+      },
+      "component_ids": [
+        "frame-rail-left",
+        "frame-rail-right",
+        "front-crossmember",
+        "rear-crossmember",
+        "front-axle-reference",
+        "tire-front-left",
+        "rim-front-left",
+        "hub-front-left",
+        "suspension-link-front-left",
+        "tire-front-right",
+        "rim-front-right",
+        "hub-front-right",
+        "suspension-link-front-right",
+        "rear-axle-reference",
+        "tire-rear-left",
+        "rim-rear-left",
+        "hub-rear-left",
+        "suspension-link-rear-left",
+        "tire-rear-right",
+        "rim-rear-right",
+        "hub-rear-right",
+        "suspension-link-rear-right",
+        "body-envelope",
+        "battery-pack-envelope",
+        "traction-motor-envelope",
+        "inverter-envelope",
+        "reduction-drive-envelope",
+        "brake-disc-front-left",
+        "brake-disc-front-right",
+        "brake-disc-rear-left",
+        "brake-disc-rear-right"
+      ],
+      "stale_request": {
+        "status": 409,
+        "current_revision": "4"
+      },
+      "component_step": {
+        "component_id": "frame-rail-left",
+        "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\frame-rail-left.step",
+        "size_bytes": 17342,
+        "revision": 4,
+        "cad_roundtrip_valid": "true",
+        "checksum_verified_by_studio": true
+      }
+    },
+    "server_restart_persistence": {
+      "project_id": "local-393a0186da19",
+      "revision_before": 4,
+      "revision_after": 4,
+      "current_deliverable_retained": true
+    }
+  },
+  "artifacts": [
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\drawing.pdf",
+      "size_bytes": 12212,
+      "revision": 2,
+      "content_type": "application/pdf",
+      "sha256": "ca828ee032d9c8af9acd86ea2d2cf55b0a606f6b3a5b095097b6cd43744302d2",
+      "cad_roundtrip_valid": null,
+      "validation_header": null,
+      "signature_hex": "255044462d312e34",
+      "pdf_validation": {
+        "valid_header": true,
+        "xref_offset_valid": true,
+        "page_count": 1
+      }
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\deliverables.zip",
+      "size_bytes": 844382,
+      "revision": 2,
+      "content_type": "application/zip",
+      "sha256": "64249dd1721dcdd8d8b0b7569fe48c19834737bf89b587907f17b8c7c08c0d90",
+      "cad_roundtrip_valid": "true",
+      "validation_header": null,
+      "signature_hex": "504b030414000000"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\pinion.step",
+      "size_bytes": 789288,
+      "revision": 2,
+      "content_type": "model/step",
+      "sha256": "811c3ecc8f6e90632c28cbb581b00bd0a94a9c0c60d46b6c4719574f00e677f1",
+      "cad_roundtrip_valid": "true",
+      "validation_header": null,
+      "signature_hex": "49534f2d31303330"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\drawing.pdf",
+      "size_bytes": 10628,
+      "revision": 3,
+      "content_type": "application/pdf",
+      "sha256": "5c7fc8d8ce8f2ea0527d8c52f95910f99c93ddad15cde1d5cca9bb5fa2e1d998",
+      "cad_roundtrip_valid": null,
+      "validation_header": null,
+      "signature_hex": "255044462d312e34",
+      "pdf_validation": {
+        "valid_header": true,
+        "xref_offset_valid": true,
+        "page_count": 1
+      }
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\deliverables.zip",
+      "size_bytes": 320267,
+      "revision": 3,
+      "content_type": "application/zip",
+      "sha256": "e5d946f1896fb088ccded0b4c2f4daa2fc55c45844a5b751b244b1172757f091",
+      "cad_roundtrip_valid": "true",
+      "validation_header": null,
+      "signature_hex": "504b030414000000"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\baseplate.step",
+      "size_bytes": 70199,
+      "revision": 3,
+      "content_type": "model/step",
+      "sha256": "1f31840aff44411f8cd2ca099ac5cd29c0fc629b4e4a3d4ff678089cbfc18895",
+      "cad_roundtrip_valid": "true",
+      "validation_header": null,
+      "signature_hex": "49534f2d31303330"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\drawing.pdf",
+      "size_bytes": 10910,
+      "revision": 4,
+      "content_type": "application/pdf",
+      "sha256": "cd6b68bddf4103ef2923953bab000e8b9cfb0e87bb0d9adcbc271dcef52581ed",
+      "cad_roundtrip_valid": null,
+      "validation_header": null,
+      "signature_hex": "255044462d312e34",
+      "pdf_validation": {
+        "valid_header": true,
+        "xref_offset_valid": true,
+        "page_count": 1
+      }
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\deliverables.zip",
+      "size_bytes": 413400,
+      "revision": 4,
+      "content_type": "application/zip",
+      "sha256": "e28ee504765c5d76ca32879d098187c36dc877ba254521c5c03691f454023a65",
+      "cad_roundtrip_valid": "true",
+      "validation_header": null,
+      "signature_hex": "504b030414000000"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\frame-rail-left.step",
+      "size_bytes": 17342,
+      "revision": 4,
+      "content_type": "model/step",
+      "sha256": "9a3f9fb08d4af23b4b46ac982ac64e6993c9b2e67e1a7f27e0e740265229d8d7",
+      "cad_roundtrip_valid": "true",
+      "validation_header": null,
+      "signature_hex": "49534f2d31303330"
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\spur_gear_pair-studio.png",
+      "size_bytes": 179627
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\mechanical_assembly-studio.png",
+      "size_bytes": 209788
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\electric_vehicle-studio.png",
+      "size_bytes": 147949
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\post-restart-studio.png",
+      "size_bytes": 147949
+    }
+  ],
+  "errors": [],
+  "zip_inspection": [
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\spur_gear_pair\\deliverables.zip",
+      "size_bytes": 844382,
+      "project_id": "local-5ae57ce27bab",
+      "family_id": "spur_gear_pair",
+      "revision": 2,
+      "validation_status": "PASSED",
+      "component_ids": [
+        "pinion",
+        "gear"
+      ],
+      "geometry_validation": [
+        {
+          "path": "assembly.step",
+          "result": {
+            "format": "STEP",
+            "valid": true,
+            "file_size_bytes": 2776052,
+            "geometry_count": 2,
+            "geometry_count_kind": "solids",
+            "expected_solid_count": 2,
+            "dimensions_mm": [
+              147.995,
+              112,
+              12
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "assembly.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 1007284,
+            "geometry_count": 20144,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 2,
+            "dimensions_mm": [
+              147.995,
+              112,
+              12
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/pinion.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 293484,
+            "geometry_count": 5868,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              40,
+              39.977,
+              12
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/gear.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 713984,
+            "geometry_count": 14278,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              111.989,
+              112,
+              12
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\mechanical_assembly\\deliverables.zip",
+      "size_bytes": 320267,
+      "project_id": "local-bac97ec5c516",
+      "family_id": "mechanical_assembly",
+      "revision": 3,
+      "validation_status": "PASSED",
+      "component_ids": [
+        "baseplate",
+        "pillow_left",
+        "pillow_right",
+        "shaft",
+        "coupling",
+        "fasteners"
+      ],
+      "geometry_validation": [
+        {
+          "path": "assembly.step",
+          "result": {
+            "format": "STEP",
+            "valid": true,
+            "file_size_bytes": 493034,
+            "geometry_count": 9,
+            "geometry_count_kind": "solids",
+            "expected_solid_count": 9,
+            "dimensions_mm": [
+              240,
+              120,
+              94
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "assembly.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 624684,
+            "geometry_count": 12492,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 9,
+            "dimensions_mm": [
+              240,
+              120,
+              94
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/baseplate.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 137484,
+            "geometry_count": 2748,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              220,
+              120,
+              14
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/pillow_left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 84984,
+            "geometry_count": 1698,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              36,
+              57.358,
+              68.478
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/pillow_right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 84984,
+            "geometry_count": 1698,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              36,
+              57.358,
+              68.478
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/shaft.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 60684,
+            "geometry_count": 1212,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              240,
+              28.32,
+              28.32
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/coupling.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 118484,
+            "geometry_count": 2368,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              34,
+              56,
+              56
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/fasteners.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 138484,
+            "geometry_count": 2768,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 4,
+            "dimensions_mm": [
+              208,
+              108,
+              26.3
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt6-of-7\\2026-12-13T16-07-57-172Z\\artifacts\\electric_vehicle\\deliverables.zip",
+      "size_bytes": 413400,
+      "project_id": "local-393a0186da19",
+      "family_id": "electric_vehicle",
+      "revision": 4,
+      "validation_status": "PASSED",
+      "component_ids": [
+        "frame-rail-left",
+        "frame-rail-right",
+        "front-crossmember",
+        "rear-crossmember",
+        "front-axle-reference",
+        "tire-front-left",
+        "rim-front-left",
+        "hub-front-left",
+        "suspension-link-front-left",
+        "tire-front-right",
+        "rim-front-right",
+        "hub-front-right",
+        "suspension-link-front-right",
+        "rear-axle-reference",
+        "tire-rear-left",
+        "rim-rear-left",
+        "hub-rear-left",
+        "suspension-link-rear-left",
+        "tire-rear-right",
+        "rim-rear-right",
+        "hub-rear-right",
+        "suspension-link-rear-right",
+        "body-envelope",
+        "battery-pack-envelope",
+        "traction-motor-envelope",
+        "inverter-envelope",
+        "reduction-drive-envelope",
+        "brake-disc-front-left",
+        "brake-disc-front-right",
+        "brake-disc-rear-left",
+        "brake-disc-rear-right"
+      ],
+      "geometry_validation": [
+        {
+          "path": "assembly.step",
+          "result": {
+            "format": "STEP",
+            "valid": true,
+            "file_size_bytes": 546173,
+            "geometry_count": 31,
+            "geometry_count_kind": "solids",
+            "expected_solid_count": 31,
+            "dimensions_mm": [
+              4200,
+              1800,
+              1400
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "assembly.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 781784,
+            "geometry_count": 15634,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 31,
+            "dimensions_mm": [
+              4200,
+              1800,
+              1399.899
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/frame-rail-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              2318.4,
+              60,
+              80
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/frame-rail-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              2318.4,
+              60,
+              80
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/front-crossmember.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              80,
+              1288.5,
+              60
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/rear-crossmember.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              80,
+              1288.5,
+              60
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/front-axle-reference.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              69.957,
+              1675,
+              69.978
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/tire-front-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              649.596,
+              225,
+              649.798
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/rim-front-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              454.717,
+              162,
+              454.859
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/hub-front-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 18784,
+            "geometry_count": 374,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              89.944,
+              180,
+              89.972
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/suspension-link-front-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              212.443,
+              264.098,
+              136.441
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/tire-front-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              649.596,
+              225,
+              649.798
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/rim-front-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              454.717,
+              162,
+              454.859
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/hub-front-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 18784,
+            "geometry_count": 374,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              89.944,
+              180,
+              89.972
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/suspension-link-front-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              212.443,
+              264.098,
+              136.441
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/rear-axle-reference.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              69.957,
+              1675,
+              69.978
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/tire-rear-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              649.596,
+              225,
+              649.798
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/rim-rear-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              454.717,
+              162,
+              454.859
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/hub-rear-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 18784,
+            "geometry_count": 374,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              89.944,
+              180,
+              89.972
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/suspension-link-rear-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              212.443,
+              263.081,
+              126.687
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/tire-rear-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              649.596,
+              225,
+              649.798
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/rim-rear-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 37884,
+            "geometry_count": 756,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              454.717,
+              162,
+              454.859
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/hub-rear-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 18784,
+            "geometry_count": 374,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              89.944,
+              180,
+              89.972
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/suspension-link-rear-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              212.443,
+              263.081,
+              126.687
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/body-envelope.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 1284,
+            "geometry_count": 24,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              4200,
+              1260,
+              1070
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/battery-pack-envelope.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              1250,
+              1050,
+              150
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/traction-motor-envelope.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 18784,
+            "geometry_count": 374,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              520,
+              259.919,
+              259.838
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/inverter-envelope.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              320,
+              260,
+              120
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/reduction-drive-envelope.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 684,
+            "geometry_count": 12,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              300,
+              280,
+              220
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/brake-disc-front-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 75684,
+            "geometry_count": 1512,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              309.807,
+              40.8,
+              309.904
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/brake-disc-front-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 75684,
+            "geometry_count": 1512,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              309.807,
+              40.8,
+              309.904
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/brake-disc-rear-left.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 75684,
+            "geometry_count": 1512,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              309.807,
+              40.8,
+              309.904
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        },
+        {
+          "path": "components/brake-disc-rear-right.stl",
+          "result": {
+            "format": "STL",
+            "valid": true,
+            "file_size_bytes": 75684,
+            "geometry_count": 1512,
+            "geometry_count_kind": "triangular_faces",
+            "expected_solid_count": 1,
+            "dimensions_mm": [
+              309.807,
+              40.8,
+              309.904
+            ],
+            "bounds_tolerance_mm": 1,
+            "reopened_by": "Open CASCADE"
+          }
+        }
+      ]
+    }
+  ]
+}

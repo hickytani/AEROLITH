@@ -2,22 +2,49 @@
 
 An early, local engineering design environment for an educational external spur gear pair and a conceptual EV packaging assembly. It includes revisioned canonical state, deterministic gear calculations, a browser CAD mesh preview, a vector vehicle layout drawing, revision-bound artifacts, an interactive engineering lesson, and a local developer portal.
 
-## Run locally
+## Windows-first installation and startup
 
-Requirements: Node.js 20.9 or newer, `uv`, and the project-local Python 3.12 runtime. Python, FastAPI, CadQuery/Open CASCADE, Pint, ReportLab and test tools are managed in `.python-install` and `.venv`; Next.js, React, TypeScript and Three.js are project npm dependencies. No API key is needed. All runtime assets are local.
+The Python project is pinned to CPython `>=3.12,<3.13`; use 64-bit CPython 3.12 on Windows. Install Node.js 20.9+ (npm included), Git, and `uv` first. The commands below use the repository's `uv.lock` and `package-lock.json`; no paid API or hosted service is required.
+
+Open PowerShell in the repository root and check the prerequisites:
+
+```powershell
+git --version
+node --version
+npm --version
+uv --version
+py -3.12 --version
+```
+
+Install the selected Python runtime if it is not already installed, create/synchronize the project-local `.venv`, and install the locked web dependencies:
+
+```powershell
+uv python install 3.12
+uv sync --group dev
+npm ci
+```
+
+Start the local API and Studio together:
 
 ```powershell
 npm run dev
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
 # Open http://127.0.0.1:3000
 ```
 
-For production mode, run `npm run build:web` once, then `npm start` to launch the API and production web application together.
+Keep the startup command in its terminal. Press **Ctrl+C** there to stop the Next.js and API child processes together. For production mode, run `npm run build:web` and then `npm start`; use the same health check.
+
+### CadQuery / Open CASCADE on Windows
+
+CadQuery and its Open CASCADE bindings are installed as Python dependencies through `uv sync`; the supported Python range is constrained because native CAD wheels are runtime-specific. Do not mix a separately installed OCCT runtime or another Python environment into `.venv`. Verify installation with `uv run --group dev python -c "import cadquery, OCP; print(cadquery.__version__)"` and the focused geometry test `uv run --group dev pytest services/api/tests/test_gear_drawing_unit.py -q`. If dependency resolution reports no compatible wheel or the import fails, stop and follow the official CadQuery installation guidance for the installed Windows/Python combination; do not report the app as CAD-ready based on a successful web build alone. Native OCCT access violations have occurred in the full test suite on Windows and are documented as environment/runtime failures, not passing tests.
+
+This setup has been exercised in the repository's current Windows/Python 3.12 environment. A pristine Windows machine installation is not independently certified by that fact; the checks above are required on the target machine.
 
 The app writes its one active project to `data/project.json` and generated CAD/report outputs plus `artifact-index.json` to `artifacts/`. Project writes validate the full candidate and replace the JSON file atomically. Artifact metadata records revision, generator/report version and SHA-256; older artifacts are retained and marked stale in `GET /api/v1/artifacts`. Persistence is single-process/single-writer and is not multi-writer safe. `npm test` runs API, engineering-reference, persistence, geometry, and frontend contract tests; `npm run build:web` checks the production Next.js build.
 
 ## Demonstration
 
-Submit a supported gear prompt or the two-seat EV prompt. Review source-tagged inputs and assumed packaging defaults before committing. The EV creates separate frame, wheel/tire, body and propulsion packaging solids in CadQuery, with a shared project revision. Its Studio parameter panel edits 13 supported geometry dimensions against the current revision, regenerates and verifies candidate solids, then commits or displays validation/conflict errors. Generate STEP/STL, layout PDF, manifest and BOM from the artifact panel. The EV is conceptual packaging geometry: the 300 km value remains a target; mass, range calculation, strength, crashworthiness, safety, thermal design and production suitability are unsupported. Gear inputs keep their existing edit flow. Learn progress is browser-local. Optional local Ollama integration can propose uncommitted extraction results and answer selected-component questions using project context; deterministic calculations and CAD stay authoritative.
+Submit a supported gear prompt or the two-seat EV prompt. Review source-tagged inputs and assumed packaging defaults before committing. The EV creates separate frame, wheel/tire, body and propulsion packaging solids in CadQuery, with a shared project revision. Its Studio parameter panel edits supported geometry dimensions against the current revision, regenerates and verifies candidate solids, then commits or displays validation/conflict errors. Generate family drawings, assembly STEP/STL, individual component STEP/STL, or the revision-locked ZIP package from the artifact panel. The EV is conceptual packaging geometry: the 300 km value remains a target; mass, range calculation, strength, crashworthiness, safety, thermal design and production suitability are unsupported. Gear inputs keep their existing edit flow. Learn progress is browser-local. Optional local Ollama integration can propose uncommitted extraction results and answer selected-component questions using project context; deterministic calculations and CAD stay authoritative.
 
 ## Current API
 
@@ -33,6 +60,10 @@ Submit a supported gear prompt or the two-seat EV prompt. Review source-tagged i
 - `POST /api/v1/learn/spur-gear/experiment` calculates uncommitted lesson inputs with the same engineering core
 - `GET /api/v1/export/stl`
 - `GET /api/v1/export/step`
+- `GET /api/v1/geometry/{component_id}.stl?revision=...`
+- `GET /api/v1/geometry/{component_id}.step?revision=...`
+- `GET /api/v1/project/drawing.pdf?expected_revision=...` (gear, mechanical assembly, and conceptual EV)
+- `GET /api/v1/project/deliverables.zip?expected_revision=...` (assembly STEP/STL, component STL files, drawing PDF, BOM, project snapshot, and validation manifest)
 - `GET /api/v1/report`
 - `GET /api/v1/report.pdf`
 - `GET /api/v1/artifacts` lists retained artifacts and stale revisions

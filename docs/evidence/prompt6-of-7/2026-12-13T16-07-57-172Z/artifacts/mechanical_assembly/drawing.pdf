@@ -1,0 +1,311 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 1190.551 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (AEROLITH Engineering Studio) /CreationDate (D:20261213213821+05'00') /Creator (anonymous) /Keywords (project:local-bac97ec5c516, family:mechanical_assembly, revision:3, units:mm, CAD-envelope) /ModDate (D:20261213213821+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject ({"component_bounds_mm":{"baseplate":{"dimensions":[220.0,120.0,14.0],"maximum":[110.0,60.0,14.0],"minimum":[-110.0,-60.0,0.0]},"coupling":{"dimensions":[34.0,56.0,56.0],"maximum":[120.0,28.0,90.0],"minimum":[86.0,-28.0,34.0]},"fasteners":{"dimensions":[208.0,108.0,26.3],"maximum":[104.0,54.0,22.3],"minimum":[-104.0,-54.0,-4.0]},"pillow_left":{"dimensions":[36.0,57.358,68.485],"maximum":[-42.5,28.679,82.485],"minimum":[-78.5,-28.679,14.0]},"pillow_right":{"dimensions":[36.0,57.358,68.485],"maximum":[78.5,28.679,82.485],"minimum":[42.5,-28.679,14.0]},"shaft":{"dimensions":[240.0,28.32,28.32],"maximum":[120.0,14.16,76.16],"minimum":[-120.0,-14.16,47.84]}},"dimension_semantics":"All envelope dimensions marked REF are measured from generated CAD component bounds; input parameters are retained separately.","drawing_number":"AER-MECH-local-bac97ec5c5","family_id":"mechanical_assembly","limitations":"SIMPLIFIED ASSEMBLY ENVELOPE ONLY; rectangular bounds are not component silhouettes or manufacturing details. No GD&T, tolerances, material certifications, fits, or standards compliance.","project_id":"local-bac97ec5c516","projection_semantics":"Orthographic component bounding rectangles projected from current CadQuery/Open CASCADE shape bounds.","scale":"common fit scale; not a manufacturing scale","source_revision":3,"units":"mm"}) /Title (mechanical-assembly-envelope-0.1 Mechanical assembly envelope local-bac97ec5c516 R3) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 7759
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.12549 .203922 .262745 rg
+BT /F2 17 Tf 20.4 TL ET
+BT 1 0 0 1 36 803.8898 Tm (MECHANICAL DRIVE ASSEMBLY - CAD ENVELOPE DRAWING) Tj T* ET
+BT /F1 9 Tf 10.8 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 36 786.8898 Tm (Project local-bac97ec5c516 | revision 3 | generated from current CAD bounds | units: mm) Tj T* ET
+.552941 .160784 .117647 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 927.8912 803.8898 Tm (REFERENCE ONLY - NOT FOR MANUFACTURE) Tj T* ET
+.12549 .203922 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 42 702 Tm (TOP VIEW \(X-Y\)) Tj T* ET
+.835294 .866667 .886275 RG
+n 36 422 362 300 re S
+.086275 .490196 .568627 RG
+1 w
+n 81.33333 486 271.3333 148 re S
+.086275 .490196 .568627 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 215.332 558 Tm (1) Tj T* ET
+.227451 .431373 .603922 RG
+1 w
+n 120.1833 524.6292 44.4 70.74153 re S
+.227451 .431373 .603922 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 140.7153 558 Tm (2) Tj T* ET
+.388235 .537255 .647059 RG
+1 w
+n 269.4167 524.6292 44.4 70.74153 re S
+.388235 .537255 .647059 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 289.9487 558 Tm (3) Tj T* ET
+.713725 .415686 .192157 RG
+1 w
+n 69 542.536 296 34.928 re S
+.713725 .415686 .192157 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 215.332 558 Tm (4) Tj T* ET
+.501961 .388235 .631373 RG
+1 w
+n 323.0667 525.4667 41.93333 69.06667 re S
+.501961 .388235 .631373 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 342.3653 558 Tm (5) Tj T* ET
+.345098 .4 .435294 RG
+1 w
+n 88.73333 493.4 256.5333 133.2 re S
+.345098 .4 .435294 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 215.332 558 Tm (6) Tj T* ET
+.32549 .4 .458824 RG
+.45 w
+n 69 444 m 365 444 l S
+n 69 441 m 69 447 l S
+n 365 441 m 365 447 l S
+BT /F1 7 Tf 8.4 TL ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 193.466 433 Tm (REF 240.0 mm) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 123.958 409 Tm (Component CAD bounding envelopes; dimensions are reference only.) Tj T* ET
+.12549 .203922 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 420 702 Tm (FRONT VIEW \(X-Z\)) Tj T* ET
+.835294 .866667 .886275 RG
+n 414 422 362 300 re S
+.086275 .490196 .568627 RG
+1 w
+n 459.3333 506.9667 271.3333 17.26667 re S
+.086275 .490196 .568627 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 593.332 513.6 Tm (1) Tj T* ET
+.227451 .431373 .603922 RG
+1 w
+n 498.1833 524.2333 44.4 84.46483 re S
+.227451 .431373 .603922 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 518.7153 564.4658 Tm (2) Tj T* ET
+.388235 .537255 .647059 RG
+1 w
+n 647.4167 524.2333 44.4 84.46483 re S
+.388235 .537255 .647059 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 667.9487 564.4658 Tm (3) Tj T* ET
+.713725 .415686 .192157 RG
+1 w
+n 447 565.9693 296 34.928 re S
+.713725 .415686 .192157 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 593.332 581.4333 Tm (4) Tj T* ET
+.501961 .388235 .631373 RG
+1 w
+n 701.0667 548.9 41.93333 69.06667 re S
+.501961 .388235 .631373 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 720.3653 581.4333 Tm (5) Tj T* ET
+.345098 .4 .435294 RG
+1 w
+n 466.7333 502.0333 256.5333 32.43667 re S
+.345098 .4 .435294 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 593.332 516.2517 Tm (6) Tj T* ET
+.32549 .4 .458824 RG
+.45 w
+n 447 444 m 743 444 l S
+n 447 441 m 447 447 l S
+n 743 441 m 743 447 l S
+BT /F1 7 Tf 8.4 TL ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 571.466 433 Tm (REF 240.0 mm) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 501.958 409 Tm (Component CAD bounding envelopes; dimensions are reference only.) Tj T* ET
+.12549 .203922 .262745 rg
+BT /F2 10 Tf 12 TL ET
+BT 1 0 0 1 798 702 Tm (END VIEW \(Y-Z\)) Tj T* ET
+.835294 .866667 .886275 RG
+n 792 422 362 300 re S
+.086275 .490196 .568627 RG
+1 w
+n 899 506.9667 148 17.26667 re S
+.086275 .490196 .568627 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 971.332 513.6 Tm (1) Tj T* ET
+.227451 .431373 .603922 RG
+1 w
+n 937.6292 524.2333 70.74153 84.46483 re S
+.227451 .431373 .603922 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 971.332 564.4658 Tm (2) Tj T* ET
+.388235 .537255 .647059 RG
+1 w
+n 937.6292 524.2333 70.74153 84.46483 re S
+.388235 .537255 .647059 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 971.332 564.4658 Tm (3) Tj T* ET
+.713725 .415686 .192157 RG
+1 w
+n 955.536 565.9693 34.928 34.928 re S
+.713725 .415686 .192157 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 971.332 581.4333 Tm (4) Tj T* ET
+.501961 .388235 .631373 RG
+1 w
+n 938.4667 548.9 69.06667 69.06667 re S
+.501961 .388235 .631373 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 971.332 581.4333 Tm (5) Tj T* ET
+.345098 .4 .435294 RG
+1 w
+n 906.4 502.0333 133.2 32.43667 re S
+.345098 .4 .435294 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 971.332 516.2517 Tm (6) Tj T* ET
+.32549 .4 .458824 RG
+.45 w
+n 899 444 m 1047 444 l S
+n 899 441 m 899 447 l S
+n 1047 441 m 1047 447 l S
+BT /F1 7 Tf 8.4 TL ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 949.466 433 Tm (REF 120.0 mm) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 879.958 409 Tm (Component CAD bounding envelopes; dimensions are reference only.) Tj T* ET
+.12549 .203922 .262745 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 38 375 Tm (COMPONENT ENVELOPES \(CAD-derived; X x Y x Z, reference dimensions\)) Tj T* ET
+BT /F2 7 Tf 8.4 TL ET
+BT 1 0 0 1 42 359 Tm (NO.) Tj T* ET
+BT 1 0 0 1 76 359 Tm (COMPONENT ID / DESCRIPTION) Tj T* ET
+BT 1 0 0 1 410 359 Tm (CAD BOUNDING DIMENSIONS \(mm\) - REF) Tj T* ET
+.835294 .866667 .886275 RG
+n 38 354 m 1152.551 354 l S
+BT /F1 7 Tf 8.4 TL ET
+.086275 .490196 .568627 rg
+BT 1 0 0 1 44 340 Tm (1) Tj T* ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 76 340 Tm (baseplate - Mounting Baseplate) Tj T* ET
+BT 1 0 0 1 410 340 Tm (220.0 x 120.0 x 14.0) Tj T* ET
+.227451 .431373 .603922 rg
+BT 1 0 0 1 44 327 Tm (2) Tj T* ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 76 327 Tm (pillow_left - Left Pillow Block) Tj T* ET
+BT 1 0 0 1 410 327 Tm (36.0 x 57.4 x 68.5) Tj T* ET
+.388235 .537255 .647059 rg
+BT 1 0 0 1 44 314 Tm (3) Tj T* ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 76 314 Tm (pillow_right - Right Pillow Block) Tj T* ET
+BT 1 0 0 1 410 314 Tm (36.0 x 57.4 x 68.5) Tj T* ET
+.713725 .415686 .192157 rg
+BT 1 0 0 1 44 301 Tm (4) Tj T* ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 76 301 Tm (shaft - Drive Shaft) Tj T* ET
+BT 1 0 0 1 410 301 Tm (240.0 x 28.3 x 28.3) Tj T* ET
+.501961 .388235 .631373 rg
+BT 1 0 0 1 44 288 Tm (5) Tj T* ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 76 288 Tm (coupling - Flanged Coupling) Tj T* ET
+BT 1 0 0 1 410 288 Tm (34.0 x 56.0 x 56.0) Tj T* ET
+.345098 .4 .435294 rg
+BT 1 0 0 1 44 275 Tm (6) Tj T* ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 76 275 Tm (fasteners - Mounting Fasteners \(x4\)) Tj T* ET
+BT 1 0 0 1 410 275 Tm (208.0 x 108.0 x 26.3) Tj T* ET
+.32549 .4 .458824 RG
+n 36 30 1118.551 56 re S
+n 535.748 30 m 535.748 86 l S
+n 738.1417 30 m 738.1417 86 l S
+n 904.8189 30 m 904.8189 86 l S
+n 1047.685 30 m 1047.685 86 l S
+.12549 .203922 .262745 rg
+BT /F2 7 Tf 8.4 TL ET
+BT 1 0 0 1 42 69 Tm (DWG AER-MECH-local-bac97ec5c5) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 42 55 Tm (MECHANICAL DRIVE ASSEMBLY) Tj T* ET
+BT 1 0 0 1 42 41 Tm (SIMPLIFIED ENVELOPE PROJECTIONS) Tj T* ET
+BT 1 0 0 1 547.6535 69 Tm (REVISION 3) Tj T* ET
+BT 1 0 0 1 547.6535 55 Tm (SCALE 1:2.30 \(COMMON FIT\)) Tj T* ET
+BT 1 0 0 1 547.6535 41 Tm (UNITS mm) Tj T* ET
+BT 1 0 0 1 750.0472 69 Tm (SHEET 1 OF 1) Tj T* ET
+BT 1 0 0 1 750.0472 55 Tm (PROJECTION: ORTHOGRAPHIC) Tj T* ET
+BT 1 0 0 1 750.0472 41 Tm (STATUS: REFERENCE) Tj T* ET
+BT 1 0 0 1 916.7244 69 Tm (TORQUE 35.0 N.m) Tj T* ET
+BT 1 0 0 1 916.7244 55 Tm (SHAFT DIA 24.0 mm) Tj T* ET
+BT 1 0 0 1 916.7244 41 Tm (INPUT PARAMETERS) Tj T* ET
+.552941 .160784 .117647 rg
+BT /F2 7 Tf 8.4 TL ET
+BT 1 0 0 1 1059.591 69 Tm (NOT FOR) Tj T* ET
+BT 1 0 0 1 1059.591 55 Tm (MANUFACTURE) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 6 Tf 7.2 TL ET
+BT 1 0 0 1 1059.591 41 Tm (No GD&T / tolerances) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 408.1446 15 Tm (Envelope projection only; generated from CAD bounds. Common fit scale 1.2333 pt/mm; no standards-compliance claim.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000002367 00000 n 
+0000002426 00000 n 
+trailer
+<<
+/ID 
+[<2bf066542f0e32fc88b99f7e32f3b172><2bf066542f0e32fc88b99f7e32f3b172>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+10236
+%%EOF

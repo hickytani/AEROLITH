@@ -7,10 +7,12 @@ import json
 import uuid
 import re
 import math
+import tempfile
 from threading import RLock
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -41,7 +43,7 @@ from .assemblies import build_assembly_evidence
 from .domain import Design, EditRequest, InterpretRequest
 from .automotive import (COMPONENT_INFO, VEHICLE_DRAWING_VERSION, VEHICLE_EDITABLE_PARAMETERS, VEHICLE_GENERATOR_VERSION, VehicleDesign, VehicleGenerationRequest, VehicleParameterEditRequest, make_vehicle_design, propagate_vehicle_edits, vehicle_bom, vehicle_manifest, vehicle_verification, vehicle_component_solids, build_vehicle_assembly, export_vehicle_drawing_pdf, export_vehicle_component_stl, export_vehicle_step, export_vehicle_stl)
 from .engineering import calculation_details, derive, validate
-from .drawings import GEAR_DRAWING_VERSION, gear_pair_reference_pdf
+from .drawings import GEAR_DRAWING_VERSION, MECHANICAL_DRAWING_VERSION, gear_pair_reference_pdf, mechanical_assembly_reference_pdf
 from .modifications import (
     GEAR_COMPONENT_PARAMETER_MAP,
     MECHANICAL_COMPONENT_PARAMETER_MAP,
@@ -74,6 +76,7 @@ PUBLIC = ROOT / "public"
 LEARNING = Path(os.environ.get("AEROPKMECH_LEARNING_DIR", ROOT / "data" / "learning"))
 MODEL_REGISTRY = ModelRegistry(Path(os.environ.get("AEROPKMECH_MODEL_REGISTRY", ROOT / "data" / "models" / "registry.json")))
 _LEARNING_LOCK = RLock()
+_CAD_EXPORT_LOCK = RLock()
 THREE_VENDOR = ROOT / "node_modules" / "three"
 if THREE_VENDOR.is_dir():
     app.mount("/vendor", StaticFiles(directory=THREE_VENDOR), name="three-vendor")
@@ -87,6 +90,12 @@ def require_current_revision(design):
     latest = store.load()
     if (latest.id, latest.family, latest.revision, latest.model_dump(mode="json")) != (design.id, design.family, design.revision, design.model_dump(mode="json")):
         raise HTTPException(status_code=409, detail=f"Design changed while generating revision {design.revision}; export was discarded.", headers={"X-Design-Revision":str(latest.revision)})
+
+
+def publish_current_revision_artifact(data: bytes, design, kind: str, extension: str, generator_version: str):
+    with store.PROJECT_WRITE_LOCK:
+        require_current_revision(design)
+        return artifact_store.publish(data, ARTIFACTS, design, kind, extension, generator_version)
 
 
 def _export_reference_shape(design):
@@ -111,6 +120,34 @@ def _component_reference_shape(design, component_id: str):
         specs["keyway_width_mm"], specs["keyway_depth_mm"],
     )
     return cad.gear_placement_transforms(design)[component_id].apply(solid)
+
+
+def _require_requested_revision(design, expected_revision: int | None) -> None:
+    if expected_revision is not None and expected_revision != design.revision:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Requested revision {expected_revision} is not current; project revision is {design.revision}.",
+            headers={"X-Design-Revision": str(design.revision)},
+        )
+
+
+def _project_component_ids(design) -> list[str]:
+    if design.family == "electric_vehicle":
+        return [component["id"] for component in vehicle_manifest(design)["components"]]
+    return [component.id for component in design.components]
+
+
+def _project_drawing_bytes(design, target: Path | None = None) -> tuple[bytes, str]:
+    if design.family == "spur_gear_pair":
+        return gear_pair_reference_pdf(design), GEAR_DRAWING_VERSION
+    if design.family == "mechanical_assembly":
+        return mechanical_assembly_reference_pdf(design), MECHANICAL_DRAWING_VERSION
+    if design.family == "electric_vehicle":
+        if target is None:
+            raise ValueError("A temporary output path is required for the EV layout drawing.")
+        export_vehicle_drawing_pdf(design, target)
+        return target.read_bytes(), VEHICLE_DRAWING_VERSION
+    raise ValueError(f"Drawing generation is not supported for family '{design.family}'.")
 
 
 def response(design: Design | VehicleDesign, assembly_evidence=None) -> dict:
@@ -1052,8 +1089,9 @@ def validate_gear_pair():
 
 
 @app.get("/api/v1/export/stl")
-def export_stl():
+def export_stl(expected_revision: int | None = Query(default=None, ge=1)):
     design = store.load()
+    _require_requested_revision(design, expected_revision)
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     temporary = ARTIFACTS / f".generating-{uuid.uuid4().hex}.stl"
     try:
@@ -1067,8 +1105,7 @@ def export_stl():
             cad.export_stl(design, temporary)
             generator_version = cad.GENERATOR_VERSION
         validation = cad_engine.validate_export_round_trip(temporary, "stl", _export_reference_shape(design))
-        require_current_revision(design)
-        path, metadata = artifact_store.publish(temporary.read_bytes(), ARTIFACTS, design, "assembly", "stl", generator_version)
+        path, metadata = publish_current_revision_artifact(temporary.read_bytes(), design, "assembly", "stl", generator_version)
     except HTTPException:
         raise
     except Exception as exc:
@@ -1079,8 +1116,9 @@ def export_stl():
 
 
 @app.get("/api/v1/export/step")
-def export_step():
+def export_step(expected_revision: int | None = Query(default=None, ge=1)):
     design = store.load()
+    _require_requested_revision(design, expected_revision)
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     temporary = ARTIFACTS / f".generating-{uuid.uuid4().hex}.step"
     try:
@@ -1094,8 +1132,7 @@ def export_step():
             cad.export_step(design, temporary)
             generator_version = cad.GENERATOR_VERSION
         validation = cad_engine.validate_export_round_trip(temporary, "step", _export_reference_shape(design))
-        require_current_revision(design)
-        path, metadata = artifact_store.publish(temporary.read_bytes(), ARTIFACTS, design, "assembly", "step", generator_version)
+        path, metadata = publish_current_revision_artifact(temporary.read_bytes(), design, "assembly", "step", generator_version)
     except HTTPException:
         raise
     except Exception as exc:
@@ -1108,12 +1145,8 @@ def export_step():
 @app.get("/api/v1/geometry/{component_id}.stl")
 def component_geometry(component_id: str, revision: int | None = Query(default=None, ge=1)):
     design = store.load()
-    if design.family == "spur_gear_pair" and component_id not in {"pinion", "gear"}:
-        raise HTTPException(status_code=404, detail=f"Unknown spur-gear component '{component_id}'.")
-    if design.family == "electric_vehicle" and component_id not in {item["id"] for item in vehicle_manifest(design)["components"]}:
-        raise HTTPException(status_code=404, detail=f"Unknown vehicle component '{component_id}'.")
-    if design.family == "mechanical_assembly" and component_id not in {c.id for c in design.components}:
-        raise HTTPException(status_code=404, detail=f"Unknown mechanical component '{component_id}'.")
+    if component_id not in _project_component_ids(design):
+        raise HTTPException(status_code=404, detail=f"Unknown {design.family} component '{component_id}'.")
     if revision is not None and revision != design.revision:
         raise HTTPException(
             status_code=409,
@@ -1130,12 +1163,11 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
         else:
             cad.export_component_stl(design, component_id, temporary)
         validation = cad_engine.validate_export_round_trip(temporary, "stl", _component_reference_shape(design, component_id))
-        require_current_revision(design)
         generator_version = (
             VEHICLE_GENERATOR_VERSION if design.family == "electric_vehicle"
             else (mech_domain.MECHANICAL_GENERATOR_VERSION if design.family == "mechanical_assembly" else cad.GENERATOR_VERSION)
         )
-        path, metadata = artifact_store.publish(temporary.read_bytes(), ARTIFACTS, design, component_id, "stl", generator_version)
+        path, metadata = publish_current_revision_artifact(temporary.read_bytes(), design, component_id, "stl", generator_version)
     except HTTPException:
         raise
     except Exception as exc:
@@ -1154,6 +1186,195 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
             "X-Geometry-Units": "mm",
             "X-Geometry-Format": "stl",
         },
+    )
+
+
+@app.get("/api/v1/geometry/{component_id}.step")
+def component_step_geometry(component_id: str, revision: int | None = Query(default=None, ge=1)):
+    design = store.load()
+    if component_id not in _project_component_ids(design):
+        raise HTTPException(status_code=404, detail=f"Unknown {design.family} component '{component_id}'.")
+    _require_requested_revision(design, revision)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    temporary = ARTIFACTS / f".generating-{uuid.uuid4().hex}.step"
+    try:
+        with _CAD_EXPORT_LOCK:
+            shape = _component_reference_shape(design, component_id)
+            assembly = cad.cq.Assembly(name=f"{component_id}_assembly")
+            assembly.add(shape, name=component_id)
+            assembly.export(str(temporary), exportType="STEP")
+            validation = cad_engine.validate_export_round_trip(temporary, "step", shape)
+        generator_version = (
+            VEHICLE_GENERATOR_VERSION if design.family == "electric_vehicle"
+            else (mech_domain.MECHANICAL_GENERATOR_VERSION if design.family == "mechanical_assembly" else cad.GENERATOR_VERSION)
+        )
+        path, metadata = publish_current_revision_artifact(temporary.read_bytes(), design, component_id, "step", generator_version)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise ArtifactExecutionError(f"CadQuery component STEP export failed for {component_id}: {exc}") from exc
+    finally:
+        temporary.unlink(missing_ok=True)
+    return FileResponse(
+        path,
+        media_type="model/step",
+        filename=path.name,
+        headers={
+            **artifact_headers(metadata, design.revision, validation=validation),
+            "Cache-Control": "no-store",
+            "X-Geometry-Component-ID": component_id,
+            "X-Geometry-Revision": str(design.revision),
+            "X-Geometry-Units": "mm",
+            "X-Geometry-Format": "step",
+        },
+    )
+
+
+@app.get("/api/v1/project/drawing.pdf")
+def project_drawing_export(expected_revision: int | None = Query(default=None, ge=1)):
+    design = store.load()
+    _require_requested_revision(design, expected_revision)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    temporary = ARTIFACTS / f".generating-{uuid.uuid4().hex}.pdf"
+    try:
+        with _CAD_EXPORT_LOCK:
+            payload, generator_version = _project_drawing_bytes(design, temporary)
+        if not payload.startswith(b"%PDF-"):
+            raise ValueError("Drawing generator did not produce a valid PDF signature.")
+        path, metadata = publish_current_revision_artifact(payload, design, "project-drawing", "pdf", generator_version)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise ArtifactExecutionError(f"Drawing generation failed for revision {design.revision}: {exc}") from exc
+    finally:
+        temporary.unlink(missing_ok=True)
+    return FileResponse(path, media_type="application/pdf", filename=path.name, headers=artifact_headers(metadata, design.revision))
+
+
+@app.get("/api/v1/project/deliverables.zip")
+def project_deliverables_export(expected_revision: int | None = Query(default=None, ge=1)):
+    design = store.load()
+    _require_requested_revision(design, expected_revision)
+    ARTIFACTS.mkdir(parents=True, exist_ok=True)
+    component_ids = _project_component_ids(design)
+    manifest = {
+        "schema_version": "1.0",
+        "project_id": design.id,
+        "family_id": design.family,
+        "revision": design.revision,
+        "units": "mm",
+        "component_ids": component_ids,
+        "formats": ["step", "stl", "pdf", "json"],
+        "validation_status": "IN_PROGRESS",
+        "files": [],
+        "limitations": (
+            ["EV drawing and exported solids are conceptual packaging envelopes only."]
+            if design.family == "electric_vehicle"
+            else ["Reference dimensions do not establish tolerances, material certification, or manufacturing suitability."]
+        ),
+    }
+    try:
+        with _CAD_EXPORT_LOCK:
+            with tempfile.TemporaryDirectory(prefix=".deliverables-", dir=ARTIFACTS) as work_dir:
+                work = Path(work_dir)
+                assembly_step = work / "assembly.step"
+                assembly_stl = work / "assembly.stl"
+                if design.family == "electric_vehicle":
+                    export_vehicle_step(design, assembly_step)
+                    export_vehicle_stl(design, assembly_stl)
+                    component_shapes = vehicle_component_solids(design)
+                    component_stl_tolerance = 0.5
+                elif design.family == "mechanical_assembly":
+                    mech_domain.export_mechanical_step(design, assembly_step)
+                    mech_domain.export_mechanical_stl(design, assembly_stl)
+                    component_shapes = mech_domain.mechanical_component_solids(design)
+                    component_stl_tolerance = 0.08
+                else:
+                    cad.export_step(design, assembly_step)
+                    cad.export_stl(design, assembly_stl)
+                    component_shapes = {
+                        component_id: _component_reference_shape(design, component_id)
+                        for component_id in component_ids
+                    }
+                    component_stl_tolerance = 0.08
+
+                assembly_shape = _export_reference_shape(design)
+                validations = {
+                    "assembly.step": cad_engine.validate_export_round_trip(assembly_step, "step", assembly_shape),
+                    "assembly.stl": cad_engine.validate_export_round_trip(assembly_stl, "stl", assembly_shape),
+                }
+                files: dict[str, Path] = {"assembly.step": assembly_step, "assembly.stl": assembly_stl}
+                component_dir = work / "components"
+                component_dir.mkdir()
+                for component_id in component_ids:
+                    shape = component_shapes[component_id]
+                    component_path = component_dir / f"{component_id}.stl"
+                    native = shape.val() if hasattr(shape, "val") else shape
+                    native.exportStl(
+                        str(component_path),
+                        tolerance=component_stl_tolerance,
+                        angularTolerance=0.15,
+                        ascii=False,
+                        relative=True,
+                        parallel=False,
+                    )
+                    relative_name = f"components/{component_id}.stl"
+                    files[relative_name] = component_path
+                    validations[relative_name] = cad_engine.validate_export_round_trip(component_path, "stl", shape)
+
+                drawing_path = work / "drawing.pdf"
+                drawing_payload, drawing_version = _project_drawing_bytes(design, drawing_path)
+                if not drawing_payload.startswith(b"%PDF-"):
+                    raise ValueError("Drawing generator did not produce a valid PDF signature.")
+                drawing_path.write_bytes(drawing_payload)
+                files["drawing.pdf"] = drawing_path
+                bom_path = work / "bom.json"
+                bom_path.write_text(json.dumps(project_bom_engine.project_bom(design), indent=2, ensure_ascii=False), encoding="utf-8")
+                files["bom.json"] = bom_path
+                project_path = work / "project.json"
+                project_path.write_text(design.model_dump_json(indent=2), encoding="utf-8")
+                files["project.json"] = project_path
+
+                for relative_name, path in files.items():
+                    validation = validations.get(relative_name, {"valid": True, "method": "JSON serialization"})
+                    manifest["files"].append({
+                        "path": relative_name,
+                        "format": path.suffix.lstrip("."),
+                        "size_bytes": path.stat().st_size,
+                        "revision": design.revision,
+                        "validation": validation,
+                    })
+                manifest["drawing_generator_version"] = drawing_version
+                manifest["validation_status"] = (
+                    "PASSED" if all(item.get("valid") for item in validations.values()) else "FAILED"
+                )
+                if manifest["validation_status"] != "PASSED":
+                    raise ValueError("One or more geometry exports failed validation; package was not published.")
+                manifest_path = work / "manifest.json"
+                manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+                files["manifest.json"] = manifest_path
+
+                package_path = work / "deliverables.zip"
+                with ZipFile(package_path, "w", compression=ZIP_DEFLATED) as archive:
+                    for relative_name, path in files.items():
+                        archive.write(path, relative_name)
+                package_bytes = package_path.read_bytes()
+        path, metadata = publish_current_revision_artifact(
+            package_bytes, design, "project-deliverables", "zip", "revision-deliverables-0.1"
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise ArtifactExecutionError(f"Deliverables package failed for revision {design.revision}: {exc}") from exc
+    return FileResponse(
+        path,
+        media_type="application/zip",
+        filename=path.name,
+        headers=artifact_headers(
+            metadata,
+            design.revision,
+            validation={"valid": manifest["validation_status"] == "PASSED", "format": "ZIP", "geometry_count": len(component_ids)},
+        ),
     )
 
 
@@ -1443,7 +1664,10 @@ def download_artifact(filename: str):
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     if digest != metadata["sha256"]:
         return JSONResponse(status_code=409, content={"detail": "Artifact bytes do not match their recorded checksum.", "verification": {"state": VerificationState.FAILED.value}})
-    media_type = {".stl": "model/stl", ".step": "model/step", ".html": "text/html", ".pdf": "application/pdf", ".json":"application/json"}.get(path.suffix, "application/octet-stream")
+    media_type = {
+        ".stl": "model/stl", ".step": "model/step", ".html": "text/html",
+        ".pdf": "application/pdf", ".json": "application/json", ".zip": "application/zip",
+    }.get(path.suffix, "application/octet-stream")
     headers = artifact_headers(metadata, metadata["revision"], stale=metadata["stale"])
     return FileResponse(path, media_type=media_type, filename=path.name, headers=headers)
 

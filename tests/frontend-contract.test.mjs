@@ -434,3 +434,20 @@ test('Studio exposes revision-bound BOM items and labels partial cost estimates'
   assert.match(app, /Partial known-cost subtotal/);
   assert.match(app, /missing_prices/);
 });
+
+test('Studio exposes current-revision drawings, validated bundles, and component geometry exports', async () => {
+  const [html, app] = await Promise.all([
+    readFile(new URL('../public/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../public/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /data-artifact="project-drawing"/);
+  assert.match(html, /data-artifact="deliverables"/);
+  assert.match(html, /id="component-export-select"/);
+  assert.match(html, /id="component-export-format"/);
+  assert.match(html, /id="deliverable-status"/);
+  assert.match(app, /project\/drawing\.pdf\?expected_revision=/);
+  assert.match(app, /project\/deliverables\.zip\?expected_revision=/);
+  assert.match(app, /geometry\/\$\{encodeURIComponent\(componentId\)\}\.\$\{format\}\?revision=/);
+  assert.match(app, /x-geometry-revision/);
+  assert.match(app, /crypto\.subtle\.digest\('SHA-256'/);
+});

@@ -1385,8 +1385,51 @@ function resetWorkspaceSelection() {
   if (tip) tip.hidden = true;
 }
 
+function configureExportControls(currentProject) {
+  const revision = currentProject.revision;
+  const base = '/api/v1';
+  const routes = {
+    step: `${base}/export/step?expected_revision=${revision}`,
+    stl: `${base}/export/stl?expected_revision=${revision}`,
+    'report.pdf': `${base}/report.pdf`,
+    'project-drawing': `${base}/project/drawing.pdf?expected_revision=${revision}`,
+    deliverables: `${base}/project/deliverables.zip?expected_revision=${revision}`,
+    'gear-drawing': `${base}/gear/layout.pdf`,
+    'gear-bom': `${base}/gear/bom.json`,
+    drawing: `${base}/project/drawing.pdf?expected_revision=${revision}`,
+    manifest: `${base}/vehicle/manifest.json`,
+    bom: `${base}/vehicle/bom.json`,
+  };
+  for (const link of document.querySelectorAll('.exports > a[data-artifact]')) {
+    const kind = link.dataset.artifact;
+    const visible = ['step', 'stl', 'report.pdf', 'project-drawing', 'deliverables'].includes(kind)
+      || (currentProject.family === 'spur_gear_pair' && ['gear-drawing', 'gear-bom'].includes(kind))
+      || (currentProject.family === 'electric_vehicle' && ['manifest', 'bom'].includes(kind));
+    link.hidden = !visible;
+    if (visible) link.href = routes[kind];
+  }
+  const componentSelect = byId('component-export-select');
+  if (!componentSelect) return;
+  const priorSelection = componentSelect.value;
+  const componentNames = new Map((currentProject.components || []).map((component) => [component.id, component.name]));
+  const components = currentProject.assembly_verification?.components || [];
+  componentSelect.replaceChildren();
+  for (const component of components) {
+    const option = document.createElement('option');
+    option.value = component.id;
+    option.textContent = componentNames.get(component.id) || component.id;
+    componentSelect.append(option);
+  }
+  if (!components.length) {
+    componentSelect.add(new Option('No exportable components', ''));
+  } else if (components.some((component) => component.id === priorSelection)) {
+    componentSelect.value = priorSelection;
+  }
+}
+
 function fill() {
   if (!project) return;
+  configureExportControls(project);
   if (gearComponentMarkup === null) gearComponentMarkup = required('components').innerHTML;
   const requirementInput = byId('request-text');
   if (requirementInput) {
@@ -1505,10 +1548,6 @@ function fill() {
     required('out-torque').textContent='Range UNRESOLVED';required('bore').textContent='Safety UNSUPPORTED';
     required('assumptions').textContent=project.assumptions.join(' ');
     required('rev').textContent=`REVISION ${String(project.revision).padStart(2,'0')}`;required('result-rev').textContent=`REVISION ${String(project.revision).padStart(2,'0')}`;
-    for (const link of document.querySelectorAll('.exports > a[data-artifact]')) {
-      link.hidden = ['gear-drawing', 'gear-bom'].includes(link.dataset.artifact);
-      link.href = link.dataset.artifact==='drawing'?`${api}/vehicle/layout.pdf`:link.dataset.artifact==='manifest'?`${api}/vehicle/manifest.json`:link.dataset.artifact==='bom'?`${api}/vehicle/bom.json`:link.dataset.artifact==='report.pdf'?`${api}/report.pdf`:link.dataset.artifact==='gear-drawing'?'#':link.dataset.artifact==='gear-bom'?'#':`${api}/export/${link.dataset.artifact}`;
-    }
     for (const rowId of ['row-tangential-load', 'row-pinion-stress', 'row-gear-stress']) {
       const el = byId(rowId);
       if (el) el.hidden = true;
@@ -1535,11 +1574,6 @@ function fill() {
     for (const rowId of ['row-tangential-load', 'row-pinion-stress', 'row-gear-stress']) {
       const el = byId(rowId);
       if (el) el.hidden = false;
-    }
-    for (const link of document.querySelectorAll('.exports > a[data-artifact]')) {
-      link.hidden = ['gear-drawing', 'gear-bom', 'drawing', 'manifest', 'bom'].includes(link.dataset.artifact);
-      if (link.dataset.artifact === 'report.pdf') link.href = `${api}/report.pdf`;
-      else if (['step', 'stl'].includes(link.dataset.artifact)) link.href = `${api}/export/${link.dataset.artifact}`;
     }
     const components = required('components');
     components.replaceChildren(textElement('div', '02', 'railhead'), textElement('b', 'Mechanical assembly components'));
@@ -1613,11 +1647,6 @@ function fill() {
   for (const rowId of ['row-tangential-load', 'row-pinion-stress', 'row-gear-stress']) {
     const el = byId(rowId);
     if (el) el.hidden = false;
-  }
-  for (const link of document.querySelectorAll('.exports > a[data-artifact]')) {
-    link.hidden = ['drawing', 'manifest', 'bom'].includes(link.dataset.artifact);
-    if (link.dataset.artifact === 'gear-drawing') link.href = `${api}/gear/layout.pdf`;
-    if (link.dataset.artifact === 'gear-bom') link.href = `${api}/gear/bom.json`;
   }
   required('intro-title').textContent='Spur gear study';required('family-label').textContent='SPUR GEAR PAIR · SCHEMA 1.0';required('stage-title').textContent='ASSEMBLY VIEW';
   required('geometry-note').textContent=`SAMPLED INVOLUTE · ${Number(requirements.pressure_angle_deg ?? 20).toFixed(1)}° · mm`;
@@ -2038,14 +2067,65 @@ for (const link of document.querySelectorAll('.exports > a')) {
       download.download = response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/i)?.[1] || 'aeropkmech-artifact';
       download.click();
       URL.revokeObjectURL(blobUrl);
+      const status = byId('deliverable-status');
+      if (status) status.textContent = `Generated ${previousText.trim()} for revision ${artifactRevision || project.revision}.`;
       await loadArtifacts(project.revision);
     } catch (error) {
       required('error').textContent = error.message;
+      const status = byId('deliverable-status');
+      if (status) status.textContent = `Export failed: ${error.message}`;
     } finally {
       if (!disposed) link.textContent = previousText;
     }
   }, { signal });
 }
+
+required('component-export-download').addEventListener('click', async () => {
+  const status = required('deliverable-status');
+  if (!project) { status.textContent = 'Load a project before exporting a component.'; return; }
+  const componentId = required('component-export-select').value;
+  const format = required('component-export-format').value;
+  if (!componentId || !['step', 'stl'].includes(format)) {
+    status.textContent = 'Select a component and a supported export format.';
+    return;
+  }
+  const snapshot = { id: project.id, revision: project.revision };
+  const button = required('component-export-download');
+  button.disabled = true;
+  status.textContent = `Generating ${componentId}.${format} from revision ${snapshot.revision}…`;
+  try {
+    const response = await fetch(`${api}/geometry/${encodeURIComponent(componentId)}.${format}?revision=${snapshot.revision}`);
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(data.detail || `Component export failed (${response.status}).`);
+    }
+    if (Number(response.headers.get('x-geometry-revision')) !== snapshot.revision
+      || response.headers.get('x-geometry-component-id') !== componentId
+      || response.headers.get('x-geometry-format') !== format) {
+      throw new Error('The server returned a component export with a mismatched revision or identity.');
+    }
+    const bytes = await response.arrayBuffer();
+    const expectedHash = response.headers.get('x-artifact-sha256');
+    const actualHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)))
+      .map((value) => value.toString(16).padStart(2, '0')).join('');
+    if (!expectedHash || actualHash !== expectedHash) throw new Error('The component export checksum did not match the API response.');
+    if (project?.id !== snapshot.id || project?.revision !== snapshot.revision) {
+      throw new Error('The project changed while the component export was being generated. Reload and retry.');
+    }
+    const blobUrl = URL.createObjectURL(new Blob([bytes]));
+    const download = document.createElement('a');
+    download.href = blobUrl;
+    download.download = response.headers.get('content-disposition')?.match(/filename="?([^";]+)"?/i)?.[1] || `${componentId}.${format}`;
+    download.click();
+    URL.revokeObjectURL(blobUrl);
+    status.textContent = `Generated ${componentId}.${format} for revision ${snapshot.revision}; checksum verified.`;
+    await loadArtifacts(snapshot.revision);
+  } catch (error) {
+    status.textContent = `Component export failed: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+}, { signal });
 
 required('parse-request').addEventListener('click', () => { if (!disposed) interpretSpecification(); }, { signal });
 required('propose-edit-btn').addEventListener('click', () => { if (!disposed) proposeParameterEdit(); }, { signal });

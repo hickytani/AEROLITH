@@ -58,6 +58,18 @@ class TestCalculationFrameworkAndUnits:
 
 
 class TestMechanicalAndGearCalculations:
+    def test_prompt5_gear_load_and_lewis_reference_case(self):
+        design = get_family("spur_gear_pair", "1.0").default_design()
+        assert [component.teeth for component in design.components] == [18, 54]
+        assert design.requirements.module_mm == 2.0
+        assert design.requirements.face_width_mm == 12.0
+        assert design.requirements.input_torque_Nm == 8.0
+
+        calculated = derive(design)
+        assert calculated["tangential_load_N"] == pytest.approx(444.444, abs=0.001)
+        assert calculated["pinion_bending_stress_MPa"] == pytest.approx(59.930, abs=0.001)
+        assert calculated["gear_bending_stress_MPa"] == pytest.approx(44.709, abs=0.001)
+
     def test_gear_radial_force_contact_ratio_and_roots(self):
         design = get_family("spur_gear_pair", "1.0").default_design()
         d = derive(design)
@@ -74,7 +86,8 @@ class TestMechanicalAndGearCalculations:
         c = mechanical_calculate(design)
         # Hand calculation: d=24mm, T=35Nm -> tau = 16*35 / (pi * 0.024^3) / 1e6 = 12.8947 MPa
         expected_tau = (16.0 * 35.0) / (math.pi * (0.024 ** 3)) / 1e6
-        assert c["shaft_torsional_stress_MPa"] == pytest.approx(expected_tau, rel=1e-3)
+        assert expected_tau == pytest.approx(12.8945, abs=3e-4)
+        assert c["shaft_torsional_stress_MPa"] == pytest.approx(expected_tau, rel=1e-6)
         assert c["shaft_angle_of_twist_deg"] > 0
         assert c["shaft_midspan_deflection_mm"] > 0
         assert c["min_recommended_shaft_diameter_mm"] > 0

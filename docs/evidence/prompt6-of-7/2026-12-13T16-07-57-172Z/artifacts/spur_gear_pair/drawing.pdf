@@ -1,0 +1,334 @@
+%PDF-1.4
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Symbol /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/Contents 9 0 R /MediaBox [ 0 0 792 612 ] /Parent 8 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/PageMode /UseNone /Pages 8 0 R /Type /Catalog
+>>
+endobj
+7 0 obj
+<<
+/Author (AeroPKmech Studio) /CreationDate (D:20261213213809+05'00') /Creator (anonymous) /Keywords (project:local-5ae57ce27bab, family:spur_gear_pair, schema:1.0, revision:2, components:pinion,gear, units:mm) /ModDate (D:20261213213809+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject ({"component_ids":["pinion","gear"],"dimension_semantics":{"addendum_diameter":"calculated nominal reference circle d_a = m * \(z + 2\)","base_diameter":"calculated involute base circle d_b = d * cos\(alpha\)","bore":"illustrative assumption","face_width":"accepted parameter; axial envelope view","pitch_diameter":"calculated reference circle d = m * z","root_diameter":"calculated nominal reference circle d_f = m * \(z - 2.5\)"},"engineering_analysis":{"gear_bending_stress_MPa":44.70912244934457,"gear_lewis_form_factor":0.4142,"pinion_bending_stress_MPa":59.930480642454754,"pinion_lewis_form_factor":0.309,"tangential_load_N":444.44444444444446},"family_id":"spur_gear_pair","family_schema_version":"1.0","limitations":"NOT FOR MANUFACTURE; sampled involute spline with radial root connector; no contact, interference, strength, fit, tolerance, or manufacturing validation","parameters":{"face_width_mm":{"evidence":null,"id":"local-5ae57ce27bab:face_width_mm","source":"assumed","source_parameter_ids":[],"unit":"mm","value":12.0},"gear_ratio":{"evidence":null,"id":"local-5ae57ce27bab:gear_ratio","source":"derived","source_parameter_ids":["local-5ae57ce27bab:gear_teeth","local-5ae57ce27bab:pinion_teeth"],"unit":"ratio","value":3.0},"gear_teeth":{"evidence":null,"id":"local-5ae57ce27bab:gear_teeth","source":"assumed","source_parameter_ids":[],"unit":"teeth","value":54.0},"input_speed_rpm":{"evidence":null,"id":"local-5ae57ce27bab:input_speed_rpm","source":"assumed","source_parameter_ids":[],"unit":"rpm","value":900.0},"input_torque_Nm":{"evidence":null,"id":"local-5ae57ce27bab:input_torque_Nm","source":"assumed","source_parameter_ids":[],"unit":"N\\u00b7m","value":8.0},"module_mm":{"evidence":null,"id":"local-5ae57ce27bab:module_mm","source":"assumed","source_parameter_ids":[],"unit":"mm","value":2.0},"pinion_teeth":{"evidence":null,"id":"local-5ae57ce27bab:pinion_teeth","source":"assumed","source_parameter_ids":[],"unit":"teeth","value":18.0},"pressure_angle_deg":{"evidence":null,"id":"local-5ae57ce27bab:pressure_angle_deg","source":"assumed","source_parameter_ids":[],"unit":"deg","value":20.0}},"project_id":"local-5ae57ce27bab","source_revision":2}) /Title (gear-reference-drawing-0.3 \267 Gear pair reference drawing local-5ae57ce27bab revision 2) /Trapped /False
+>>
+endobj
+8 0 obj
+<<
+/Count 1 /Kids [ 5 0 R ] /Type /Pages
+>>
+endobj
+9 0 obj
+<<
+/Length 8396
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+.12549 .203922 .262745 rg
+BT /F2 17 Tf 20.4 TL ET
+BT 1 0 0 1 34 576 Tm (SPUR GEAR PAIR \227 REFERENCE LAYOUT) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 34 561 Tm (Project local-5ae57ce27bab \267 spur_gear_pair@1.0 \267 revision 2 \267 units: mm \267 drawing gear-reference-drawing-0.3) Tj T* ET
+.552941 .160784 .117647 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 645.014 576 Tm (NOT FOR MANUFACTURE) Tj T* ET
+.9 w
+.12549 .203922 .262745 RG
+.9 w
+[] 0 d
+n
+212 337 m
+212 351.9117 199.9117 364 185 364 c
+170.0883 364 158 351.9117 158 337 c
+158 322.0883 170.0883 310 185 310 c
+199.9117 310 212 322.0883 212 337 c
+S
+.137255 .509804 .490196 RG
+.8 w
+[4 3] 0 d
+n
+209.3 337 m
+209.3 350.4205 198.4205 361.3 185 361.3 c
+171.5795 361.3 160.7 350.4205 160.7 337 c
+160.7 323.5795 171.5795 312.7 185 312.7 c
+198.4205 312.7 209.3 323.5795 209.3 337 c
+S
+.423529 .490196 .541176 RG
+.55 w
+[3 2 1 2] 0 d
+n
+207.8345 337 m
+207.8345 349.6112 197.6112 359.8345 185 359.8345 c
+172.3888 359.8345 162.1655 349.6112 162.1655 337 c
+162.1655 324.3888 172.3888 314.1655 185 314.1655 c
+197.6112 314.1655 207.8345 324.3888 207.8345 337 c
+S
+.607843 .329412 .282353 RG
+.6 w
+[1.5 2.5] 0 d
+n
+205.925 337 m
+205.925 348.5566 196.5566 357.925 185 357.925 c
+173.4434 357.925 164.075 348.5566 164.075 337 c
+164.075 325.4434 173.4434 316.075 185 316.075 c
+196.5566 316.075 205.925 325.4434 205.925 337 c
+S
+[] 0 d
+.32549 .4 .458824 RG
+.7 w
+n
+187.7 337 m
+187.7 338.4912 186.4912 339.7 185 339.7 c
+183.5088 339.7 182.3 338.4912 182.3 337 c
+182.3 335.5088 183.5088 334.3 185 334.3 c
+186.4912 334.3 187.7 335.5088 187.7 337 c
+S
+.32549 .4 .458824 RG
+.45 w
+n 181 337 m 189 337 l S
+n 185 333 m 185 341 l S
+.12549 .203922 .262745 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 171.22 376 Tm (PINION) Tj T* ET
+BT /F1 7.5 Tf 9 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 121.7262 298 Tm (z = 18 \267 d_p = 36.00 \267 d_a\(ref\) = 40.00) Tj T* ET
+.12549 .203922 .262745 RG
+.9 w
+[] 0 d
+n
+357.8 337 m
+357.8 378.7527 323.9527 412.6 282.2 412.6 c
+240.4473 412.6 206.6 378.7527 206.6 337 c
+206.6 295.2473 240.4473 261.4 282.2 261.4 c
+323.9527 261.4 357.8 295.2473 357.8 337 c
+S
+.137255 .509804 .490196 RG
+.8 w
+[4 3] 0 d
+n
+355.1 337 m
+355.1 377.2616 322.4616 409.9 282.2 409.9 c
+241.9384 409.9 209.3 377.2616 209.3 337 c
+209.3 296.7384 241.9384 264.1 282.2 264.1 c
+322.4616 264.1 355.1 296.7384 355.1 337 c
+S
+.423529 .490196 .541176 RG
+.55 w
+[3 2 1 2] 0 d
+n
+350.7036 337 m
+350.7036 374.8335 320.0335 405.5036 282.2 405.5036 c
+244.3665 405.5036 213.6964 374.8335 213.6964 337 c
+213.6964 299.1665 244.3665 268.4964 282.2 268.4964 c
+320.0335 268.4964 350.7036 299.1665 350.7036 337 c
+S
+.607843 .329412 .282353 RG
+.6 w
+[1.5 2.5] 0 d
+n
+351.725 337 m
+351.725 375.3976 320.5976 406.525 282.2 406.525 c
+243.8024 406.525 212.675 375.3976 212.675 337 c
+212.675 298.6024 243.8024 267.475 282.2 267.475 c
+320.5976 267.475 351.725 298.6024 351.725 337 c
+S
+[] 0 d
+.32549 .4 .458824 RG
+.7 w
+n
+284.9 337 m
+284.9 338.4912 283.6912 339.7 282.2 339.7 c
+280.7088 339.7 279.5 338.4912 279.5 337 c
+279.5 335.5088 280.7088 334.3 282.2 334.3 c
+283.6912 334.3 284.9 335.5088 284.9 337 c
+S
+.32549 .4 .458824 RG
+.45 w
+n 278.2 337 m 286.2 337 l S
+n 282.2 333 m 282.2 341 l S
+.12549 .203922 .262745 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 254.42 424.6 Tm (DRIVEN GEAR) Tj T* ET
+BT /F1 7.5 Tf 9 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 214.7562 249.4 Tm (z = 54 \267 d_p = 108.00 \267 d_a\(ref\) = 112.00) Tj T* ET
+.32549 .4 .458824 RG
+.45 w
+[2 2] 0 d
+n 185 337 m 282.2 337 l S
+[] 0 d
+.32549 .4 .458824 RG
+.55 w
+n 185 219 m 282.2 219 l S
+n 185 219 m 190 221 l S
+n 185 219 m 190 217 l S
+n 282.2 219 m 277.2 221 l S
+n 282.2 219 m 277.2 217 l S
+.141176 .215686 .27451 rg
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 165.24 223 Tm (a = 72.00 mm  \(pitch-center reference\)) Tj T* ET
+.12549 .203922 .262745 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 70 190 Tm (FRONT REFERENCE VIEW) Tj T* ET
+BT /F1 8 Tf 9.6 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 70 177 Tm (Solid: tip d_a \267 dashed: pitch d_p \267 dash-dot: base d_b \267 dotted: root d_f \267 center: assumed bore) Tj T* ET
+.12549 .203922 .262745 rg
+BT /F2 9 Tf 10.8 TL ET
+BT 1 0 0 1 522 448 Tm (AXIAL ENVELOPE VIEW) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 8 Tf 9.6 TL ET
+BT 1 0 0 1 522 435 Tm (Specified face width b = 12.00 mm) Tj T* ET
+.12549 .203922 .262745 RG
+.8 w
+n 545 310.6 24 28.8 re S
+.32549 .4 .458824 RG
+.4 w
+[3 2] 0 d
+n 539 325 m 575 325 l S
+[] 0 d
+.32549 .4 .458824 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 546.5788 297.6 Tm (Pinion) Tj T* ET
+BT 1 0 0 1 533.9675 286.6 Tm (b = 12.00 mm) Tj T* ET
+BT 1 0 0 1 517.25 275.6 Tm /F3 7.5 Tf 9 TL (s) Tj /F1 7.5 Tf 9 TL (_b ) Tj /F3 7.5 Tf 9 TL (\273) Tj /F1 7.5 Tf 9 TL ( 59.9 MPa \(Lewis\)) Tj T* ET
+BT 1 0 0 1 533.8625 264.6 Tm (envelope only) Tj T* ET
+.12549 .203922 .262745 RG
+.8 w
+n 657 284.68 24 80.64 re S
+.32549 .4 .458824 RG
+.4 w
+[3 2] 0 d
+n 651 325 m 687 325 l S
+[] 0 d
+.32549 .4 .458824 rg
+BT /F1 7.5 Tf 9 TL ET
+BT 1 0 0 1 649.62 271.68 Tm (Driven gear) Tj T* ET
+BT 1 0 0 1 645.9675 260.68 Tm (b = 12.00 mm) Tj T* ET
+BT 1 0 0 1 629.25 249.68 Tm /F3 7.5 Tf 9 TL (s) Tj /F1 7.5 Tf 9 TL (_b ) Tj /F3 7.5 Tf 9 TL (\273) Tj /F1 7.5 Tf 9 TL ( 44.7 MPa \(Lewis\)) Tj T* ET
+BT 1 0 0 1 645.8625 238.68 Tm (envelope only) Tj T* ET
+.721569 .772549 .803922 RG
+n 34 155 m 758 155 l S
+.12549 .203922 .262745 rg
+BT /F2 8 Tf 9.6 TL ET
+BT 1 0 0 1 34 142 Tm (BILL OF MATERIALS & COMPONENT SPECIFICATIONS) Tj T* ET
+BT /F2 6.8 Tf 8.16 TL ET
+.12549 .203922 .262745 rg
+BT 1 0 0 1 34 131 Tm (Item) Tj T* ET
+BT 1 0 0 1 60 131 Tm (Part Name) Tj T* ET
+BT 1 0 0 1 145 131 Tm (Teeth) Tj T* ET
+BT 1 0 0 1 195 131 Tm (Pitch d_p) Tj T* ET
+BT 1 0 0 1 260 131 Tm (Tip d_a) Tj T* ET
+BT 1 0 0 1 325 131 Tm (Root d_f) Tj T* ET
+BT 1 0 0 1 390 131 Tm (Base d_b) Tj T* ET
+BT 1 0 0 1 455 131 Tm (Face b) Tj T* ET
+BT 1 0 0 1 520 131 Tm (Lewis Stress ) Tj /F3 6.8 Tf 8.16 TL (s) Tj /F2 6.8 Tf 8.16 TL (_b) Tj T* ET
+.835294 .866667 .886275 RG
+n 34 127 m 758 127 l S
+BT /F1 6.8 Tf 8.16 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 34 117 Tm (1) Tj T* ET
+BT 1 0 0 1 60 117 Tm (Pinion) Tj T* ET
+BT 1 0 0 1 145 117 Tm (18) Tj T* ET
+BT 1 0 0 1 195 117 Tm (36.00 mm) Tj T* ET
+BT 1 0 0 1 260 117 Tm (40.00 mm) Tj T* ET
+BT 1 0 0 1 325 117 Tm (31.00 mm) Tj T* ET
+BT 1 0 0 1 390 117 Tm (33.83 mm) Tj T* ET
+BT 1 0 0 1 455 117 Tm (12.00 mm) Tj T* ET
+BT 1 0 0 1 520 117 Tm (59.93 MPa \(Y=0.3090\)) Tj T* ET
+BT 1 0 0 1 34 106 Tm (2) Tj T* ET
+BT 1 0 0 1 60 106 Tm (Driven gear) Tj T* ET
+BT 1 0 0 1 145 106 Tm (54) Tj T* ET
+BT 1 0 0 1 195 106 Tm (108.00 mm) Tj T* ET
+BT 1 0 0 1 260 106 Tm (112.00 mm) Tj T* ET
+BT 1 0 0 1 325 106 Tm (103.00 mm) Tj T* ET
+BT 1 0 0 1 390 106 Tm (101.49 mm) Tj T* ET
+BT 1 0 0 1 455 106 Tm (12.00 mm) Tj T* ET
+BT 1 0 0 1 520 106 Tm (44.71 MPa \(Y=0.4142\)) Tj T* ET
+n 34 98 m 758 98 l S
+BT /F1 7 Tf 8.4 TL ET
+.32549 .4 .458824 rg
+BT 1 0 0 1 34 88 Tm (Operating: Module m = 2.000 mm \267 Ratio i = 3:1 \267 Bore = 4.00 mm \(assumed\) \267 Tangential Load F_t = 444.4 N \267 Torque T = 8.000 N\267m \267 Speed n = 900 rpm) Tj T* ET
+BT /F1 6.2 Tf 7.44 TL ET
+BT 1 0 0 1 34 76 Tm (Trace IDs: pinion_teeth=local-5ae57ce27bab:pinion_teeth \267 gear_teeth=local-5ae57ce27bab:gear_teeth \267 module_mm=local-5ae57ce27bab:module_mm \267 face_width_mm=local-5ae57ce27bab:face_width_mm \267 pressure_angle_deg=local-5ae57ce27bab:pressure_angle_deg) Tj T* ET
+.552941 .160784 .117647 rg
+BT /F2 7 Tf 8.4 TL ET
+BT 1 0 0 1 34 64 Tm (REFERENCE ONLY. Sampled involute flanks; straight radial root connector, not a cutter trochoid. No contact, clearance, strength, fit, tolerance or manufacturing validation.) Tj T* ET
+.32549 .4 .458824 RG
+.55 w
+n 34 23 724 30 re S
+n 380.16 23 m 380.16 53 l S
+n 538.56 23 m 538.56 53 l S
+n 649.44 23 m 649.44 53 l S
+.12549 .203922 .262745 rg
+BT /F2 7 Tf 8.4 TL ET
+BT 1 0 0 1 40 41 Tm (DWG AER-GEAR-local-5ae57ce27b) Tj T* ET
+BT /F1 7 Tf 8.4 TL ET
+BT 1 0 0 1 40 30 Tm (SPUR GEAR PAIR REFERENCE LAYOUT) Tj T* ET
+BT 1 0 0 1 388.08 41 Tm (REV 2) Tj T* ET
+BT 1 0 0 1 388.08 30 Tm (SCALE: NTS \(SCHEMATIC\)) Tj T* ET
+BT 1 0 0 1 546.48 41 Tm (UNITS: mm) Tj T* ET
+BT 1 0 0 1 546.48 30 Tm (SHEET: 1 OF 1) Tj T* ET
+BT 1 0 0 1 657.36 41 Tm (STATUS: REFERENCE) Tj T* ET
+BT 1 0 0 1 657.36 30 Tm (NOT FOR MANUFACTURE) Tj T* ET
+.32549 .4 .458824 rg
+BT /F1 6.5 Tf 7.8 TL ET
+BT 1 0 0 1 499.7095 13 Tm (Calculated reference circles; bore is illustrative; no tolerances or manufacturing validation.) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000061 00000 n 
+0000000112 00000 n 
+0000000219 00000 n 
+0000000331 00000 n 
+0000000408 00000 n 
+0000000601 00000 n 
+0000000669 00000 n 
+0000003292 00000 n 
+0000003351 00000 n 
+trailer
+<<
+/ID 
+[<5a29c4bfc8bd9fb2fcc8a2c66a9432b0><5a29c4bfc8bd9fb2fcc8a2c66a9432b0>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 7 0 R
+/Root 6 0 R
+/Size 10
+>>
+startxref
+11798
+%%EOF
