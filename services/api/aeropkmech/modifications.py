@@ -69,6 +69,27 @@ MECHANICAL_COMPONENT_PARAMETER_MAP: dict[str, dict[str, tuple]] = {
     },
 }
 
+# Components whose generated BRep or world placement depends on each requirement.
+# Load and operating-point fields affect calculations only, so they intentionally
+# map to no CAD components.
+MECHANICAL_PARAMETER_DEPENDENCIES: dict[str, set[str]] = {
+    "baseplate_length_mm": {"baseplate", "pillow_left", "pillow_right", "fasteners"},
+    "baseplate_width_mm": {"baseplate", "fasteners"},
+    "baseplate_thickness_mm": {"baseplate", "pillow_left", "pillow_right", "shaft", "coupling", "fasteners"},
+    "shaft_diameter_mm": {"pillow_left", "pillow_right", "shaft", "coupling"},
+    "shaft_length_mm": {"pillow_left", "pillow_right", "shaft", "coupling"},
+    "housing_center_height_mm": {"pillow_left", "pillow_right", "shaft", "coupling"},
+    "housing_width_mm": {"pillow_left", "pillow_right"},
+    "coupling_outer_diameter_mm": {"coupling"},
+    "coupling_length_mm": {"pillow_left", "pillow_right", "shaft", "coupling"},
+    "fastener_diameter_mm": {"baseplate", "pillow_left", "pillow_right", "fasteners"},
+    "transmitted_torque_Nm": set(),
+    "radial_load_N": set(),
+    "speed_rpm": set(),
+    "bearing_dynamic_load_C_kN": set(),
+    "bearing_static_load_C0_kN": set(),
+}
+
 
 class ComponentEditPreviewRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -513,15 +534,9 @@ def _preview_mechanical_edit(
             })
 
     # Determine affected components based on what changed
-    affected: set[str] = {component_id}
-    if "shaft_diameter_mm" in canonical_edits:
-        affected |= {"pillow_left", "pillow_right", "shaft", "coupling"}
-    if "shaft_length_mm" in canonical_edits:
-        affected |= {"shaft", "pillow_left", "pillow_right"}
-    if "baseplate_length_mm" in canonical_edits or "baseplate_width_mm" in canonical_edits:
-        affected |= {"baseplate", "pillow_left", "pillow_right", "fasteners"}
-    if "coupling_outer_diameter_mm" in canonical_edits or "coupling_length_mm" in canonical_edits:
-        affected |= {"coupling"}
+    affected: set[str] = set()
+    for field_name in canonical_edits:
+        affected |= MECHANICAL_PARAMETER_DEPENDENCIES.get(field_name, set())
 
     return {
         "valid": True,

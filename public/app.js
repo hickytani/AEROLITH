@@ -362,13 +362,20 @@ function renderComponentEditor(componentId) {
   const subtitle = byId('component-editor-subtitle');
   if (!container) return;
 
+  if (project?.family === 'mechanical_assembly' && componentId) {
+    renderMechanicalComponentEditor(container, title, subtitle, componentId);
+    return;
+  }
+
   if (project?.family !== 'spur_gear_pair' || !componentId) {
     if (title) title.textContent = 'Component parameter editor';
     if (subtitle) subtitle.textContent = 'SELECT IN VIEWPORT TO EDIT';
     container.replaceChildren();
     const p = document.createElement('p');
     p.className = 'assembly-evidence';
-    p.textContent = project?.family !== 'spur_gear_pair'
+    p.textContent = project?.family === 'mechanical_assembly'
+      ? 'Select a mechanical component to inspect its source parameters and preview a parametric edit.'
+      : project?.family !== 'spur_gear_pair'
       ? 'Component-level parametric editing is active for spur gear assemblies.'
       : 'Select a component in the 3D viewport or list above to inspect and edit its parameters.';
     container.append(p);
@@ -541,6 +548,86 @@ function renderComponentEditor(componentId) {
   container.append(impactContainer);
 }
 
+const mechanicalComponentFields = {
+  baseplate: ['baseplate_length_mm', 'baseplate_width_mm', 'baseplate_thickness_mm'],
+  pillow_left: ['housing_center_height_mm', 'housing_width_mm', 'shaft_diameter_mm'],
+  pillow_right: ['housing_center_height_mm', 'housing_width_mm', 'shaft_diameter_mm'],
+  shaft: ['shaft_diameter_mm', 'shaft_length_mm', 'transmitted_torque_Nm'],
+  coupling: ['coupling_outer_diameter_mm', 'coupling_length_mm', 'shaft_diameter_mm'],
+  fasteners: ['fastener_diameter_mm'],
+};
+const mechanicalFieldBounds = {
+  baseplate_length_mm: [80, 1000, 5], baseplate_width_mm: [50, 600, 5], baseplate_thickness_mm: [4, 80, 1],
+  housing_center_height_mm: [20, 300, 2], housing_width_mm: [16, 200, 2], shaft_diameter_mm: [8, 120, 1],
+  shaft_length_mm: [80, 1200, 10], transmitted_torque_Nm: [0.1, 50000, 1], coupling_outer_diameter_mm: [20, 250, 2],
+  coupling_length_mm: [12, 150, 2], fastener_diameter_mm: [4, 30, 1],
+};
+function renderMechanicalComponentEditor(container, title, subtitle, componentId) {
+  const component = project.components?.find((item) => item.id === componentId);
+  const fields = mechanicalComponentFields[componentId];
+  if (!component || !fields) {
+    if (title) title.textContent = 'Component parameter editor';
+    if (subtitle) subtitle.textContent = `${String(componentId).toUpperCase()} · INSPECTION ONLY`;
+    container.replaceChildren(textElement('p', 'This component is identified and selectable, but has no supported editable source parameters.', 'assembly-evidence'));
+    return;
+  }
+  if (title) title.textContent = `${component.name} parameter editor`;
+  if (subtitle) subtitle.textContent = `${componentId.toUpperCase()} · REVISION ${project.revision}`;
+  container.replaceChildren();
+  const badge = textElement('div', 'STATUS: DRAFT (EDITING)', 'lifecycle-badge lifecycle-draft');
+  badge.id = 'component-lifecycle-badge';
+  container.append(badge);
+  const form = document.createElement('form');
+  form.id = 'component-edit-form';
+  form.onsubmit = (event) => event.preventDefault();
+  for (const name of fields) {
+    const [minimum, maximum, step] = mechanicalFieldBounds[name];
+    const label = document.createElement('label');
+    label.textContent = `${name.replaceAll('_', ' ')}${name.endsWith('_Nm') ? ' (N·m)' : ' (mm)'}`;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = String(minimum);
+    input.max = String(maximum);
+    input.step = String(step);
+    input.value = String(project.requirements[name]);
+    input.dataset.original = input.value;
+    input.dataset.mechanicalParameter = name;
+    input.setAttribute('aria-label', name.replaceAll('_', ' '));
+    label.append(input);
+    form.append(label);
+  }
+  container.append(form);
+  container.append(textElement('p', `Canonical inputs: ${fields.join(', ')}. Geometry is rebuilt from the committed requirements; mounting relationships are generated placements, not solver-enforced mates.`, 'assembly-evidence'));
+  const actions = document.createElement('div');
+  actions.className = 'component-editor-actions';
+  for (const [id, label, handler] of [
+    ['btn-preview-component-edit', 'Preview change impact', () => runComponentPreview(componentId)],
+    ['btn-apply-component-edit', 'Accept modification', () => runComponentApply(componentId)],
+    ['btn-reset-component-edit', 'Reset', () => {
+      for (const input of form.querySelectorAll('input')) input.value = input.dataset.original;
+      activePreview = null;
+      const apply = byId('btn-apply-component-edit');
+      if (apply) apply.disabled = true;
+      badge.className = 'lifecycle-badge lifecycle-draft';
+      badge.textContent = 'STATUS: DRAFT (EDITING)';
+      byId('component-impact-preview')?.replaceChildren();
+    }],
+    ['btn-deselect-component', 'Deselect', () => setSelected(null)],
+  ]) {
+    const button = document.createElement('button');
+    button.id = id;
+    button.type = 'button';
+    button.textContent = label;
+    button.onclick = handler;
+    if (id === 'btn-apply-component-edit') { button.className = 'primary'; button.disabled = true; }
+    actions.append(button);
+  }
+  container.append(actions);
+  const impact = document.createElement('div');
+  impact.id = 'component-impact-preview';
+  container.append(impact);
+}
+
 async function runComponentPreview(componentId) {
   if (validatingPreview || applying || !project) return;
   const teethInput = byId('comp-edit-teeth');
@@ -551,15 +638,21 @@ async function runComponentPreview(componentId) {
   const badge = byId('component-lifecycle-badge');
   const previewContainer = byId('component-impact-preview');
   const applyBtn = byId('btn-apply-component-edit');
-  if (!teethInput || !previewContainer) return;
+  if ((project.family !== 'mechanical_assembly' && !teethInput) || !previewContainer) return;
 
   const params = {};
-  if (teethInput.value !== teethInput.dataset.original) params.teeth = Number(teethInput.value);
-  if (modInput.value !== modInput.dataset.original) params.module_mm = Number(modInput.value);
-  if (fwInput.value !== fwInput.dataset.original) params.face_width_mm = Number(fwInput.value);
-  if (paInput.value !== paInput.dataset.original) params.pressure_angle_deg = Number(paInput.value);
-  if (boreInput.value !== boreInput.dataset.original) {
-    if (boreInput.value.trim()) params.bore_diameter_mm = Number(boreInput.value);
+  if (project.family === 'mechanical_assembly') {
+    for (const input of document.querySelectorAll('#component-edit-form input[data-mechanical-parameter]')) {
+      if (input.value !== input.dataset.original && input.value.trim()) params[input.dataset.mechanicalParameter] = Number(input.value);
+    }
+  } else {
+    if (teethInput?.value !== teethInput?.dataset.original) params.teeth = Number(teethInput.value);
+    if (modInput?.value !== modInput?.dataset.original) params.module_mm = Number(modInput.value);
+    if (fwInput?.value !== fwInput?.dataset.original) params.face_width_mm = Number(fwInput.value);
+    if (paInput?.value !== paInput?.dataset.original) params.pressure_angle_deg = Number(paInput.value);
+    if (boreInput?.value !== boreInput?.dataset.original) {
+      if (boreInput.value.trim()) params.bore_diameter_mm = Number(boreInput.value);
+    }
   }
 
   if (Object.keys(params).length === 0) {
@@ -621,6 +714,13 @@ async function runComponentPreview(componentId) {
         tbody.append(row);
       }
       previewContainer.append(table);
+    }
+
+    if (Array.isArray(res.affected_components)) {
+      const impact = res.affected_components.length
+        ? `CAD components to regenerate: ${res.affected_components.join(', ')}.`
+        : 'This parameter changes calculations only; component geometry is unchanged.';
+      previewContainer.append(textElement('p', impact, 'assembly-evidence'));
     }
 
     if (res.meshing_note) {

@@ -217,6 +217,7 @@ class TestMechanicalComponentModificationAndEndpoints:
         r1 = client.get("/api/v1/project/cad-validation")
         assert r1.status_code == 200
         assert r1.json()["overall_valid"] is True
+        assert all(item["finite_bounds"] and item["solid_count"] == 1 for item in r1.json()["solids"])
         assert r1.json()["gear_mesh"]["status"] in ("PASSED", "WARNING")
 
         rg = client.get("/api/v1/gear/validate")
@@ -230,6 +231,7 @@ class TestMechanicalComponentModificationAndEndpoints:
         assert r2.status_code == 200
         assert r2.json()["overall_valid"] is True
         assert len(r2.json()["solids"]) == 6
+        assert next(item for item in r2.json()["solids"] if item["component_id"] == "fasteners")["solid_count"] == 4
 
         # Electric vehicle
         r_e = client.post("/api/v1/project/initialize", json={"family_id": "electric_vehicle"})
@@ -238,3 +240,4 @@ class TestMechanicalComponentModificationAndEndpoints:
         assert r3.status_code == 200
         assert r3.json()["overall_valid"] is True
         assert len(r3.json()["solids"]) == 31
+        assert all(item["finite_bounds"] and item["solid_count"] == 1 for item in r3.json()["solids"])

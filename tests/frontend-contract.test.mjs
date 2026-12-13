@@ -276,6 +276,18 @@ test('Studio regression contract keeps the component element and dynamic ratio i
   assert.match(nextConfig, /source:\s*'\/camera-fit\.js'/);
 });
 
+test('mechanical Studio component editor binds parameter edits to preview, revision and CAD regeneration', async () => {
+  const script = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(script, /project\?\.family === 'mechanical_assembly' && componentId/);
+  assert.match(script, /const mechanicalComponentFields = \{/);
+  assert.match(script, /data-mechanical-parameter/);
+  assert.match(script, /runComponentPreview\(componentId\)/);
+  assert.match(script, /runComponentApply\(componentId\)/);
+  assert.match(script, /project\.family === 'mechanical_assembly'[\s\S]*?\/project\/component-edit\/preview/);
+  assert.match(script, /STATUS: REGENERATED \(COMMITTED R/);
+  assert.match(script, /mounting relationships are generated placements, not solver-enforced mates/);
+});
+
 test('Studio and product surfaces use local readable type without sub-12px text', async () => {
   const [studioCss, productCss] = await Promise.all([
     readFile(new URL('../public/style.css', import.meta.url), 'utf8'),

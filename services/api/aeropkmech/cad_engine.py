@@ -48,6 +48,9 @@ class SolidValidationResult(BaseModel):
     bbox_min_mm: tuple[float, float, float]
     bbox_max_mm: tuple[float, float, float]
     dimensions_mm: tuple[float, float, float]
+    solid_count: int = 0
+    expected_solid_count: int | None = None
+    finite_bounds: bool = False
     issues: list[str] = Field(default_factory=list)
 
 
@@ -398,17 +401,26 @@ def brake_rotor_disc(
 # ---------------------------------------------------------------------------
 
 
-def validate_solid(solid: cq.Workplane, component_id: str) -> SolidValidationResult:
+def validate_solid(
+    solid: cq.Workplane, component_id: str, expected_solid_count: int | None = 1
+) -> SolidValidationResult:
     """Validate a single OCCT solid for topological validity, volume, and non-degeneracy."""
     issues: list[str] = []
     try:
+        if solid is None:
+            raise ValueError("Builder returned null geometry.")
         shape = solid.val()
+        if shape is None or shape.isNull():
+            raise ValueError("Builder returned a null OCCT shape.")
+        solid_count = len(shape.Solids())
         is_valid = bool(shape.isValid())
         vol = float(shape.Volume())
         bb = shape.BoundingBox()
         bmin = (round(bb.xmin, 3), round(bb.ymin, 3), round(bb.zmin, 3))
         bmax = (round(bb.xmax, 3), round(bb.ymax, 3), round(bb.zmax, 3))
         dims = (round(bb.xlen, 3), round(bb.ylen, 3), round(bb.zlen, 3))
+        raw_bounds = (bb.xmin, bb.ymin, bb.zmin, bb.xmax, bb.ymax, bb.zmax)
+        finite_bounds = all(math.isfinite(float(v)) for v in raw_bounds)
     except Exception as exc:
         return SolidValidationResult(
             component_id=component_id,
@@ -418,6 +430,9 @@ def validate_solid(solid: cq.Workplane, component_id: str) -> SolidValidationRes
             bbox_min_mm=(0.0, 0.0, 0.0),
             bbox_max_mm=(0.0, 0.0, 0.0),
             dimensions_mm=(0.0, 0.0, 0.0),
+            solid_count=0,
+            expected_solid_count=expected_solid_count,
+            finite_bounds=False,
             issues=[f"Solid evaluation error: {exc}"],
         )
 
@@ -428,6 +443,10 @@ def validate_solid(solid: cq.Workplane, component_id: str) -> SolidValidationRes
         issues.append(f"Degenerate or non-positive solid volume ({vol}).")
     if any(not math.isfinite(v) or v <= 0 for v in dims):
         issues.append(f"Degenerate bounding box dimensions: {dims}.")
+    if not finite_bounds:
+        issues.append("Bounding box contains non-finite dimensions.")
+    if expected_solid_count is not None and solid_count != expected_solid_count:
+        issues.append(f"Expected {expected_solid_count} solid(s), found {solid_count}.")
 
     return SolidValidationResult(
         component_id=component_id,
@@ -437,8 +456,79 @@ def validate_solid(solid: cq.Workplane, component_id: str) -> SolidValidationRes
         bbox_min_mm=bmin,
         bbox_max_mm=bmax,
         dimensions_mm=dims,
+        solid_count=solid_count,
+        expected_solid_count=expected_solid_count,
+        finite_bounds=finite_bounds,
         issues=issues,
     )
+
+
+def validate_export_round_trip(path: Any, export_format: Literal["step", "stl"], expected_shape: Any) -> dict[str, Any]:
+    """Reopen an exported CAD file with OCCT and compare its measurable geometry."""
+    from pathlib import Path
+    from OCP.StlAPI import StlAPI_Reader
+    from OCP.TopoDS import TopoDS_Shape
+
+    target = Path(path)
+    if not target.is_file() or target.stat().st_size == 0:
+        raise ValueError(f"{export_format.upper()} export is missing or empty.")
+    expected = expected_shape.val() if isinstance(expected_shape, cq.Workplane) else expected_shape
+    if expected is None or expected.isNull():
+        raise ValueError("Expected export geometry is null.")
+    expected_bb = expected.BoundingBox()
+    if export_format == "step":
+        reopened = cq.importers.importStep(str(target)).val()
+        if reopened is None or reopened.isNull() or not reopened.isValid():
+            raise ValueError("Reopened STEP geometry is null or invalid according to OCCT.")
+        actual_count = len(reopened.Solids())
+        expected_count = len(expected.Solids())
+        if actual_count != expected_count:
+            raise ValueError(f"STEP solid count mismatch: expected {expected_count}, found {actual_count}.")
+        actual_bb = reopened.BoundingBox()
+        geometry_count = actual_count
+    elif export_format == "stl":
+        reopened = TopoDS_Shape()
+        reader = StlAPI_Reader()
+        if not reader.Read(reopened, str(target)) or reopened.IsNull():
+            raise ValueError("OCCT could not reopen the STL mesh.")
+        actual_bb = cq.Shape.cast(reopened).BoundingBox()
+        geometry_count = len(cq.Shape.cast(reopened).Faces())
+        if geometry_count == 0:
+            raise ValueError("Reopened STL contains no mesh faces.")
+        actual_count = geometry_count
+        expected_count = len(expected.Solids())
+    else:
+        raise ValueError(f"Unsupported export format: {export_format}.")
+    expected_dims = (expected_bb.xlen, expected_bb.ylen, expected_bb.zlen)
+    actual_dims = (actual_bb.xlen, actual_bb.ylen, actual_bb.zlen)
+    expected_min = (expected_bb.xmin, expected_bb.ymin, expected_bb.zmin)
+    actual_min = (actual_bb.xmin, actual_bb.ymin, actual_bb.zmin)
+    expected_max = (expected_bb.xmax, expected_bb.ymax, expected_bb.zmax)
+    actual_max = (actual_bb.xmax, actual_bb.ymax, actual_bb.zmax)
+    if any(not math.isfinite(float(value)) or value <= 0 for value in actual_dims):
+        raise ValueError("Reopened export has non-finite or degenerate dimensions.")
+    # OCCT STEP transfer and vehicle tessellation can canonicalize periodic-face
+    # extrema. A 1 mm absolute envelope tolerance is small compared with these
+    # designs and still detects stale geometry or placement drift.
+    tolerance = 1.0
+    if any(abs(float(a) - float(e)) > tolerance for actual, expected_values in ((actual_dims, expected_dims), (actual_min, expected_min), (actual_max, expected_max)) for a, e in zip(actual, expected_values)):
+        deltas = {
+            "dimensions_mm": [round(float(a) - float(e), 6) for a, e in zip(actual_dims, expected_dims)],
+            "minimum_mm": [round(float(a) - float(e), 6) for a, e in zip(actual_min, expected_min)],
+            "maximum_mm": [round(float(a) - float(e), 6) for a, e in zip(actual_max, expected_max)],
+        }
+        raise ValueError(f"{export_format.upper()} bounds mismatch: delta_mm={deltas} (allowed {tolerance} mm).")
+    return {
+        "format": export_format.upper(),
+        "valid": True,
+        "file_size_bytes": target.stat().st_size,
+        "geometry_count": actual_count,
+        "geometry_count_kind": "solids" if export_format == "step" else "triangular_faces",
+        "expected_solid_count": expected_count,
+        "dimensions_mm": [round(float(v), 3) for v in actual_dims],
+        "bounds_tolerance_mm": tolerance,
+        "reopened_by": "Open CASCADE",
+    }
 
 
 def _bboxes_overlap(

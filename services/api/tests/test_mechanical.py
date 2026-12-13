@@ -36,6 +36,17 @@ class TestDefaultDesign:
         req = default_design.requirements
         assert req.transmitted_torque_Nm > 0
 
+    def test_component_manifest_rejects_missing_and_duplicate_ids(self, default_design):
+        from pydantic import ValidationError
+        payload = default_design.model_dump(mode="json")
+        payload["components"] = payload["components"][:-1]
+        with pytest.raises(ValidationError, match="manifest mismatch"):
+            type(default_design).model_validate(payload)
+        payload = default_design.model_dump(mode="json")
+        payload["components"][1]["id"] = payload["components"][0]["id"]
+        with pytest.raises(ValidationError, match="must be unique"):
+            type(default_design).model_validate(payload)
+
 
 class TestComponentSolids:
     def test_all_components_generate_solids(self, default_design):
@@ -54,6 +65,14 @@ class TestComponentSolids:
         from aeropkmech.mechanical import build_mechanical_assembly
         assy = build_mechanical_assembly(default_design)
         assert assy is not None
+
+    def test_kernel_validation_checks_four_fastener_solids(self, default_design):
+        from aeropkmech.mechanical import mechanical_cad_validation
+        report = mechanical_cad_validation(default_design)
+        assert report.overall_valid
+        fasteners = next(item for item in report.solids if item.component_id == "fasteners")
+        assert fasteners.solid_count == fasteners.expected_solid_count == 4
+        assert fasteners.finite_bounds
 
 
 class TestCalculations:
@@ -129,10 +148,22 @@ class TestParametricEditing:
         assert updated.revision > original_rev
 
     def test_edit_applied_correctly(self, default_design):
-        from aeropkmech.mechanical import apply_mechanical_edit, default_mechanical_design
+        from aeropkmech.mechanical import apply_mechanical_edit, default_mechanical_design, mechanical_component_solids
         design = default_mechanical_design()
+        original = mechanical_component_solids(design)
         updated = apply_mechanical_edit(design, {"shaft_diameter_mm": 45.0})
         assert updated.requirements.shaft_diameter_mm == pytest.approx(45.0)
+        regenerated = mechanical_component_solids(updated)
+        assert set(regenerated) == {component.id for component in updated.components}
+        assert regenerated["shaft"].val().Volume() != pytest.approx(original["shaft"].val().Volume())
+        assert regenerated["coupling"].val().Volume() != pytest.approx(original["coupling"].val().Volume())
+        assert updated.revision == design.revision + 1
+
+    def test_updates_input_mapping_without_mutating_callers(self, default_design):
+        from aeropkmech.mechanical import apply_mechanical_edit
+        updates = {"shaft_diameter_mm": 30.0}
+        apply_mechanical_edit(default_design, updates)
+        assert updates == {"shaft_diameter_mm": 30.0}
 
     def test_edit_records_history(self, default_design):
         from aeropkmech.mechanical import apply_mechanical_edit, default_mechanical_design
@@ -163,6 +194,19 @@ class TestExports:
         export_mechanical_step(default_design, PL(path))
         assert path.exists()
         assert path.stat().st_size > 0
+
+    def test_step_and_stl_exports_reopen_in_occt_and_match_assembly(self, default_design, tmp_path):
+        from aeropkmech import cad_engine
+        from aeropkmech.mechanical import build_mechanical_assembly, export_mechanical_step, export_mechanical_stl
+        assembly_shape = build_mechanical_assembly(default_design).toCompound()
+        step_path = tmp_path / "mechanical-roundtrip.step"
+        stl_path = tmp_path / "mechanical-roundtrip.stl"
+        export_mechanical_step(default_design, step_path)
+        export_mechanical_stl(default_design, stl_path)
+        step = cad_engine.validate_export_round_trip(step_path, "step", assembly_shape)
+        stl = cad_engine.validate_export_round_trip(stl_path, "stl", assembly_shape)
+        assert step["valid"] and step["geometry_count"] == 9
+        assert stl["valid"] and stl["geometry_count"] > 0
 
     def test_component_stl_export(self, default_design, tmp_path):
         from pathlib import Path as PL

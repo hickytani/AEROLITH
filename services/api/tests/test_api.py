@@ -62,12 +62,18 @@ def test_revision_geometry_exports_and_requirement_intake(tmp_path, monkeypatch)
     assert stl.headers["x-design-revision"] == "2"
     assert stl.headers["x-generator-version"] == "cq-involute-spline-profile-0.3"
     assert stl.headers["x-artifact-stale"] == "false"
+    assert stl.headers["x-cad-roundtrip-valid"] == "true"
+    assert stl.headers["x-cad-roundtrip-format"] == "STL"
+    assert int(stl.headers["x-cad-roundtrip-geometry-count"]) > 0
     assert "r2-cq-involute-spline-profile-0.3" in stl.headers["content-disposition"]
     assert len(stl.content) > 84
     step = client.get("/api/v1/export/step")
     assert step.status_code == 200
     assert step.content.startswith(b"ISO-10303-21;")
     assert step.headers["x-design-revision"] == "2"
+    assert step.headers["x-cad-roundtrip-valid"] == "true"
+    assert step.headers["x-cad-roundtrip-format"] == "STEP"
+    assert step.headers["x-cad-roundtrip-geometry-count"] == "2"
     for component_id in ("pinion", "gear"):
         mesh = client.get(f"/api/v1/geometry/{component_id}.stl?revision=2")
         assert mesh.status_code == 200
@@ -77,6 +83,8 @@ def test_revision_geometry_exports_and_requirement_intake(tmp_path, monkeypatch)
         assert mesh.headers["x-geometry-component-id"] == component_id
         assert mesh.headers["x-geometry-units"] == "mm"
         assert mesh.headers["x-geometry-format"] == "stl"
+        assert mesh.headers["x-cad-roundtrip-valid"] == "true"
+        assert mesh.headers["x-cad-roundtrip-format"] == "STL"
         assert mesh.headers["x-artifact-id"].startswith(f"{component_id}:r2:")
         assert mesh.headers["x-artifact-sha256"]
         assert mesh.headers["cache-control"] == "no-store"
@@ -188,6 +196,25 @@ def test_component_mesh_generation_rejects_revision_change_during_build(tmp_path
     response = client.get(f"/api/v1/geometry/pinion.stl?revision={initial['revision']}")
     assert response.status_code == 409
     assert response.headers["x-design-revision"] == str(initial["revision"] + 1)
+    assert client.get("/api/v1/artifacts").json()["artifacts"] == []
+
+
+def test_assembly_export_is_discarded_if_design_changes_during_kernel_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(store, "STATE_FILE", tmp_path / "data" / "project.json")
+    monkeypatch.setattr("aeropkmech.main.ARTIFACTS", tmp_path / "artifacts")
+    client = TestClient(app)
+    original_export = cad.export_step
+
+    def edit_while_generating(design, target):
+        original_export(design, target)
+        changed = client.patch("/api/v1/project", json={"gear_teeth": 60})
+        assert changed.status_code == 200
+
+    monkeypatch.setattr("aeropkmech.main.cad.export_step", edit_while_generating)
+    response = client.get("/api/v1/export/step")
+    assert response.status_code == 409
+    assert response.headers["x-design-revision"] == "2"
     assert client.get("/api/v1/artifacts").json()["artifacts"] == []
 
 

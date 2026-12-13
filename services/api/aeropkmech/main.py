@@ -24,7 +24,7 @@ from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 from io import BytesIO
 
-from . import cad, store
+from . import cad, cad_engine, store
 from . import artifacts as artifact_store
 from . import assessment as assessment_engine
 from . import assistant as assistant_engine
@@ -38,7 +38,7 @@ from . import mechanical as mech_domain
 from . import orchestration as orch_engine
 from .assemblies import build_assembly_evidence
 from .domain import Design, EditRequest, InterpretRequest
-from .automotive import (COMPONENT_INFO, VEHICLE_DRAWING_VERSION, VEHICLE_EDITABLE_PARAMETERS, VEHICLE_GENERATOR_VERSION, VehicleDesign, VehicleGenerationRequest, VehicleParameterEditRequest, make_vehicle_design, propagate_vehicle_edits, vehicle_bom, vehicle_manifest, vehicle_verification, vehicle_component_solids, export_vehicle_drawing_pdf, export_vehicle_component_stl, export_vehicle_step, export_vehicle_stl)
+from .automotive import (COMPONENT_INFO, VEHICLE_DRAWING_VERSION, VEHICLE_EDITABLE_PARAMETERS, VEHICLE_GENERATOR_VERSION, VehicleDesign, VehicleGenerationRequest, VehicleParameterEditRequest, make_vehicle_design, propagate_vehicle_edits, vehicle_bom, vehicle_manifest, vehicle_verification, vehicle_component_solids, build_vehicle_assembly, export_vehicle_drawing_pdf, export_vehicle_component_stl, export_vehicle_step, export_vehicle_stl)
 from .engineering import calculation_details, derive, validate
 from .drawings import GEAR_DRAWING_VERSION, gear_pair_reference_pdf
 from .modifications import (
@@ -84,8 +84,32 @@ class ArtifactExecutionError(RuntimeError):
 
 def require_current_revision(design):
     latest = store.load()
-    if latest.revision != design.revision:
-        raise HTTPException(status_code=409, detail=f"Design changed from revision {design.revision} to {latest.revision} during artifact generation.", headers={"X-Design-Revision":str(latest.revision)})
+    if (latest.id, latest.family, latest.revision, latest.model_dump(mode="json")) != (design.id, design.family, design.revision, design.model_dump(mode="json")):
+        raise HTTPException(status_code=409, detail=f"Design changed while generating revision {design.revision}; export was discarded.", headers={"X-Design-Revision":str(latest.revision)})
+
+
+def _export_reference_shape(design):
+    if design.family == "electric_vehicle":
+        return build_vehicle_assembly(design).toCompound()
+    if design.family == "mechanical_assembly":
+        return mech_domain.build_mechanical_assembly(design).toCompound()
+    return cad.build_assembly(design).toCompound()
+
+
+def _component_reference_shape(design, component_id: str):
+    if design.family == "electric_vehicle":
+        return vehicle_component_solids(design)[component_id]
+    if design.family == "mechanical_assembly":
+        return mech_domain.mechanical_component_solids(design)[component_id]
+    component = next(item for item in design.components if item.id == component_id)
+    specs = cad.component_geometry_specs(design, component_id)
+    solid = cad.gear_solid(
+        component.teeth, design.requirements.module_mm, design.requirements.face_width_mm,
+        specs["bore_diameter_mm"], design.requirements.pressure_angle_deg,
+        specs["hub_diameter_mm"], specs["hub_length_mm"],
+        specs["keyway_width_mm"], specs["keyway_depth_mm"],
+    )
+    return cad.gear_placement_transforms(design)[component_id].apply(solid)
 
 
 def response(design: Design | VehicleDesign, assembly_evidence=None) -> dict:
@@ -956,7 +980,7 @@ def get_cad_validation():
         solids_list = []
         assembly = cad.build_assembly(design)
         for child in assembly.children:
-            sv = cad_engine.validate_solid(child.obj, child.name)
+            sv = cad_engine.validate_solid(child.obj, child.name, expected_solid_count=1)
             solids_list.append(sv.model_dump(mode="json"))
         p_comp, g_comp = design.components
         center_distance = design.requirements.module_mm * (p_comp.teeth + g_comp.teeth) / 2.0
@@ -967,26 +991,42 @@ def get_cad_validation():
             design.requirements.pressure_angle_deg,
             center_distance,
         )
-        overall_valid = all(s["is_valid"] and s["has_positive_volume"] for s in solids_list)
+        issues = [issue for solid_result in solids_list for issue in solid_result["issues"]]
+        if len(solids_list) != len(design.components):
+            issues.append(f"Expected {len(design.components)} gear components, generated {len(solids_list)}.")
+        overall_valid = len(solids_list) == len(design.components) and all(
+            s["is_valid"] and s["has_positive_volume"] and s["finite_bounds"]
+            and s["solid_count"] == 1 and not s["issues"] for s in solids_list
+        )
         return {
             "family_id": design.family,
             "revision": design.revision,
             "overall_valid": overall_valid and mesh_result.status in ("PASSED", "WARNING"),
             "solids": solids_list,
             "gear_mesh": mesh_result.model_dump(mode="json"),
+            "issues": issues,
         }
     if design.family == "electric_vehicle":
         solids = vehicle_component_solids(design)
+        expected_ids = {item["id"] for item in vehicle_manifest(design)["components"]}
         solids_list = []
         for cid, solid in solids.items():
-            sv = cad_engine.validate_solid(solid, cid)
+            sv = cad_engine.validate_solid(solid, cid, expected_solid_count=1)
             solids_list.append(sv.model_dump(mode="json"))
-        overall_valid = all(s["is_valid"] and s["has_positive_volume"] for s in solids_list)
+        actual_ids = {item["component_id"] for item in solids_list}
+        issues = [issue for solid_result in solids_list for issue in solid_result["issues"]]
+        if actual_ids != expected_ids:
+            issues.append(f"EV component membership mismatch; missing={sorted(expected_ids - actual_ids)}, unexpected={sorted(actual_ids - expected_ids)}.")
+        overall_valid = actual_ids == expected_ids and all(
+            s["is_valid"] and s["has_positive_volume"] and s["finite_bounds"]
+            and s["solid_count"] == 1 and not s["issues"] for s in solids_list
+        )
         return {
             "family_id": design.family,
             "revision": design.revision,
             "overall_valid": overall_valid,
             "solids": solids_list,
+            "issues": issues,
         }
     raise HTTPException(status_code=422, detail=f"CAD validation not implemented for family: {design.family}")
 
@@ -1025,6 +1065,7 @@ def export_stl():
         else:
             cad.export_stl(design, temporary)
             generator_version = cad.GENERATOR_VERSION
+        validation = cad_engine.validate_export_round_trip(temporary, "stl", _export_reference_shape(design))
         require_current_revision(design)
         path, metadata = artifact_store.publish(temporary.read_bytes(), ARTIFACTS, design, "assembly", "stl", generator_version)
     except HTTPException:
@@ -1033,7 +1074,7 @@ def export_stl():
         raise ArtifactExecutionError(f"CadQuery STL export failed: {exc}") from exc
     finally:
         temporary.unlink(missing_ok=True)
-    return FileResponse(path, media_type="model/stl", filename=path.name, headers=artifact_headers(metadata, design.revision))
+    return FileResponse(path, media_type="model/stl", filename=path.name, headers=artifact_headers(metadata, design.revision, validation=validation))
 
 
 @app.get("/api/v1/export/step")
@@ -1051,6 +1092,7 @@ def export_step():
         else:
             cad.export_step(design, temporary)
             generator_version = cad.GENERATOR_VERSION
+        validation = cad_engine.validate_export_round_trip(temporary, "step", _export_reference_shape(design))
         require_current_revision(design)
         path, metadata = artifact_store.publish(temporary.read_bytes(), ARTIFACTS, design, "assembly", "step", generator_version)
     except HTTPException:
@@ -1059,7 +1101,7 @@ def export_step():
         raise ArtifactExecutionError(f"CadQuery STEP export failed: {exc}") from exc
     finally:
         temporary.unlink(missing_ok=True)
-    return FileResponse(path, media_type="model/step", filename=path.name, headers=artifact_headers(metadata, design.revision))
+    return FileResponse(path, media_type="model/step", filename=path.name, headers=artifact_headers(metadata, design.revision, validation=validation))
 
 
 @app.get("/api/v1/geometry/{component_id}.stl")
@@ -1086,13 +1128,8 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
             mech_domain.export_mechanical_component_stl(design, component_id, temporary)
         else:
             cad.export_component_stl(design, component_id, temporary)
-        latest = store.load()
-        if latest.revision != design.revision:
-            raise HTTPException(
-                status_code=409,
-                detail=f"Design changed from revision {design.revision} to {latest.revision} while geometry was generated.",
-                headers={"X-Design-Revision": str(latest.revision)},
-            )
+        validation = cad_engine.validate_export_round_trip(temporary, "stl", _component_reference_shape(design, component_id))
+        require_current_revision(design)
         generator_version = (
             VEHICLE_GENERATOR_VERSION if design.family == "electric_vehicle"
             else (mech_domain.MECHANICAL_GENERATOR_VERSION if design.family == "mechanical_assembly" else cad.GENERATOR_VERSION)
@@ -1109,7 +1146,7 @@ def component_geometry(component_id: str, revision: int | None = Query(default=N
         media_type="model/stl",
         filename=path.name,
         headers={
-            **artifact_headers(metadata, design.revision),
+            **artifact_headers(metadata, design.revision, validation=validation),
             "Cache-Control": "no-store",
             "X-Geometry-Component-ID": component_id,
             "X-Geometry-Revision": str(design.revision),
@@ -1344,8 +1381,8 @@ def gear_bom_export():
     return FileResponse(path, media_type="application/json", filename=path.name, headers=artifact_headers(metadata, design.revision))
 
 
-def artifact_headers(metadata: dict, revision: int, stale: bool = False) -> dict[str, str]:
-    return {
+def artifact_headers(metadata: dict, revision: int, stale: bool = False, validation: dict | None = None) -> dict[str, str]:
+    headers = {
         "X-Design-Revision": str(revision),
         "X-Artifact-ID": metadata["artifact_id"],
         "X-Artifact-Kind": metadata["kind"],
@@ -1353,6 +1390,11 @@ def artifact_headers(metadata: dict, revision: int, stale: bool = False) -> dict
         "X-Artifact-SHA256": metadata["sha256"],
         "X-Artifact-Stale": str(stale).lower(),
     }
+    if validation:
+        headers["X-CAD-Roundtrip-Valid"] = str(validation.get("valid", False)).lower()
+        headers["X-CAD-Roundtrip-Format"] = str(validation.get("format", ""))
+        headers["X-CAD-Roundtrip-Geometry-Count"] = str(validation.get("geometry_count", 0))
+    return headers
 
 
 @app.get("/api/v1/artifacts")

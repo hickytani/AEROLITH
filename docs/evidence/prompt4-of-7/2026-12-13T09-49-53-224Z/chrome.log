@@ -1,0 +1,7 @@
+[24088:4720:1213/152003.637:ERROR:components\os_crypt\async\browser\os_crypt_win.cc:63] Failed to encrypt: The system cannot find the file specified. (0x2)
+[24088:13756:1213/152003.681:ERROR:chrome\installer\util\google_update_settings_win.cc:272] Failed opening key Software\Google\Update\ClientStateMedium\{8A69D345-D564-463c-AFF1-A69D9E530F96} to set usagestats; result: 5
+[24088:25508:1213/152003.759:ERROR:components\password_manager\core\browser\password_store\login_database_async_helper.cc:100] Encryption is not available.
+[24088:26384:1213/152003.777:ERROR:components\password_manager\core\browser\password_store\login_database_async_helper.cc:100] Encryption is not available.
+
+DevTools listening on ws://127.0.0.1:9234/devtools/browser/43b09705-cb73-4115-998b-8ad7195d213c
+[24088:13832:1213/152007.333:ERROR:services\device\public\cpp\geolocation\system_geolocation_source_win.cc:124] Failed to create IAppCapability: Access is denied. (0x80070005)

@@ -15,6 +15,7 @@ from aeropkmech.domain import Design
 from aeropkmech.main import apply_component_modification, preview_component_modification, gear_bom_export
 from aeropkmech.modifications import (
     GEAR_COMPONENT_PARAMETER_MAP,
+    MECHANICAL_PARAMETER_DEPENDENCIES,
     ComponentEditApplyRequest,
     ComponentEditPreviewRequest,
     gear_bom,
@@ -46,6 +47,19 @@ def test_component_parameter_map_contract():
 
     gear_params = GEAR_COMPONENT_PARAMETER_MAP["gear"]
     assert gear_params["teeth"] == ("gear_teeth", "count", 8, 120, 1)
+
+
+def test_mechanical_dependency_preview_covers_regenerated_parts_and_calculation_only_inputs(tmp_path):
+    from aeropkmech.mechanical import default_mechanical_design
+    design = default_mechanical_design()
+    shaft_edit = preview_component_edit(design, "shaft", {"shaft_length_mm": 280.0}, tmp_path)
+    assert shaft_edit["valid"] is True
+    assert set(shaft_edit["affected_components"]) == MECHANICAL_PARAMETER_DEPENDENCIES["shaft_length_mm"]
+    torque_edit = preview_component_edit(design, "shaft", {"transmitted_torque_Nm": 42.0}, tmp_path)
+    assert torque_edit["valid"] is True
+    assert torque_edit["affected_components"] == []
+    with pytest.raises(ValueError, match="Unsupported parameter"):
+        preview_component_edit(design, "shaft", {"mesh_scale": 1.2}, tmp_path)
 
 
 def test_preview_valid_face_width_change(tmp_path, monkeypatch):

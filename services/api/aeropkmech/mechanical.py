@@ -84,6 +84,18 @@ class MechanicalDesign(BaseModel):
     source_prompt: str | None = Field(default=None, max_length=4000)
     history: list[dict[str, Any]] = Field(default_factory=list)
 
+    @model_validator(mode="after")
+    def stable_component_manifest(self) -> "MechanicalDesign":
+        expected = {"baseplate", "pillow_left", "pillow_right", "shaft", "coupling", "fasteners"}
+        ids = [component.id for component in self.components]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Mechanical component IDs must be unique.")
+        if set(ids) != expected or len(ids) != len(expected):
+            missing = sorted(expected - set(ids))
+            extra = sorted(set(ids) - expected)
+            raise ValueError(f"Mechanical component manifest mismatch; missing={missing}, extra={extra}.")
+        return self
+
 
 def default_mechanical_design() -> MechanicalDesign:
     return MechanicalDesign(
@@ -272,7 +284,60 @@ def mechanical_assembly_constraints(design: MechanicalDesign) -> list[cad_engine
 
 def mechanical_cad_validation(design: MechanicalDesign) -> cad_engine.CADValidationReport:
     solids = mechanical_component_solids(design)
-    solid_results = [cad_engine.validate_solid(solids[cid], cid) for cid in solids]
+    expected_ids = {component.id for component in design.components}
+    generated_ids = set(solids)
+    membership_issues = []
+    if generated_ids != expected_ids:
+        membership_issues.append(
+            f"Component/geometry membership mismatch; missing geometry={sorted(expected_ids - generated_ids)}, "
+            f"unreferenced geometry={sorted(generated_ids - expected_ids)}."
+        )
+    expected_solids = {"baseplate": 1, "pillow_left": 1, "pillow_right": 1, "shaft": 1, "coupling": 1, "fasteners": 4}
+    solid_results = [
+        cad_engine.validate_solid(solids[cid], cid, expected_solids.get(cid))
+        for cid in sorted(generated_ids)
+    ]
+    req = design.requirements
+    left_x, right_x = _bearing_positions_x(req)
+    shaft_z = req.baseplate_thickness_mm + req.housing_center_height_mm
+    placement_expectations = {
+        "baseplate": (0.0, 0.0, req.baseplate_thickness_mm / 2.0),
+        # A pillow housing's overall BBox center is above the bearing axis because
+        # the pedestal rises from its foot. Verify the x/y datum here and its
+        # seating plane separately below.
+        "pillow_left": (left_x, 0.0, None),
+        "pillow_right": (right_x, 0.0, None),
+        "shaft": (0.0, 0.0, shaft_z),
+        "coupling": (req.shaft_length_mm / 2.0 - req.coupling_length_mm / 2.0, 0.0, shaft_z),
+    }
+    placement_issues = []
+    for component_id, expected_center in placement_expectations.items():
+        if component_id not in solids:
+            continue
+        bb = solids[component_id].val().BoundingBox()
+        actual_center = ((bb.xmin + bb.xmax) / 2.0, (bb.ymin + bb.ymax) / 2.0, (bb.zmin + bb.zmax) / 2.0)
+        if any(expected is not None and abs(actual - expected) > 0.1 for actual, expected in zip(actual_center, expected_center)):
+            placement_issues.append(
+                f"{component_id} placement mismatch: expected center {expected_center}, observed {tuple(round(v, 3) for v in actual_center)} mm."
+            )
+        if component_id in {"pillow_left", "pillow_right"} and abs(bb.zmin - req.baseplate_thickness_mm) > 0.1:
+            placement_issues.append(
+                f"{component_id} seating plane mismatch: expected z={req.baseplate_thickness_mm} mm, observed z={bb.zmin} mm."
+            )
+    if "baseplate" in solids:
+        plate_bb = solids["baseplate"].val().BoundingBox()
+        expected_plate_dims = (req.baseplate_length_mm, req.baseplate_width_mm, req.baseplate_thickness_mm)
+        actual_plate_dims = (plate_bb.xlen, plate_bb.ylen, plate_bb.zlen)
+        if any(abs(actual - expected) > 0.1 for actual, expected in zip(actual_plate_dims, expected_plate_dims)):
+            placement_issues.append(f"baseplate dimensions do not match requirements: expected {expected_plate_dims}, observed {actual_plate_dims} mm.")
+    if "shaft" in solids:
+        shaft_bb = solids["shaft"].val().BoundingBox()
+        if abs(shaft_bb.xlen - req.shaft_length_mm) > 0.1:
+            placement_issues.append(f"shaft length mismatch: expected {req.shaft_length_mm} mm, observed {shaft_bb.xlen} mm.")
+    if "coupling" in solids:
+        coupling_bb = solids["coupling"].val().BoundingBox()
+        if abs(coupling_bb.xlen - req.coupling_length_mm) > 0.1:
+            placement_issues.append(f"coupling length mismatch: expected {req.coupling_length_mm} mm, observed {coupling_bb.xlen} mm.")
     expected_mates = {
         frozenset({"baseplate", "pillow_left"}),
         frozenset({"baseplate", "pillow_right"}),
@@ -282,11 +347,11 @@ def mechanical_cad_validation(design: MechanicalDesign) -> cad_engine.CADValidat
         frozenset({"shaft", "coupling"}),
     }
     intersections = cad_engine.validate_assembly_intersections(solids, expected_mating_pairs=expected_mates)
-    issues = [iss for sr in solid_results for iss in sr.issues]
+    issues = membership_issues + placement_issues + [iss for sr in solid_results for iss in sr.issues]
     for inter in intersections:
         if inter.status == "INTERFERENCE":
             issues.append(f"{inter.component_a} vs {inter.component_b}: {inter.notes}")
-    overall = all(sr.is_valid and sr.has_positive_volume for sr in solid_results) and not any(
+    overall = not membership_issues and not placement_issues and all(sr.is_valid and sr.has_positive_volume and sr.finite_bounds and not sr.issues for sr in solid_results) and not any(
         inter.status == "INTERFERENCE" for inter in intersections
     )
     return cad_engine.CADValidationReport(
@@ -505,8 +570,9 @@ def mechanical_verification(design: MechanicalDesign) -> dict[str, VerificationI
 
 def apply_mechanical_edit(design: MechanicalDesign, updates: dict[str, Any]) -> MechanicalDesign:
     req_data = design.requirements.model_dump()
-    material_id = updates.pop("material_id", design.material_id)
-    for k, v in updates.items():
+    edits = dict(updates)
+    material_id = edits.pop("material_id", design.material_id)
+    for k, v in edits.items():
         if v is not None and k in req_data:
             req_data[k] = v
     new_req = MechanicalRequirements.model_validate(req_data)
@@ -514,7 +580,7 @@ def apply_mechanical_edit(design: MechanicalDesign, updates: dict[str, Any]) -> 
     history.append({
         "revision": design.revision + 1,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "changes": {k: v for k, v in updates.items() if v is not None},
+        "changes": {k: v for k, v in edits.items() if v is not None},
     })
     return MechanicalDesign(
         id=design.id,
