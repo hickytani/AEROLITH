@@ -1,0 +1,98 @@
+{
+  "run_id": "2026-12-13T14-44-53-116Z",
+  "api_origin": "http://127.0.0.1:8185",
+  "web_origin": "http://127.0.0.1:3185",
+  "screenshots": [
+    "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt5-of-7\\2026-12-13T14-44-53-116Z\\gear-unknown-assessment.png",
+    "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt5-of-7\\2026-12-13T14-44-53-116Z\\gear-recalculated-revision.png",
+    "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt5-of-7\\2026-12-13T14-44-53-116Z\\mechanical_assembly-bom-cost.png",
+    "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt5-of-7\\2026-12-13T14-44-53-116Z\\electric_vehicle-bom-cost.png"
+  ],
+  "checks": {
+    "gear_unknown_material": {
+      "project_id": "demo-gearbox",
+      "revision": 1,
+      "status": "UNKNOWN",
+      "studio_summary": "Status: PARTIAL (R1)\nCalculations\n4/5 calculated\ngear.schema_consistency\nPASS\ngear.contact_ratio_and_undercut\nPASS\n\nNominal center distance, contact ratio >= 1.2, and no standard undercut risk.\n\ngear.pinion_lewis_static_sf\nUNKNOWN\n\nAssign a ductile material and ensure 20 deg / z >= 12 to compute Lewis safety factor.\n\ngear.dynamic_fatigue_fea\nPARTIAL"
+    },
+    "gear_material_edit": {
+      "before": "PASS",
+      "after": "FAIL",
+      "revision": 3
+    },
+    "mechanical_assembly_bom_cost": {
+      "revision": 4,
+      "rows": 6,
+      "ids": [
+        "mechanical:baseplate",
+        "mechanical:pillow_left",
+        "mechanical:pillow_right",
+        "mechanical:shaft",
+        "mechanical:coupling",
+        "mechanical:fasteners"
+      ],
+      "estimate_status": "PARTIAL",
+      "missing_prices": [
+        "fasteners",
+        "pillow_left",
+        "pillow_right"
+      ]
+    },
+    "mechanical_assembly_reload": {
+      "project_id": "local-e2978302791c",
+      "revision": 4
+    },
+    "electric_vehicle_bom_cost": {
+      "revision": 5,
+      "rows": 16,
+      "ids": [
+        "vehicle:frame-rail-left",
+        "vehicle:frame-rail-right",
+        "vehicle:front-crossmember",
+        "vehicle:rear-crossmember",
+        "vehicle:front-axle-reference",
+        "vehicle:tire",
+        "vehicle:rim",
+        "vehicle:hub",
+        "vehicle:suspension-link",
+        "vehicle:rear-axle-reference",
+        "vehicle:body-envelope",
+        "vehicle:battery-pack-envelope",
+        "vehicle:traction-motor-envelope",
+        "vehicle:inverter-envelope",
+        "vehicle:reduction-drive-envelope",
+        "vehicle:brake-disc"
+      ],
+      "estimate_status": "PARTIAL",
+      "missing_prices": [
+        "battery-pack-envelope",
+        "body-envelope",
+        "brake-disc",
+        "frame-rail-left",
+        "frame-rail-right",
+        "front-axle-reference",
+        "front-crossmember",
+        "hub",
+        "inverter-envelope",
+        "rear-axle-reference",
+        "rear-crossmember",
+        "reduction-drive-envelope",
+        "rim",
+        "suspension-link",
+        "tire",
+        "traction-motor-envelope"
+      ]
+    },
+    "report_pdf": {
+      "ok": true,
+      "revision": 5,
+      "signature": "%PDF-1.4",
+      "size": 7254
+    },
+    "electric_vehicle_reload": {
+      "project_id": "local-4a864686a337",
+      "revision": 5
+    }
+  },
+  "errors": []
+}

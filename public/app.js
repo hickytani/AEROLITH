@@ -2433,7 +2433,7 @@ let _pendingAction = null;
       let html = '';
       const unit = data.unit_cost_inr != null ? data.unit_cost_inr : (data.batch_total_inr || 0);
       const batch = data.batch_total_inr != null ? data.batch_total_inr : unit;
-      html += `<div class="cost-total">Unit cost: ₹${unit.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>`;
+      html += `<div class="cost-total">${data.estimate_status === 'PARTIAL' ? 'Partial known-cost subtotal' : 'Estimated unit cost'}: ${data.currency || 'INR'} ${unit.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>`;
       if (data.batch_size > 1) {
         html += `<div class="cost-item"><span>Batch (×${data.batch_size})</span><span>₹${batch.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
@@ -2461,9 +2461,45 @@ let _pendingAction = null;
       if (data.disclaimer) {
         html += `<p class="cost-disclaimer">${data.disclaimer}</p>`;
       }
+      if (data.missing_prices?.length) {
+        html += `<p class="cost-disclaimer">Missing prices: ${data.missing_prices.join(', ')}. These items are excluded from the subtotal.</p>`;
+      }
       summaryEl.innerHTML = html;
     } catch (err) {
       if (!disposed) summaryEl.innerHTML = `<p style="font-size:12px;color:#812d26">Cost estimate failed: ${err.message}</p>`;
+    } finally {
+      if (!disposed) refreshBtn.disabled = false;
+    }
+  }, { signal });
+})();
+
+// Revision-bound family-wide BOM; keep the compact list readable and expose details on demand.
+(function initBomPanel() {
+  const refreshBtn = byId('bom-refresh');
+  const summaryEl = byId('bom-summary');
+  if (!refreshBtn || !summaryEl) return;
+  refreshBtn.addEventListener('click', async () => {
+    if (disposed) return;
+    refreshBtn.disabled = true;
+    summaryEl.replaceChildren(textElement('p', 'Loading current revision BOM…'));
+    try {
+      const data = await request('/project/bom');
+      if (disposed) return;
+      summaryEl.replaceChildren(textElement('div', `${data.family_id} · Revision ${data.revision} · ${data.items.length} line items`, 'cost-total'));
+      const list = document.createElement('div');
+      for (const item of data.items) {
+        list.append(textElement('div', `${item.quantity} × ${item.description}`, 'cost-item'));
+        const details = document.createElement('details');
+        details.className = 'cost-disclaimer';
+        details.append(textElement('summary', 'Part, material and mass details'));
+        details.append(textElement('p', `ID: ${item.component_id} · material: ${item.material_name || 'unknown'} · mass: ${item.mass_kg == null ? 'unknown' : `${item.mass_kg} kg (${item.mass_status})`}`));
+        details.append(textElement('small', `Source: ${item.source_reference}`));
+        list.append(details);
+      }
+      summaryEl.append(list);
+      for (const note of data.unresolved || []) summaryEl.append(textElement('p', note, 'cost-disclaimer'));
+    } catch (err) {
+      if (!disposed) summaryEl.replaceChildren(textElement('p', `BOM unavailable: ${err.message}`, 'cost-disclaimer'));
     } finally {
       if (!disposed) refreshBtn.disabled = false;
     }

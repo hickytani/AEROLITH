@@ -142,11 +142,13 @@ class TestMaterialsDatabase:
 
 
 class TestUnifiedAssessmentAndRecommendations:
-    def test_unconditional_pass_withheld_when_not_implemented_exists(self):
+    def test_unconditional_pass_withheld_when_unsupported_checks_remain(self):
         design = default_mechanical_design()
         rep = assessment.assess_project(design)
         assert rep.overall_status in (assessment.AssessmentStatus.PARTIAL, assessment.AssessmentStatus.FAIL)
-        assert any(c.status == assessment.AssessmentStatus.NOT_IMPLEMENTED for c in rep.checks)
+        incomplete = [c for c in rep.checks if c.observed_value == "NOT_IMPLEMENTED"]
+        assert incomplete
+        assert all(c.status == assessment.AssessmentStatus.PARTIAL for c in incomplete)
 
     def test_overloaded_shaft_triggers_fail_and_recommendation(self, isolated_project):
         design = default_mechanical_design()

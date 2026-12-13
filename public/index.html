@@ -90,6 +90,12 @@
           <div id="assessment-summary" class="cost-summary" aria-live="polite"><p style="font-size:12px;color:var(--dim)">Click Run assessment to inspect calculations, checks, and recommendations.</p></div>
         </section>
 
+        <section class="cost-panel" aria-labelledby="bom-panel-title">
+          <div class="railhead"><span>&#9776;</span><b id="bom-panel-title">Project bill of materials</b><small>REVISION LOCKED</small></div>
+          <button id="bom-refresh" type="button" class="text-button">Load BOM &#8635;</button>
+          <div id="bom-summary" class="cost-summary" aria-live="polite"><p style="font-size:12px;color:var(--dim)">Load the current project's parts, quantities, assigned materials and supported mass estimates.</p></div>
+        </section>
+
         <!-- Phase 5: Cost breakdown panel -->
         <section class="cost-panel" aria-labelledby="cost-panel-title">
           <div class="railhead"><span>&#163;</span><b id="cost-panel-title">Cost estimate</b><small>INDICATIVE ONLY</small></div>

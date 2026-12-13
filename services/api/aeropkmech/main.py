@@ -32,6 +32,7 @@ from . import ai_conversation as ai_conv_engine
 from . import tool_orchestration as tool_orch_engine
 from . import calc_framework
 from . import costing as costing_engine
+from . import project_bom as project_bom_engine
 from . import domain_calcs as _domain_calcs  # registers calculation providers
 from . import materials as materials_lib
 from . import mechanical as mech_domain
@@ -1247,12 +1248,14 @@ def report_pdf():
     calc_rep = calc_framework.run_project_calculations(design)
     assess_rep = assessment_engine.assess_project(design)
     cost_rep = costing_engine.estimate_project_cost(design)
+    bom_rep = project_bom_engine.project_bom(design)
 
     if design.family == "electric_vehicle":
         output = BytesIO()
         doc = SimpleDocTemplate(output, pagesize=letter, title=f"EV engineering report revision {design.revision}", author="AeroPKmech Studio")
         styles = getSampleStyleSheet()
         p = design.requirements
+        calc_evidence = [Paragraph(html.escape(f"{r.key}: {r.method}; {r.formula}; reference: {r.reference}; load case: {r.load_case_id}; materials: {', '.join(r.material_ids) or 'unknown'}"), styles["BodyText"]) for r in calc_rep.results]
         calc_rows = [["Calculation", "Value", "Unit", "Status"]] + [
             [r.name, f"{r.value:.3f}" if r.value is not None else "N/A", r.unit, r.status]
             for r in calc_rep.results
@@ -1266,13 +1269,18 @@ def report_pdf():
             Paragraph(f"Revision {design.revision} · Assessment: {assess_rep.overall_status.value} · Est. Unit Cost: {cost_rep.currency} {cost_rep.unit_cost_inr:,.2f}", styles["Normal"]),
             Spacer(1, 10),
             Paragraph("Calculated Quantities (Physics-Based Estimates)", styles["Heading2"]),
+            Paragraph(f"Cost status: {cost_rep.estimate_status}. Amount excludes unpriced components; missing prices: {', '.join(cost_rep.missing_prices) or 'none'}. This is not a supplier quotation.", styles["BodyText"]),
             Table(calc_rows, colWidths=[210, 80, 60, 100]),
+            *calc_evidence,
             Spacer(1, 10),
             Paragraph("Verification Assessment", styles["Heading2"]),
             Table(check_rows, colWidths=[160, 90, 200]),
             Spacer(1, 10),
             Paragraph("Specified Requirements", styles["Heading2"]),
             Paragraph(html.escape(p.model_dump_json(indent=2)), styles["Code"]),
+            Paragraph("Revision BOM (conceptual items; unspecified properties remain unknown)", styles["Heading2"]),
+            Table([["Item", "Qty", "Material", "Mass"]] + [[i["description"], str(i["quantity"]), i.get("material_name") or "UNKNOWN", f'{i["mass_kg"]} kg' if i.get("mass_kg") is not None else "UNKNOWN"] for i in bom_rep["items"]], colWidths=[205, 45, 155, 75]),
+            Paragraph("Costing assumptions: " + html.escape(" ".join(cost_rep.assumptions)) + " " + html.escape(cost_rep.disclaimer), styles["BodyText"]),
             Spacer(1, 10),
             Paragraph("Limits & Assumptions", styles["Heading2"]),
             Paragraph("target_range_km is a user target, not a calculated range. No structural, crash, thermal, or regulatory verification is claimed.", styles["BodyText"]),
@@ -1282,6 +1290,7 @@ def report_pdf():
             if isinstance(t, Table):
                 t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e9f0f3")), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b7c3cb")), ("PADDING", (0, 0), (-1, -1), 5)]))
         doc.build(story)
+        require_current_revision(design)
         path, metadata = artifact_store.publish(output.getvalue(), ARTIFACTS, design, "report", "pdf", VEHICLE_GENERATOR_VERSION)
         return FileResponse(path, media_type="application/pdf", filename=path.name, headers=artifact_headers(metadata, design.revision))
 
@@ -1289,6 +1298,7 @@ def report_pdf():
         output = BytesIO()
         doc = SimpleDocTemplate(output, pagesize=letter, title=f"Mechanical assembly report revision {design.revision}", author="AeroPKmech Studio")
         styles = getSampleStyleSheet()
+        calc_evidence = [Paragraph(html.escape(f"{r.key}: {r.method}; {r.formula}; reference: {r.reference}; load case: {r.load_case_id}; materials: {', '.join(r.material_ids) or 'unknown'}"), styles["BodyText"]) for r in calc_rep.results]
         calc_rows = [["Calculation", "Value", "Unit", "Status"]] + [
             [r.name, f"{r.value:.3f}" if r.value is not None else "N/A", r.unit, r.status]
             for r in calc_rep.results
@@ -1298,7 +1308,7 @@ def report_pdf():
             for c in assess_rep.checks
         ]
         bom_rows = [["Component", "Qty", "Mass (kg)", "Unit Cost (INR)"]] + [
-            [item.component_name, str(item.quantity), f"{item.estimated_mass_kg or 0:.3f}", f"{item.unit_total_inr:,.2f}"]
+            [item.component_name, str(item.quantity), f"{item.estimated_mass_kg:.3f}" if item.estimated_mass_kg is not None else "UNKNOWN", f"{item.unit_total_inr:,.2f}" if item.cost_status == "ESTIMATED" else item.cost_status]
             for item in cost_rep.line_items
         ]
         story = [
@@ -1307,6 +1317,8 @@ def report_pdf():
             Spacer(1, 10),
             Paragraph("Engineering Calculations", styles["Heading2"]),
             Table(calc_rows, colWidths=[210, 80, 60, 100]),
+            Paragraph(html.escape(design.requirements.model_dump_json(indent=2)), styles["Code"]),
+            *calc_evidence,
             Spacer(1, 10),
             Paragraph("Verification Assessment", styles["Heading2"]),
             Table(check_rows, colWidths=[160, 90, 200]),
@@ -1316,11 +1328,13 @@ def report_pdf():
             Spacer(1, 10),
             Paragraph("Assumptions & Limitations", styles["Heading2"]),
             *[Paragraph(f"- {html.escape(item)}", styles["BodyText"]) for item in (*design.assumptions, *assess_rep.limitations)],
+            Paragraph(html.escape(" ".join(cost_rep.assumptions) + " " + cost_rep.disclaimer), styles["BodyText"]),
         ]
         for t in story:
             if isinstance(t, Table):
                 t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e9f0f3")), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b7c3cb")), ("PADDING", (0, 0), (-1, -1), 5)]))
         doc.build(story)
+        require_current_revision(design)
         path, metadata = artifact_store.publish(output.getvalue(), ARTIFACTS, design, "report", "pdf", mech_domain.MECHANICAL_GENERATOR_VERSION)
         return FileResponse(path, media_type="application/pdf", filename=path.name, headers=artifact_headers(metadata, design.revision))
 
@@ -1328,6 +1342,7 @@ def report_pdf():
     output = BytesIO()
     doc = SimpleDocTemplate(output, pagesize=letter, title=f"AeroPKmech revision {design.revision}", author="AeroPKmech Studio")
     styles = getSampleStyleSheet()
+    calc_evidence = [Paragraph(html.escape(f"{r.key}: {r.method}; {r.formula}; reference: {r.reference}; load case: {r.load_case_id}; materials: {', '.join(r.material_ids) or 'unknown'}"), styles["BodyText"]) for r in calc_rep.results]
     story = [
         Paragraph(f"AeroPKmech - Engineering note ({artifact_store.REPORT_VERSION})", styles["Title"]),
         Paragraph(f"Spur gear pair - revision {design.revision} - {design.updated_at} · Assessment: {assess_rep.overall_status.value}", styles["Normal"]),
@@ -1339,6 +1354,7 @@ def report_pdf():
         Paragraph(html.escape(json.dumps({key: value.model_dump(mode="json") for key, value in design.parameter_quantities.items()}, indent=2)), styles["Code"]),
         Paragraph("Calculated results", styles["Heading2"]),
         Table([["Result", "Value"]] + [[key.replace("_", " "), f"{value:.3f}"] for key, value in derived.items() if isinstance(value, (int, float))], colWidths=[300, 150]),
+        *calc_evidence,
         Spacer(1, 12),
         Paragraph("Verification status", styles["Heading2"]),
         *[
@@ -1350,8 +1366,11 @@ def report_pdf():
             for key, item in summarize(design).items()
         ],
         Spacer(1, 10),
-        Paragraph(f"BOM & Cost Estimate (Unit: {cost_rep.currency} {cost_rep.unit_cost_inr:,.2f})", styles["Heading2"]),
-        *[Paragraph(f"- {html.escape(li.component_name)}: {li.unit_total_inr:,.2f} {cost_rep.currency}", styles["BodyText"]) for li in cost_rep.line_items],
+        Paragraph(f"BOM & Cost Estimate ({cost_rep.estimate_status} known-cost subtotal: {cost_rep.currency} {cost_rep.unit_cost_inr:,.2f})", styles["Heading2"]),
+        *[Paragraph(f"- {html.escape(li.component_name)}: {li.unit_total_inr:,.2f} {cost_rep.currency} ({li.cost_status})", styles["BodyText"]) for li in cost_rep.line_items],
+        Paragraph("BOM identity, assigned material, and mass", styles["Heading2"]),
+        Table([["Component", "Qty", "Material", "Mass"]] + [[i["description"], str(i["quantity"]), i.get("material_name") or "UNKNOWN", f'{i["mass_kg"]} kg' if i.get("mass_kg") is not None else "UNKNOWN"] for i in bom_rep["items"]], colWidths=[190, 45, 155, 90]),
+        Paragraph(html.escape(" ".join(cost_rep.assumptions) + " " + cost_rep.disclaimer + (" Missing prices: " + ", ".join(cost_rep.missing_prices) if cost_rep.missing_prices else "")), styles["BodyText"]),
         Spacer(1, 8),
         Paragraph(derived["geometry_note"], styles["BodyText"]),
         Spacer(1, 12),
@@ -1364,6 +1383,7 @@ def report_pdf():
     table.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e9f0f3")), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#b7c3cb")), ("PADDING", (0, 0), (-1, -1), 7)]))
     try:
         doc.build(story)
+        require_current_revision(design)
         path, metadata = artifact_store.publish(output.getvalue(), ARTIFACTS, design, "report", "pdf", artifact_store.REPORT_VERSION)
     except Exception as exc:
         raise ArtifactExecutionError(f"PDF report generation failed: {exc}") from exc
@@ -1436,6 +1456,7 @@ def download_artifact(filename: str):
 class MaterialAssignRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     material_id: str = Field(min_length=1, max_length=80)
+    component_id: str | None = Field(default=None, min_length=1, max_length=80)
     expected_revision: int | None = Field(default=None, ge=1)
 
 
@@ -1507,6 +1528,28 @@ def project_calculations_endpoint():
     return calc_framework.run_project_calculations(design).model_dump(mode="json")
 
 
+@app.get("/api/v1/project/bom")
+def project_bom_endpoint(expected_revision: int | None = Query(default=None, ge=1)):
+    design = store.load()
+    if expected_revision is not None and expected_revision != design.revision:
+        raise HTTPException(status_code=409, detail=f"Revision conflict: expected {expected_revision}, current {design.revision}.", headers={"X-Design-Revision": str(design.revision)})
+    return project_bom_engine.project_bom(design)
+
+
+@app.get("/api/v1/project/engineering-summary")
+def project_engineering_summary_endpoint():
+    design = store.load()
+    return {
+        "project_id": design.id, "family_id": design.family, "revision": design.revision,
+        "calculations": calc_framework.run_project_calculations(design).model_dump(mode="json"),
+        "assessment": assessment_engine.assess_project(design).model_dump(mode="json"),
+        "materials": {"catalog_version": materials_lib.MATERIALS_DB_VERSION, "assigned": [materials_lib.get_material(mid).model_dump(mode="json") for mid in sorted({getattr(design, "material_id", None), *(getattr(c, "material_id", None) for c in getattr(design, "components", []))} - {None}) if mid in {m.id for m in materials_lib.list_materials()}]},
+        "bom": project_bom_engine.project_bom(design),
+        "cost": costing_engine.estimate_project_cost(design).model_dump(mode="json"),
+        "assumptions": list(design.assumptions),
+    }
+
+
 @app.get("/api/v1/project/assessment")
 def project_assessment_endpoint():
     design = store.load()
@@ -1530,7 +1573,15 @@ def assign_project_material(body: MaterialAssignRequest):
     if not hasattr(design, "material_id"):
         raise HTTPException(status_code=422, detail=f"Family '{design.family}' does not support top-level material assignment.")
     data = design.model_dump(mode="json")
-    data["material_id"] = mat.id
+    if body.component_id is not None:
+        if design.family == "electric_vehicle":
+            raise HTTPException(status_code=422, detail="Component material assignment is unsupported for conceptual EV envelopes.")
+        target = next((component for component in data.get("components", []) if component.get("id") == body.component_id), None)
+        if target is None:
+            raise HTTPException(status_code=422, detail=f"Unknown component '{body.component_id}' for family '{design.family}'.")
+        target["material_id"] = mat.id
+    else:
+        data["material_id"] = mat.id
     data["revision"] = design.revision + 1
     data["updated_at"] = datetime.now(timezone.utc).isoformat()
     if "parameter_records" in data:

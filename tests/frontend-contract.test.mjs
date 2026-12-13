@@ -422,3 +422,15 @@ test('geometry requests receive an AbortSignal and stale artifact results are pr
   assert.match(script, /sequence !== projectStateSequence/);
   assert.match(script, /project\?\.id !== projectId/);
 });
+
+test('Studio exposes revision-bound BOM items and labels partial cost estimates', async () => {
+  const [html, app] = await Promise.all([
+    readFile(new URL('../public/index.html', import.meta.url), 'utf8'),
+    readFile(new URL('../public/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(html, /id="bom-refresh"/);
+  assert.match(html, /id="bom-summary"/);
+  assert.match(app, /request\('\/project\/bom'\)/);
+  assert.match(app, /Partial known-cost subtotal/);
+  assert.match(app, /missing_prices/);
+});

@@ -47,6 +47,8 @@ class CalculationResult(BaseModel):
     limitations: list[str] = Field(default_factory=list)
     reference: str
     revision: int
+    load_case_id: str = "LC-STATIC-NOMINAL"
+    material_ids: list[str] = Field(default_factory=list)
 
 
 class CalculationDomainReport(BaseModel):
@@ -98,9 +100,13 @@ def run_project_calculations(design: Any) -> CalculationDomainReport:
     family_id = getattr(design, "family", "unknown")
     provider = _DOMAIN_PROVIDERS.get(family_id)
     results = provider(design) if provider is not None else []
+    material_ids = sorted({getattr(design, "material_id", None), *(getattr(component, "material_id", None) for component in getattr(design, "components", []))} - {None})
+    case_id = "LC-CRUISE-80-KMH" if family_id == "electric_vehicle" else "LC-STATIC-NOMINAL"
+    results = [result.model_copy(update={"material_ids": material_ids, "load_case_id": case_id}) for result in results]
     calculated = sum(1 for r in results if r.status == "CALCULATED")
     missing = sum(1 for r in results if r.status == "MISSING_INPUTS")
     unsupported = sum(1 for r in results if r.status == "UNSUPPORTED")
+    invalid = sum(1 for r in results if r.status == "INVALID_INPUT")
     return CalculationDomainReport(
         project_id=getattr(design, "id", "unknown"),
         family_id=family_id,
@@ -111,5 +117,6 @@ def run_project_calculations(design: Any) -> CalculationDomainReport:
             "calculated": calculated,
             "missing_inputs": missing,
             "unsupported": unsupported,
+            "invalid_input": invalid,
         },
     )

@@ -12,6 +12,32 @@ from .calc_framework import (
 )
 
 
+def _input_source(design: Any, field: str) -> str:
+    if getattr(design, "family", None) == "spur_gear_pair":
+        return getattr(design, "requirement_sources", {}).get(field, "assumed")
+    if getattr(design, "family", None) == "mechanical_assembly":
+        return getattr(design, "parameter_sources", {}).get(field, "assumed")
+    value = getattr(getattr(design, "requirements", None), field, None)
+    return getattr(value, "source", "assumed")
+
+
+def _material_inputs(design: Any) -> list:
+    from .materials import get_material
+    ids = {getattr(design, "material_id", None), *(getattr(c, "material_id", None) for c in getattr(design, "components", []))} - {None}
+    inputs = []
+    for material_id in sorted(ids):
+        try:
+            material = get_material(material_id)
+        except KeyError:
+            continue
+        source = f"material-reference:{material.property_provenance}:{material.id}"
+        inputs.append(make_input(f"{material.id}.density", material.density_kg_m3, "kg/m^3", "kg/m^3", source))
+        inputs.append(make_input(f"{material.id}.elastic_modulus", material.elastic_modulus_GPa, "GPa", "Pa", source))
+        if material.yield_strength_MPa is not None:
+            inputs.append(make_input(f"{material.id}.yield_strength", material.yield_strength_MPa, "MPa", "Pa", source))
+    return inputs
+
+
 def _gear_calculations(design: Any) -> list[CalculationResult]:
     from .engineering import derive
 
@@ -20,11 +46,12 @@ def _gear_calculations(design: Any) -> list[CalculationResult]:
     pinion, gear = design.components
     rev = design.revision
     common_inputs = [
-        make_input("module", req.module_mm, "mm", "m"),
-        make_input("face_width", req.face_width_mm, "mm", "m"),
-        make_input("pressure_angle", req.pressure_angle_deg, "deg", "rad"),
-        make_input("input_torque", req.input_torque_Nm, "N*m", "N*m"),
-        make_input("input_speed", req.input_speed_rpm, "rpm", "rad/s"),
+        make_input("module", req.module_mm, "mm", "m", _input_source(design, "module_mm")),
+        make_input("face_width", req.face_width_mm, "mm", "m", _input_source(design, "face_width_mm")),
+        make_input("pressure_angle", req.pressure_angle_deg, "deg", "rad", _input_source(design, "pressure_angle_deg")),
+        make_input("input_torque", req.input_torque_Nm, "N*m", "N*m", _input_source(design, "input_torque_Nm")),
+        make_input("input_speed", req.input_speed_rpm, "rpm", "rad/s", _input_source(design, "input_speed_rpm")),
+        *_material_inputs(design),
     ]
     results: list[CalculationResult] = [
         CalculationResult(
@@ -165,11 +192,12 @@ def _mechanical_calculations(design: Any) -> list[CalculationResult]:
     req = design.requirements
     rev = design.revision
     inputs = [
-        make_input("shaft_diameter", req.shaft_diameter_mm, "mm", "m"),
-        make_input("shaft_length", req.shaft_length_mm, "mm", "m"),
-        make_input("transmitted_torque", req.transmitted_torque_Nm, "N*m", "N*m"),
-        make_input("radial_load", req.radial_load_N, "N", "N"),
-        make_input("speed", req.speed_rpm, "rpm", "rad/s"),
+        make_input("shaft_diameter", req.shaft_diameter_mm, "mm", "m", _input_source(design, "shaft_diameter_mm")),
+        make_input("shaft_length", req.shaft_length_mm, "mm", "m", _input_source(design, "shaft_length_mm")),
+        make_input("transmitted_torque", req.transmitted_torque_Nm, "N*m", "N*m", _input_source(design, "transmitted_torque_Nm")),
+        make_input("radial_load", req.radial_load_N, "N", "N", _input_source(design, "radial_load_N")),
+        make_input("speed", req.speed_rpm, "rpm", "rad/s", _input_source(design, "speed_rpm")),
+        *_material_inputs(design),
     ]
     results = [
         CalculationResult(
@@ -276,11 +304,11 @@ def _ev_calculations(design: Any) -> list[CalculationResult]:
     p = design.requirements
     rev = design.revision
     inputs = [
-        make_input("battery_pack_length", p.battery_pack_length_mm.value, "mm", "m"),
-        make_input("battery_pack_width", p.battery_pack_width_mm.value, "mm", "m"),
-        make_input("battery_pack_height", p.battery_pack_height_mm.value, "mm", "m"),
-        make_input("tire_outer_diameter", p.tire_outer_diameter_mm.value, "mm", "m"),
-        make_input("brake_rotor_diameter", p.brake_rotor_diameter_mm.value, "mm", "m"),
+        make_input("battery_pack_length", p.battery_pack_length_mm.value, "mm", "m", _input_source(design, "battery_pack_length_mm")),
+        make_input("battery_pack_width", p.battery_pack_width_mm.value, "mm", "m", _input_source(design, "battery_pack_width_mm")),
+        make_input("battery_pack_height", p.battery_pack_height_mm.value, "mm", "m", _input_source(design, "battery_pack_height_mm")),
+        make_input("tire_outer_diameter", p.tire_outer_diameter_mm.value, "mm", "m", _input_source(design, "tire_outer_diameter_mm")),
+        make_input("brake_rotor_diameter", p.brake_rotor_diameter_mm.value, "mm", "m", _input_source(design, "brake_rotor_diameter_mm")),
     ]
     return [
         CalculationResult(

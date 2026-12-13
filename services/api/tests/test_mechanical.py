@@ -79,7 +79,10 @@ class TestCalculations:
     @pytest.fixture(scope="class")
     def calc(self, default_design):
         from aeropkmech.mechanical import mechanical_calculate
-        return mechanical_calculate(default_design)
+        case = default_design.model_copy(deep=True)
+        # Bearing life is only defined when a catalogue/data-sheet rating is supplied.
+        case.requirements.bearing_dynamic_load_C_kN = 14.0
+        return mechanical_calculate(case)
 
     def test_torsional_stress_finite_positive(self, calc):
         val = calc.get("shaft_torsional_stress_MPa")

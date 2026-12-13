@@ -26,6 +26,7 @@ from .materials import get_material
 from .verification import VerificationItem, VerificationState
 
 MECHANICAL_GENERATOR_VERSION = "cq-mech-assembly-0.1"
+COUPLING_BOLT_ASSUMED_SHEAR_ALLOWABLE_MPA = 120.0
 
 
 class MechanicalRequirements(BaseModel):
@@ -43,7 +44,7 @@ class MechanicalRequirements(BaseModel):
     transmitted_torque_Nm: float = Field(default=35.0, gt=0.0, le=50000.0)
     radial_load_N: float = Field(default=650.0, ge=0.0, le=500000.0)
     speed_rpm: float = Field(default=1200.0, gt=0.0, le=30000.0)
-    bearing_dynamic_load_C_kN: float | None = Field(default=14.0, gt=0.0, le=1000.0)
+    bearing_dynamic_load_C_kN: float | None = Field(default=None, gt=0.0, le=1000.0)
     bearing_static_load_C0_kN: float | None = Field(default=None, gt=0.0, le=2000.0)
 
     @model_validator(mode="after")
@@ -83,9 +84,15 @@ class MechanicalDesign(BaseModel):
     status: dict[str, str]
     source_prompt: str | None = Field(default=None, max_length=4000)
     history: list[dict[str, Any]] = Field(default_factory=list)
+    parameter_sources: dict[str, Literal["user-provided", "assumed"]] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def stable_component_manifest(self) -> "MechanicalDesign":
+        allowed_parameters = set(MechanicalRequirements.model_fields)
+        if not self.parameter_sources:
+            self.parameter_sources = {key: "assumed" for key in allowed_parameters}
+        if not set(self.parameter_sources) <= allowed_parameters:
+            raise ValueError("Mechanical parameter provenance contains an unsupported field.")
         expected = {"baseplate", "pillow_left", "pillow_right", "shaft", "coupling", "fasteners"}
         ids = [component.id for component in self.components]
         if len(ids) != len(set(ids)):
@@ -103,10 +110,13 @@ def default_mechanical_design() -> MechanicalDesign:
         material_id="aisi_1045_steel",
         requirements=MechanicalRequirements(),
         assumptions=[
+            "AISI 1045 normalized steel is assigned as an example material; replace it with the certified component material before design use.",
             "Simply supported shaft span between twin pillow-block bearing centers (80% of baseplate length).",
             "Mid-span concentrated radial load and uniform steady torque; dynamic shock factor K_a = 1.0.",
             "Fasteners modeled as simplified cylindrical bolt envelopes in shear.",
             "No weldment, thermal expansion, or bolted-joint preload analysis is performed.",
+            "Bearing dynamic rating C and static rating C0 are unspecified unless supplied by the user or bearing datasheet.",
+            "Key proportions and coupling 120 MPa shear allowable are illustrative assumptions, not a DIN/ISO conformity claim or verified rating.",
         ],
         components=[
             MechanicalComponent(id="baseplate", name="Mounting Baseplate"),
@@ -443,7 +453,7 @@ def mechanical_calculate(design: MechanicalDesign) -> dict[str, Any]:
     # Coupling torque capacity (conservative 4-bolt flange shear at pitch radius 0.7 * D_coup/2)
     bolt_circle_r_m = (0.7 * req.coupling_outer_diameter_mm / 2.0) / 1000.0
     coupling_bolt_area_mm2 = math.pi * (max(4.0, req.fastener_diameter_mm * 0.6) / 2.0) ** 2
-    coupling_torque_capacity_Nm = 4.0 * 120.0 * coupling_bolt_area_mm2 * bolt_circle_r_m
+    coupling_torque_capacity_Nm = 4.0 * COUPLING_BOLT_ASSUMED_SHEAR_ALLOWABLE_MPA * coupling_bolt_area_mm2 * bolt_circle_r_m
 
     # Bearing reaction & L10 life (ISO 281 basic rating life for ball bearings, p=3) & static safety (ISO 76)
     bearing_reaction_kN = (req.radial_load_N / 2.0) / 1000.0
@@ -503,6 +513,8 @@ def mechanical_calculate(design: MechanicalDesign) -> dict[str, Any]:
         "key_shear_stress_MPa": round(key_shear_MPa, 4),
         "key_bearing_stress_MPa": round(key_bearing_MPa, 4),
         "coupling_torque_capacity_Nm": round(coupling_torque_capacity_Nm, 2),
+        "coupling_capacity_assumption": f"Illustrative bolt shear allowable {COUPLING_BOLT_ASSUMED_SHEAR_ALLOWABLE_MPA:g} MPa; fastener grade and joint preload are unspecified, so this is not a verified rating.",
+        "shear_modulus_assumption": "Where material G is absent, G = E/[2(1+nu)] is derived under isotropic linear-elastic material assumption.",
         "fastener_shear_stress_MPa": round(fastener_shear_MPa, 4),
         "fastener_tensile_stress_MPa": round(fastener_tensile_MPa, 4),
         "fastener_combined_stress_MPa": round(fastener_combined_MPa, 4),
@@ -592,4 +604,5 @@ def apply_mechanical_edit(design: MechanicalDesign, updates: dict[str, Any]) -> 
         status=dict(design.status),
         source_prompt=design.source_prompt,
         history=history,
+        parameter_sources={**design.parameter_sources, **{key: "user-provided" for key, value in edits.items() if value is not None and key in req_data}},
     )

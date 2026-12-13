@@ -21,6 +21,9 @@ class AssessmentCheck(BaseModel):
     check_id: str
     category: str
     component_id: str
+    load_case_id: str = "LC-STATIC-NOMINAL"
+    load_case_inputs: dict[str, float | str] = Field(default_factory=dict)
+    material_id: str | None = None
     what_checked: str
     expected_limit: str
     observed_value: str
@@ -153,6 +156,8 @@ def _assess_gear_pair(design: Any) -> ProjectAssessment:
             check_id="gear.pinion_lewis_static_sf",
             category="stress",
             component_id="pinion",
+            material_id=design.components[0].material_id or design.material_id,
+            load_case_inputs={"input_torque_Nm": req.input_torque_Nm, "input_speed_rpm": req.input_speed_rpm, "application_factor": 1.0, "velocity_factor": 1.0},
             what_checked="Pinion Lewis bending static safety factor vs material yield",
             expected_limit="SF >= 1.50",
             observed_value=f"{sf:.2f} (sigma_b={sb1:.1f} MPa)",
@@ -199,7 +204,7 @@ def _assess_gear_pair(design: Any) -> ProjectAssessment:
         what_checked="AGMA/ISO dynamic tooth fatigue & FEA contact",
         expected_limit="Not implemented",
         observed_value="NOT_IMPLEMENTED",
-        status=AssessmentStatus.NOT_IMPLEMENTED,
+        status=AssessmentStatus.PARTIAL,
         calculation_ref="none",
         revision=rev,
     ))
@@ -213,7 +218,7 @@ def _assess_gear_pair(design: Any) -> ProjectAssessment:
         recommendations=recs,
         limitations=[
             "Dynamic velocity factor K_v, application factor K_a, and surface fatigue S_c are not fully modeled.",
-            "An unconditional PASS is withheld while fatigue/FEA checks remain NOT_IMPLEMENTED.",
+            "An unconditional PASS is withheld while fatigue/FEA checks remain incomplete.",
         ],
     )
 
@@ -249,6 +254,8 @@ def _assess_mechanical(design: Any) -> ProjectAssessment:
             check_id="mech.shaft_static_von_mises",
             category="stress",
             component_id="shaft",
+            material_id=design.material_id,
+            load_case_inputs={"transmitted_torque_Nm": req.transmitted_torque_Nm, "radial_load_N": req.radial_load_N, "speed_rpm": req.speed_rpm, "dynamic_factor": 1.0},
             what_checked="Shaft combined bending + torsion von Mises SF",
             expected_limit="SF >= 1.50",
             observed_value=f"{sf:.2f} (sigma_vm={vm:.2f} MPa)",
@@ -303,6 +310,7 @@ def _assess_mechanical(design: Any) -> ProjectAssessment:
             safety_margin=round(limit_mm - defl, 4),
             status=AssessmentStatus.PASS if ok else AssessmentStatus.FAIL,
             calculation_ref="mechanical.mechanical_calculate.shaft_midspan_deflection_mm",
+            assumptions=["L/1000 is a project screening rule of thumb, not a universal standard acceptance criterion."],
             failure_explanation=None if ok else f"Deflection {defl:.4f} mm exceeds L/1000 ({limit_mm:.4f} mm).",
             revision=rev,
         ))
@@ -314,16 +322,53 @@ def _assess_mechanical(design: Any) -> ProjectAssessment:
             check_id="mech.bearing_l10_life",
             category="bearing_and_fastener_limits",
             component_id="pillow_left",
-            what_checked="ISO 281 bearing L10 life >= 5000 hours",
+            what_checked="ISO 281 basic rating life vs 5000-hour project target",
             expected_limit=">= 5000 hours",
             observed_value=f"{l10:.1f} hours",
             units="hours",
             safety_margin=round(l10 - 5000.0, 1),
             status=AssessmentStatus.PASS if ok else AssessmentStatus.FAIL,
             calculation_ref="mechanical.mechanical_calculate.bearing_l10_life_hours",
+            assumptions=["The 5000-hour target is application-specific and is not prescribed universally by ISO 281."],
             failure_explanation=None if ok else f"L10 life {l10:.1f} h < 5000 h.",
             revision=rev,
         ))
+    else:
+        checks.append(AssessmentCheck(
+            check_id="mech.bearing_l10_life", category="bearing_and_fastener_limits", component_id="pillow_left",
+            what_checked="Bearing basic rating life under nominal radial reaction", expected_limit=">= 5000 hours",
+            observed_value="UNKNOWN (bearing dynamic rating C is missing)", status=AssessmentStatus.UNKNOWN,
+            calculation_ref="mechanical.mechanical_calculate.bearing_l10_life_hours", revision=rev,
+        ))
+
+    checks.extend([
+        AssessmentCheck(
+            check_id="mech.key_strength", category="stress", component_id="coupling", what_checked="Parallel key shear and bearing stress allowable",
+            expected_limit="Material-dependent allowable required", observed_value=f"Calculated stress values {c['key_shear_stress_MPa']:.2f} MPa shear / {c['key_bearing_stress_MPa']:.2f} MPa bearing; key and shaft allowables unavailable",
+            load_case_inputs={"transmitted_torque_Nm": req.transmitted_torque_Nm}, status=AssessmentStatus.UNKNOWN,
+            calculation_ref="mechanical.mechanical_calculate.key_shear_stress_MPa", revision=rev,
+        ),
+        AssessmentCheck(
+            check_id="mech.coupling_capacity", category="stress", component_id="coupling", what_checked="Coupling torque capacity against transmitted torque",
+            expected_limit="Verified fastener shear allowable and joint design required", observed_value=c["coupling_capacity_assumption"],
+            load_case_inputs={"transmitted_torque_Nm": req.transmitted_torque_Nm}, status=AssessmentStatus.UNKNOWN,
+            calculation_ref="mechanical.mechanical_calculate.coupling_torque_capacity_Nm", revision=rev,
+        ),
+        AssessmentCheck(
+            check_id="mech.mounting_fasteners", category="bearing_and_fastener_limits", component_id="fasteners", what_checked="Fastener combined stress allowable",
+            expected_limit="Fastener grade and preload allowable required", observed_value=f"Calculated combined stress {c['fastener_combined_stress_MPa']:.2f} MPa; grade/preload unknown",
+            load_case_inputs={"radial_load_N": req.radial_load_N, "transmitted_torque_Nm": req.transmitted_torque_Nm}, status=AssessmentStatus.UNKNOWN,
+            calculation_ref="mechanical.mechanical_calculate.fastener_combined_stress_MPa", revision=rev,
+        ),
+    ])
+    static_bearing_sf = c.get("bearing_static_safety_factor")
+    checks.append(AssessmentCheck(
+        check_id="mech.bearing_static_capacity", category="bearing_and_fastener_limits", component_id="pillow_left",
+        what_checked="ISO 76 static bearing safety ratio", expected_limit="Application-specific static safety limit required",
+        observed_value=f"Calculated C0/P ratio {static_bearing_sf:.2f}; acceptance criterion unspecified" if static_bearing_sf is not None else "UNKNOWN (bearing static rating C0 is missing)",
+        load_case_inputs={"radial_load_N": req.radial_load_N}, status=AssessmentStatus.UNKNOWN,
+        calculation_ref="mechanical.mechanical_calculate.bearing_static_safety_factor", revision=rev,
+    ))
 
     checks.append(AssessmentCheck(
         check_id="mech.fatigue_endurance",
@@ -332,7 +377,7 @@ def _assess_mechanical(design: Any) -> ProjectAssessment:
         what_checked="High-cycle rotating bending fatigue with K_t",
         expected_limit="Not implemented",
         observed_value="NOT_IMPLEMENTED",
-        status=AssessmentStatus.NOT_IMPLEMENTED,
+        status=AssessmentStatus.PARTIAL,
         calculation_ref="none",
         revision=rev,
     ))
@@ -385,6 +430,8 @@ def _assess_ev(design: Any) -> ProjectAssessment:
         check_id="ev.physics_cruise_range_vs_target",
         category="ev_performance",
         component_id="battery-pack-envelope",
+            load_case_id="LC-CRUISE-80-KMH",
+            load_case_inputs={"cruise_speed_kmh": 80.0, "target_range_km": target_range, "estimated_battery_capacity_kWh": c["estimated_battery_capacity_kWh"]},
         what_checked="Physics-estimated 80 km/h cruise range vs target_range_km",
         expected_limit=f">= {target_range:.1f} km",
         observed_value=f"{est_range:.1f} km ({c['estimated_battery_capacity_kWh']:.1f} kWh pack)",
@@ -420,7 +467,7 @@ def _assess_ev(design: Any) -> ProjectAssessment:
         what_checked="Crashworthiness, suspension kinematics, and homologation",
         expected_limit="Not implemented",
         observed_value="NOT_IMPLEMENTED",
-        status=AssessmentStatus.NOT_IMPLEMENTED,
+        status=AssessmentStatus.PARTIAL,
         calculation_ref="none",
         revision=rev,
     ))

@@ -22,6 +22,8 @@ def lewis_form_factor(teeth: int, pressure_angle_deg: float = 20.0) -> float | N
     linear interpolation. Returns None for non-20 deg pressure angles or z < 12,
     where this table is not applicable without a dedicated pressure-angle table.
     """
+    if not math.isfinite(pressure_angle_deg) or not isinstance(teeth, int) or teeth < 1:
+        raise ValueError("Lewis form-factor inputs require positive integer teeth and finite pressure angle.")
     if abs(pressure_angle_deg - 20.0) > 1e-6 or teeth < 12:
         return None
     table = [
@@ -47,8 +49,10 @@ def lewis_bending_stress(tangential_load_N: float, face_width_mm: float, module_
     sigma = F_t / (b * m * Y)
     Assumes nominal static load, single-tooth contact at the tip, and zero dynamic factor.
     """
-    if face_width_mm <= 0 or module_mm <= 0 or lewis_y <= 0:
-        return 0.0
+    if not all(math.isfinite(value) for value in (tangential_load_N, face_width_mm, module_mm, lewis_y)):
+        raise ValueError("Lewis bending inputs must be finite.")
+    if tangential_load_N < 0 or face_width_mm <= 0 or module_mm <= 0 or lewis_y <= 0:
+        raise ValueError("Lewis bending requires load >= 0 and positive face width, module, and form factor.")
     return tangential_load_N / (face_width_mm * module_mm * lewis_y)
 
 
@@ -112,31 +116,34 @@ def derive(design: Design) -> dict:
     gear_undercut_risk = gear.teeth < min_teeth_no_undercut
 
     # Optional material-dependent calculations: Hertzian contact stress, static yield SF, mass
-    mat = None
-    if getattr(design, "material_id", None):
+    component_materials = []
+    for component in (pinion, gear):
+        material_id = getattr(component, "material_id", None) or getattr(design, "material_id", None)
         try:
-            mat = get_material(design.material_id)
+            component_materials.append(get_material(material_id) if material_id else None)
         except KeyError:
-            mat = None
+            component_materials.append(None)
+    pinion_mat, gear_mat = component_materials
+    # Contact modulus requires both material elastic properties; unlike-material pair
+    # compliance is summed explicitly. Unknown properties remain unavailable.
+    mat = pinion_mat if pinion_mat is not None and pinion_mat.id == getattr(gear_mat, "id", None) else None
 
     contact_stress_MPa: float | None = None
     pinion_safety_factor: float | None = None
     gear_safety_factor: float | None = None
     estimated_mass_kg: float | None = None
-    if mat is not None:
-        e_mpa = mat.elastic_modulus_GPa * 1000.0
-        nu = mat.poissons_ratio
-        # Elastic coefficient C_p = sqrt(1 / (pi * 2 * (1 - nu^2) / E)) for like materials
-        cp = math.sqrt(1.0 / (math.pi * (2.0 * (1.0 - nu ** 2) / e_mpa)))
+    if pinion_mat is not None and pinion_mat.yield_strength_MPa is not None and sigma_b1 and sigma_b1 > 0:
+        pinion_safety_factor = round(pinion_mat.yield_strength_MPa / sigma_b1, 3)
+    if gear_mat is not None and gear_mat.yield_strength_MPa is not None and sigma_b2 and sigma_b2 > 0:
+        gear_safety_factor = round(gear_mat.yield_strength_MPa / sigma_b2, 3)
+    if pinion_mat is not None and gear_mat is not None:
+        e1_mpa, e2_mpa = pinion_mat.elastic_modulus_GPa * 1000.0, gear_mat.elastic_modulus_GPa * 1000.0
+        compliance = (1.0 - pinion_mat.poissons_ratio**2) / e1_mpa + (1.0 - gear_mat.poissons_ratio**2) / e2_mpa
+        cp = math.sqrt(1.0 / (math.pi * compliance))
         # AGMA geometry factor I = (sin(alpha)*cos(alpha)/2) * (u / (u + 1)) for external spur pair
         geom_i = (math.sin(pressure) * math.cos(pressure) / 2.0) * (ratio / (ratio + 1.0))
         if req.face_width_mm > 0 and d1_val > 0 and geom_i > 0:
             contact_stress_MPa = round(cp * math.sqrt(tangential_load_N / (req.face_width_mm * d1_val * geom_i)), 3)
-        if mat.yield_strength_MPa is not None:
-            if sigma_b1 and sigma_b1 > 0:
-                pinion_safety_factor = round(mat.yield_strength_MPa / sigma_b1, 3)
-            if sigma_b2 and sigma_b2 > 0:
-                gear_safety_factor = round(mat.yield_strength_MPa / sigma_b2, 3)
         # Approximate cylindrical blank mass (pitch cylinder minus bore)
         p_bore = p_specs["bore_diameter_mm"] or 0.0
         g_bore = g_specs["bore_diameter_mm"] or 0.0
@@ -144,7 +151,7 @@ def derive(design: Design) -> dict:
             math.pi * ((d1_val / 2.0) ** 2 - (p_bore / 2.0) ** 2) * req.face_width_mm
             + math.pi * ((d2_val / 2.0) ** 2 - (g_bore / 2.0) ** 2) * req.face_width_mm
         )
-        estimated_mass_kg = round(max(0.0, vol_mm3) * 1e-9 * mat.density_kg_m3, 4)
+        estimated_mass_kg = round(max(0.0, vol_mm3) * 1e-9 * mat.density_kg_m3, 4) if mat is not None else None
 
     result = {
         "gear_ratio": ratio,

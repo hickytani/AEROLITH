@@ -15,7 +15,7 @@ PropertyStatus = Literal["verified-reference", "user-provided", "illustrative-es
 
 
 class MaterialSpec(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, allow_inf_nan=False)
     id: str
     name: str
     category: str
@@ -36,14 +36,14 @@ class MaterialSpec(BaseModel):
     property_provenance: str = "standard-reference"
     property_status: dict[str, PropertyStatus] = Field(default_factory=dict)
     missing_data_notes: tuple[str, ...] = ()
-    estimated_cost_inr_per_kg: float = Field(gt=0)
-    cost_provenance: str = "illustrative-estimate"
-    cost_date: str = "2026-11"
+    estimated_cost_inr_per_kg: float | None = Field(default=None, gt=0)
+    cost_provenance: str = "missing"
+    cost_date: str | None = None
     cost_confidence: str = "medium"
 
 
 class CustomMaterialRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     id: str = Field(min_length=2, max_length=64, pattern=r"^[a-z0-9_]+$")
     name: str = Field(min_length=2, max_length=120)
     category: str = Field(min_length=2, max_length=60)
@@ -61,7 +61,7 @@ class CustomMaterialRequest(BaseModel):
     max_service_temp_C: float = Field(default=150.0, gt=-273.15, le=3500)
     standard: str = Field(default="User-defined", max_length=100)
     source: str = Field(default="User-provided specification", max_length=200)
-    estimated_cost_inr_per_kg: float = Field(default=200.0, gt=0, le=1000000)
+    estimated_cost_inr_per_kg: float | None = Field(default=None, gt=0, le=1000000)
 
 
 def _std_status(has_yield: bool = True, has_shear: bool = True, has_thermal: bool = True) -> dict[str, PropertyStatus]:
@@ -383,8 +383,8 @@ def register_custom_material(req: CustomMaterialRequest) -> MaterialSpec:
         property_status=status,
         missing_data_notes=("User-defined material; verify against certified mill/supplier datasheet.",),
         estimated_cost_inr_per_kg=req.estimated_cost_inr_per_kg,
-        cost_provenance="user-entered",
-        cost_confidence="user-defined",
+        cost_provenance="user-entered" if req.estimated_cost_inr_per_kg is not None else "missing",
+        cost_confidence="user-defined" if req.estimated_cost_inr_per_kg is not None else "unknown",
     )
     _CUSTOM_MATERIALS[spec.id] = spec
     return spec
