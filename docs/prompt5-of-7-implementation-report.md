@@ -99,4 +99,6 @@ The acceptance runner rebuilds the Next.js production app with the isolated brow
 
 ## Delivery
 
-Commit and push verification will be recorded after the final regression run. Pre-existing local modifications and untracked project fixtures were kept out of the Prompt 5 change set.
+Implementation commit: `61690ce1c286bac3c10dd296bc9bb77fe5197815`.
+
+Pre-existing local modifications and untracked project fixtures were kept out of the Prompt 5 change set. Push verification is recorded in the delivery commit and will be confirmed against `origin/main`.
