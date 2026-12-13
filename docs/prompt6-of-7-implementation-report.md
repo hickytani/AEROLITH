@@ -39,4 +39,4 @@ Individual component STL meshes, including repeated fastener solids, are also re
 
 ## Git delivery
 
-The implementation commit hash and push verification will be recorded after staging only Prompt 6 implementation and evidence files.
+Implementation commit: `3918b1d3a1220023347f2b4d006d05ed4b60e134`. The report records this implementation commit; the report update is committed separately so the implementation hash remains independently identifiable.
