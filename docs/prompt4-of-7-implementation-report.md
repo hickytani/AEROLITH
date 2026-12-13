@@ -29,6 +29,7 @@ All three design families retain their existing CAD builders. Supported edits cr
 ### Geometry and export validation
 
 - Solid checks now report solid count, expected count, finite bounds, volume, and actionable issues. The family CAD-validation endpoint checks these values and expected component membership for spur gears, mechanical assemblies, and EV packaging.
+- EV validation compares generated IDs against the stable 31-entry component registry, so a missing CAD builder output cannot disappear from both the expected and actual lists.
 - Assembly STEP and STL exports and individual component STL meshes are reopened through Open CASCADE before publication. STEP validation checks non-null valid geometry, expected solid inventory, and min/max bounds. STL validation checks that OCCT reads a nonempty mesh with faces and compares its envelope with the source CAD shape.
 - Bounds are compared at a 1 mm absolute tolerance to account for OCCT STEP transfer and the existing EV mesh deflection. This tolerance is included in the validation result. The result is also sent in response headers (`X-CAD-Roundtrip-Valid`, format, and geometry count).
 - Revision protection compares project ID, family, revision, and canonical serialized state after generation and round-trip validation. A changed design causes HTTP 409 and no artifact publication.
@@ -54,6 +55,7 @@ The selected mechanical shaft STL also reopened successfully. Browser acceptance
 - Full backend suite: **373 passed, 1 skipped** in 415.24 seconds.
 - Focused CAD/API/edit regression group: **96 passed** in 138.42 seconds.
 - Updated all-family CAD validation endpoint test: **1 passed** in 23.15 seconds. It checks finite bounds and one solid per gear/EV component, plus four solids for mechanical fasteners.
+- The same all-family endpoint test passed again after adding the fixed EV registry comparison (**1 passed** in 17.74 seconds).
 - Frontend contract suite: **27 passed, 0 failed**.
 - Production Next.js build: **passed**; compiled and generated all seven static routes.
 - Production browser acceptance: **passed** in headless Chrome with SwiftShader and isolated project/artifact data. It exercised reviewed project creation, gear and mechanical edits, mechanical isolation and visibility restore, EV editing, STEP/STL downloads across all families, and mechanical/EV reload validation. No uncaught page exceptions occurred. In-flight old-revision geometry requests returned expected HTTP 409 responses and were discarded.
@@ -101,4 +103,5 @@ Pre-existing edits to `apps/web/next-env.d.ts`, user project JSON files, and `do
 ## Git delivery
 
 - Implementation commit: `726087f27d5becbff4582aec270a88e88ccd6da3` (`Implement CAD assembly integrity and export validation`).
-- `git push origin main` succeeded. `git ls-remote origin refs/heads/main` returned the same SHA as local HEAD (`726087f27d5becbff4582aec270a88e88ccd6da3`) before this report's delivery metadata update.
+- Final stable EV ID hardening commit: `9f800334cfda27e69ecb18b2310931a948febcee` (`Validate EV CAD against stable component IDs`).
+- `git push origin main` succeeded. After the final CAD code commit, `git ls-remote origin refs/heads/main` returned the same SHA as local HEAD (`9f800334cfda27e69ecb18b2310931a948febcee`). The report metadata commit follows that verified code commit.
