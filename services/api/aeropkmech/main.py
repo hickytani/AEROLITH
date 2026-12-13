@@ -1008,7 +1008,7 @@ def get_cad_validation():
         }
     if design.family == "electric_vehicle":
         solids = vehicle_component_solids(design)
-        expected_ids = {item["id"] for item in vehicle_manifest(design)["components"]}
+        expected_ids = set(COMPONENT_INFO)
         solids_list = []
         for cid, solid in solids.items():
             sv = cad_engine.validate_solid(solid, cid, expected_solid_count=1)
