@@ -1,7 +1,7 @@
 # Prompt 4/7 — CAD Quality, Parametric Editing & Assembly Integrity
 
-**Implementation date:** 2026-12-13  
-**Starting commit:** `2fc771be`  
+**Implementation date:** 2026-12-13
+**Starting commit:** `2fc771be`
 **Status:** Implemented; regression checks and production browser acceptance completed.
 
 ## Summary
@@ -100,6 +100,5 @@ Pre-existing edits to `apps/web/next-env.d.ts`, user project JSON files, and `do
 
 ## Git delivery
 
-- Commit: pending.
-- Push to `origin/main`: pending.
-- Local/pushed HEAD verification: pending.
+- Implementation commit: `726087f27d5becbff4582aec270a88e88ccd6da3` (`Implement CAD assembly integrity and export validation`).
+- `git push origin main` succeeded. `git ls-remote origin refs/heads/main` returned the same SHA as local HEAD (`726087f27d5becbff4582aec270a88e88ccd6da3`) before this report's delivery metadata update.
