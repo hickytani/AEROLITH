@@ -37,6 +37,8 @@ class OrchestrationProposal(BaseModel):
     extracted_parameters: dict[str, Any] = Field(default_factory=dict)
     missing_parameters: list[str] = Field(default_factory=list)
     contradictions: list[str] = Field(default_factory=list)
+    validation_issues: list[str] = Field(default_factory=list)
+    unsupported_requests: list[str] = Field(default_factory=list)
     can_commit: bool = False
 
 
@@ -163,6 +165,8 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
         concept = propose_electric_vehicle(text)
         extracted = {p.name: p.value for p in concept.parameters}
         missing = list(concept.unresolved_questions)
+        required = {"occupant_capacity", "overall_length_mm", "overall_width_mm", "target_range_km", "propulsion_type"}
+        supplied = {item.name for item in concept.parameters if item.source == "user-provided" and item.value is not None}
         return OrchestrationProposal(
             domain=route,
             material_id=mat.id if mat else None,
@@ -172,10 +176,37 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
             extracted_parameters=extracted,
             missing_parameters=missing,
             contradictions=list(concept.conflicts),
-            can_commit=len(concept.validation_issues) == 0 and len(concept.conflicts) == 0,
+            validation_issues=list(concept.validation_issues),
+            unsupported_requests=list(concept.unsupported_requests),
+            can_commit=required.issubset(supplied) and not concept.validation_issues and not concept.conflicts and not concept.unsupported_requests,
         )
 
     params, missing, contradictions = _extract_mechanical_params(text)
+    unsupported_requests = []
+    unsupported_scopes = {
+        "fatigue life": r"\bfatigue\b",
+        "finite-element analysis": r"\b(?:FEA|finite[ -]element)\b",
+        "thermal analysis": r"\bthermal\b",
+        "manufacturing-ready drawings": r"\b(?:GD&T|manufacturing[ -]ready|production[ -]ready drawing)\b",
+        "certification or safety approval": r"\b(?:certif(?:y|ication)|safety approval)\b",
+    }
+    for label, pattern in unsupported_scopes.items():
+        match = re.search(pattern, text, re.IGNORECASE)
+        if match:
+            unsupported_requests.append(f"Requested {label} is outside the supported mechanical assembly workflow (evidence: {match.group(0)}).")
+    parameter_definitions = {item["name"]: item for item in get_family(route.family_id).metadata.parameters}
+    validation_issues: list[str] = []
+    for name, value in params.items():
+        definition = parameter_definitions.get(name, {})
+        minimum = definition.get("minimum")
+        maximum = definition.get("maximum")
+        minimum_exclusive = definition.get("minimum_exclusive")
+        if minimum is not None and value < minimum:
+            validation_issues.append(f"{name}={value:g} is below the supported minimum {minimum:g} {definition.get('unit', '')}.")
+        if maximum is not None and value > maximum:
+            validation_issues.append(f"{name}={value:g} exceeds the supported maximum {maximum:g} {definition.get('unit', '')}.")
+        if minimum_exclusive is not None and value <= minimum_exclusive:
+            validation_issues.append(f"{name}={value:g} must be greater than {minimum_exclusive:g} {definition.get('unit', '')}.")
     return OrchestrationProposal(
         domain=route,
         material_id=mat.id if mat else None,
@@ -185,7 +216,9 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
         extracted_parameters=params,
         missing_parameters=missing,
         contradictions=contradictions,
-        can_commit=len(contradictions) == 0,
+        validation_issues=validation_issues,
+        unsupported_requests=unsupported_requests,
+        can_commit=not missing and not contradictions and not validation_issues and not unsupported_requests,
     )
 
 
@@ -242,6 +275,9 @@ def create_named_project(project_id: str, family_id: str, material_id: str | Non
     with _PROJECTS_LOCK:
         # Save current active project snapshot first
         current = store.load()
+        target_path = _projects_dir() / f"{clean_id}.json"
+        if clean_id == current.id or target_path.exists():
+            raise ValueError(f"Project '{clean_id}' already exists. Choose a new project ID to protect its saved design.")
         _write_text_atomic(_projects_dir() / f"{current.id}.json", current.model_dump_json(indent=2))
 
         design = family.default_design()
@@ -252,7 +288,7 @@ def create_named_project(project_id: str, family_id: str, material_id: str | Non
         if material_id is not None and "material_id" in type(design).model_fields:
             data["material_id"] = material_id
         new_design = type(design).model_validate(data)
-        _write_text_atomic(_projects_dir() / f"{clean_id}.json", new_design.model_dump_json(indent=2))
+        _write_text_atomic(target_path, new_design.model_dump_json(indent=2))
         store.save(new_design)
         return new_design
 

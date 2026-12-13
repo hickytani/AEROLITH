@@ -210,6 +210,16 @@ test('Studio reports stale revisions, wrong component contracts, and malformed m
   indexed.dispose();
 });
 
+test('superseded mesh fetches remain recognizable as cancellation instead of user-facing failures', async () => {
+  const controller = new AbortController();
+  const loading = loadComponentMesh({
+    componentId: 'tire-front-left', revision: 2, signal: controller.signal,
+    fetchImpl: async (_url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')), { once: true })),
+  });
+  controller.abort();
+  await assert.rejects(loading, (error) => error.name === 'AbortError' && !(error instanceof MeshLoadError));
+});
+
 test('Learn progress is local, versioned, and round-trips per lesson', () => {
   const values = new Map();
   const storage = { getItem: (key) => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
@@ -356,7 +366,9 @@ test('Studio supports mechanical_assembly without gear-only assumptions and rese
   assert.ok(script.includes('project.derived?.components || project.components || []'));
   assert.ok(script.includes("function resetWorkspaceSelection()"));
   assert.ok(script.includes("tooltip.hidden = true"));
-  assert.match(script, /resetWorkspaceSelection\(\);\s*project = result;\s*await refreshProjectList\(\);\s*if \(disposed\) return;\s*fill\(\)/);
+  assert.match(script, /required\('components'\)\.innerHTML = gearComponentMarkup;\s*required\('vehicle-editor'\)/);
+  assert.match(script, /requirementInput\.placeholder = project\.family === 'electric_vehicle'/);
+  assert.match(script, /project = result;\s*await refreshProjectList\(\);\s*if \(disposed \|\| sequence !== projectStateSequence\) return;\s*fill\(\)/);
 });
 
 test('Studio EV subsystems and explode offsets match automotive hyphenated component IDs', async () => {
@@ -366,4 +378,35 @@ test('Studio EV subsystems and explode offsets match automotive hyphenated compo
   assert.ok(script.includes("'brake-disc-front-left'"));
   assert.ok(script.includes("'tire-front-left'"));
   assert.ok(!script.includes("battery_pack:"));
+});
+
+test('design creation page uses registered families, reviewable interpretation, and named persistent projects', async () => {
+  const page = await readFile(new URL('../apps/web/app/designs/new/page.tsx', import.meta.url), 'utf8');
+  const header = await readFile(new URL('../apps/web/app/components/ProductHeader.tsx', import.meta.url), 'utf8');
+  const layout = await readFile(new URL('../apps/web/app/layout.tsx', import.meta.url), 'utf8');
+  assert.match(page, /\/orchestrate\/interpret/);
+  assert.match(page, /\/specifications\/propose/);
+  assert.match(page, /\/projects/);
+  assert.match(page, /\/project\/vehicle\/generate/);
+  assert.match(page, /\/project\/mechanical/);
+  assert.match(page, /Resolve the missing or invalid requirements/);
+  assert.match(page, /Clarification required/);
+  assert.match(page, /Create reviewed project and open Studio/);
+  assert.match(page, /Create with validated family defaults/);
+  assert.match(page, /No missing value will be filled silently/);
+  assert.match(page, /Use a project ID with 2–80/);
+  assert.match(header, /AEROLITH/);
+  assert.match(layout, /title: 'AEROLITH/);
+});
+
+test('geometry requests receive an AbortSignal and stale artifact results are project-bound', async () => {
+  const [loader, script] = await Promise.all([
+    readFile(new URL('../public/mesh-loader.js', import.meta.url), 'utf8'),
+    readFile(new URL('../public/app.js', import.meta.url), 'utf8'),
+  ]);
+  assert.match(loader, /signal\s*\}\);/);
+  assert.match(loader, /while \(!signal\?\.aborted && cursor < components\.length\)/);
+  assert.match(script, /geometryAbortController\?\.abort\(\)/);
+  assert.match(script, /sequence !== projectStateSequence/);
+  assert.match(script, /project\?\.id !== projectId/);
 });

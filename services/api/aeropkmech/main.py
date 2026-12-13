@@ -407,7 +407,7 @@ def design_families():
     return {
         "families": [item.__dict__ for item in list_families()],
         "planned_areas": list(PLANNED_FAMILY_AREAS),
-        "persistence": "single local project; initialization replaces the active state while retaining its revision history",
+        "persistence": "Named local projects are saved independently and can be reopened from the Studio project switcher.",
     }
 
 

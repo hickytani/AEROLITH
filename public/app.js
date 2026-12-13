@@ -17,6 +17,8 @@ let meshes = {};
 let sceneHelpers = [];
 let selectedId = null;
 let buildSequence = 0;
+let geometryAbortController = null;
+let projectStateSequence = 0;
 let applying = false;
 let disposed = false;
 const studioAbort = new AbortController();
@@ -242,6 +244,7 @@ function init() {
 function disposeStudio({ keepLifecycle = false } = {}) {
   disposed = true;
   studioAbort.abort();
+  geometryAbortController?.abort();
   buildSequence += 1;
   resizeObserver?.disconnect();
   renderer?.setAnimationLoop(null);
@@ -796,6 +799,8 @@ async function build() {
   if (!project || !scene) return;
   const revision = project.revision;
   const sequence = ++buildSequence;
+  geometryAbortController?.abort();
+  geometryAbortController = new AbortController();
   disposeMeshes();
   const parts = project.derived?.components || project.components || [];
   let refreshingStale = false;
@@ -805,6 +810,7 @@ async function build() {
   const errors = [];
   const outcomes = await loadComponentSet(parts, revision, {
     api,
+    signal: geometryAbortController.signal,
     onGeometry(component, geometry) {
       if (sequence !== buildSequence || project.revision !== revision) { geometry.dispose(); return; }
       const material = new THREE.MeshStandardMaterial({
@@ -828,6 +834,7 @@ async function build() {
     },
     onError(component, error) {
       if (sequence !== buildSequence || project.revision !== revision) return;
+      if (geometryAbortController?.signal.aborted || error?.name === 'AbortError') return;
       if (error instanceof MeshLoadError && error.stale) {
         refreshingStale = true;
         console.warn(`Stale ${component.id} geometry response for revision ${revision}; API is at revision ${error.currentRevision}.`);
@@ -1281,6 +1288,14 @@ function resetWorkspaceSelection() {
 function fill() {
   if (!project) return;
   if (gearComponentMarkup === null) gearComponentMarkup = required('components').innerHTML;
+  const requirementInput = byId('request-text');
+  if (requirementInput) {
+    requirementInput.placeholder = project.family === 'electric_vehicle'
+      ? 'Describe an electric vehicle package with seating capacity, overall length and width, and target range…'
+      : project.family === 'mechanical_assembly'
+        ? 'Describe a shaft and pillow-block assembly with shaft diameter and length, baseplate size, torque, radial load and speed…'
+        : 'Describe an external spur gear pair with tooth counts, module, face width, input torque and speed…';
+  }
   const errEl = byId('error');
   if (errEl) errEl.textContent = '';
   const requirements = project.requirements;
@@ -1490,6 +1505,9 @@ function fill() {
     renderComponentEditor(selectedId);
     return;
   }
+  // Mechanical and EV families replace the shared component list. Restore the
+  // gear controls before touching their family-specific descendants on a switch.
+  required('components').innerHTML = gearComponentMarkup;
   required('vehicle-editor').hidden=true;
   for (const id of ['pinion','gear','module','pressure-angle','width','torque','speed','apply']) { const el=byId(id); if (el) {el.hidden=false;if(el.tagName==='INPUT') el.parentElement.hidden=false;} }
   for (const rowId of ['row-tangential-load', 'row-pinion-stress', 'row-gear-stress']) {
@@ -1525,8 +1543,6 @@ function fill() {
   required('gear-label').textContent = `OUTPUT · ${derived.gear_ratio.toFixed(2)}:1`;
   required('assumptions').textContent = project.assumptions.join(' ');
   required('error').textContent = '';
-  required('components').innerHTML = gearComponentMarkup;
-
   const details = required('calculation-details');
   details.replaceChildren();
   const provenance = project.calculations?.provenance;
@@ -1556,11 +1572,12 @@ function fill() {
 
 async function loadArtifacts(revision) {
   if (disposed) return;
+  const projectId = project?.id;
   try {
     let data = await request('/artifacts');
-    if (disposed) return;
+    if (disposed || project?.id !== projectId || project?.revision !== revision) return;
     if (data.current_revision !== revision && project?.revision === revision) data = await request('/artifacts');
-    if (disposed || project?.revision !== revision || data.current_revision !== revision) return;
+    if (disposed || project?.id !== projectId || project?.revision !== revision || data.current_revision !== revision) return;
     const container = required('artifact-list');
     container.replaceChildren();
     required('artifact-revision').textContent = `INDEX REVISION ${data.current_revision}`;
@@ -1576,7 +1593,7 @@ async function loadArtifacts(revision) {
       container.append(link);
     }
   } catch (error) {
-    if (disposed) return;
+    if (disposed || project?.id !== projectId || project?.revision !== revision) return;
     required('artifact-revision').textContent = 'ARTIFACT INDEX UNAVAILABLE';
     required('artifact-list').replaceChildren(textElement('p', error.message, 'error'));
   }
@@ -2003,6 +2020,8 @@ let _pendingAction = null;
   const switcher = byId('project-switcher');
   const newBtn = byId('new-project-btn');
   if (!switcher) return;
+  let activationController = null;
+  let creatingProject = false;
 
   async function refreshProjectList() {
     try {
@@ -2027,15 +2046,24 @@ let _pendingAction = null;
   if (disposed) return;
 
   switcher.addEventListener('change', async () => {
-    if (disposed) return;
+    if (disposed || creatingProject) return;
     const pid = switcher.value;
     if (!pid) return;
+    const sequence = ++projectStateSequence;
+    activationController?.abort();
+    activationController = new AbortController();
+    const requestSignal = activationController.signal;
+    switcher.disabled = true;
+    resetWorkspaceSelection();
+    geometryAbortController?.abort();
+    disposeMeshes();
+    setLoading(`Opening project ${pid}…`);
+    setGeometryStatus('loading', `OPENING ${pid.toUpperCase()}`);
     const errBox = byId('error');
     if (errBox) errBox.textContent = '';
     try {
-      const result = await request(`/projects/${encodeURIComponent(pid)}/activate`, { method: 'POST' });
-      if (disposed) return;
-      resetWorkspaceSelection();
+      const result = await request(`/projects/${encodeURIComponent(pid)}/activate`, { method: 'POST', signal: requestSignal });
+      if (disposed || sequence !== projectStateSequence) return;
       project = result;
       fill();
       build();
@@ -2044,17 +2072,33 @@ let _pendingAction = null;
       sessionStorage.removeItem('aerolith_session_id');
       window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: pid } }));
     } catch (err) {
-      if (!disposed) byId('error').textContent = `Could not activate project: ${err.message}`;
+      if (disposed || sequence !== projectStateSequence || requestSignal.aborted) return;
+      byId('error').textContent = `Could not activate project: ${err.message}`;
+      try {
+        const current = await request('/project');
+        if (disposed || sequence !== projectStateSequence) return;
+        project = current;
+        fill(); build(); loadArtifacts(project.revision);
+      } catch (refreshError) {
+        if (!disposed && sequence === projectStateSequence) setLoading(`Could not reload the active project: ${refreshError.message}`, true);
+      }
+    } finally {
+      if (!disposed && sequence === projectStateSequence) switcher.disabled = false;
     }
   }, { signal });
 
   if (newBtn) {
     newBtn.addEventListener('click', async () => {
-      if (disposed) return;
+      if (disposed || creatingProject) return;
       const name = prompt('Project ID (letters, digits, underscores):');
       if (!name) return;
       const familyId = prompt('Family (spur_gear_pair | mechanical_assembly | electric_vehicle):', 'spur_gear_pair');
       if (!familyId) return;
+      creatingProject = true;
+      switcher.disabled = true;
+      newBtn.disabled = true;
+      const sequence = ++projectStateSequence;
+      activationController?.abort();
       const errBox = byId('error');
       if (errBox) errBox.textContent = '';
       try {
@@ -2063,18 +2107,21 @@ let _pendingAction = null;
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ project_id: name.trim(), family_id: familyId.trim() }),
         });
-        if (disposed) return;
+        if (disposed || sequence !== projectStateSequence) return;
         resetWorkspaceSelection();
         project = result;
         await refreshProjectList();
-        if (disposed) return;
+        if (disposed || sequence !== projectStateSequence) return;
         fill();
         build();
         loadArtifacts(project.revision);
         sessionStorage.removeItem('aerolith_session_id');
         window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: project.id } }));
       } catch (err) {
-        if (!disposed) byId('error').textContent = `Could not create project: ${err.message}`;
+        if (!disposed && sequence === projectStateSequence) byId('error').textContent = `Could not create project: ${err.message}`;
+      } finally {
+        creatingProject = false;
+        if (!disposed && sequence === projectStateSequence) { switcher.disabled = false; newBtn.disabled = false; }
       }
     }, { signal });
   }

@@ -285,32 +285,45 @@ def _handle_modification_request(text: str, intent: IntentClassification, design
             )
 
     elif family_id == "electric_vehicle":
-        orch = orchestrate_prompt(text, explicit_family="electric_vehicle")
-        if orch.extracted_parameters and not orch.contradictions:
+        proposal = propose_parameter_edit(text, design)
+        if proposal.matched and proposal.can_commit and proposal.parameter_name and proposal.proposed_value is not None:
+            changes = {proposal.parameter_name: proposal.proposed_value}
             tool_calls.append(AssistantToolCall(
                 tool_name="propose_parameter_edit",
                 permission="mutating",
                 status="pending_confirmation",
-                summary=f"Proposed EV changes: {list(orch.extracted_parameters.keys())}",
+                summary=f"Proposed: {proposal.parameter_name} → {proposal.proposed_value} {proposal.unit or ''}",
             ))
             return AssistantResponse(
                 reply=(
-                    f"**Proposed EV update** for `{design.id}` (rev {revision}): "
-                    f"`{orch.extracted_parameters}`. **Confirm to apply and regenerate.**"
+                    f"**Proposed EV change** for `{design.id}` (rev {revision}): "
+                    f"**{proposal.parameter_name}** → **{proposal.proposed_value} {proposal.unit or ''}** "
+                    f"(was: {proposal.old_value}). {proposal.explanation} "
+                    f"Affected components and dependencies: {', '.join(proposal.affected_components)}. "
+                    f"**Confirm to apply and regenerate the validated geometry.**"
                 ),
                 family_id=family_id,
                 revision=revision,
                 intent="modification_request",
                 intent_confidence=intent.confidence,
                 tool_calls=tool_calls,
-                data={"extracted_parameters": orch.extracted_parameters},
+                data={"edit_proposal": proposal.model_dump(mode="json")},
                 pending_action=PendingAction(
                     action_type="update_vehicle_parameters",
-                    description=f"Apply EV updates: {orch.extracted_parameters}",
-                    parameters=orch.extracted_parameters,
+                    description=f"Set {proposal.parameter_name} from {proposal.old_value} to {proposal.proposed_value} {proposal.unit or ''}; affects {', '.join(proposal.affected_components)}",
+                    parameters=changes,
                     expected_revision=revision,
                 ),
                 requires_confirmation=True,
+            )
+        if proposal.matched and not proposal.can_commit:
+            return AssistantResponse(
+                reply=f"I recognized a change to **{proposal.parameter_name}**, but validation failed: {proposal.validation_error or proposal.explanation}",
+                family_id=family_id,
+                revision=revision,
+                intent="modification_request",
+                intent_confidence=intent.confidence,
+                data={"edit_proposal": proposal.model_dump(mode="json")},
             )
 
     # Fallback: couldn't parse a specific modification

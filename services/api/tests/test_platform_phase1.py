@@ -8,6 +8,7 @@ Integration tests for Phase 1-4 platform features:
 """
 import pytest
 from fastapi.testclient import TestClient
+from uuid import uuid4
 
 
 @pytest.fixture(scope="module")
@@ -95,7 +96,7 @@ class TestProjects:
     def test_create_mechanical_project(self, client):
         # ProjectCreateRequest: project_id (str) + family_id (str)
         r = client.post("/api/v1/projects",
-                        json={"project_id": "integ_test_mech_01", "family_id": "mechanical_assembly"})
+                        json={"project_id": f"integ-test-mech-{uuid4().hex[:12]}", "family_id": "mechanical_assembly"})
         assert r.status_code in (200, 201)
         data = r.json()
         # Response is the full design serialised; must report its family

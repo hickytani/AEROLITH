@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import './experiences.css';
 
 export const metadata: Metadata = {
-  title: 'AeroPKmech Studio · Gear study',
-  description: 'Revision-aware, evidence-grounded spur gear design study.',
+  title: 'AEROLITH · Engineering Studio',
+  description: 'Revision-aware engineering design workspace for supported mechanical systems.',
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

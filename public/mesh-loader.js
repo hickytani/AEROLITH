@@ -65,11 +65,14 @@ export function validateMeshGeometry(geometry, componentId) {
   return geometry;
 }
 
-export async function loadComponentMesh({ componentId, revision, fetchImpl = fetch, api = '/api/v1' }) {
+export async function loadComponentMesh({ componentId, revision, fetchImpl = fetch, api = '/api/v1', signal }) {
   let response;
   try {
-    response = await fetchImpl(`${api}/geometry/${encodeURIComponent(componentId)}.stl?revision=${revision}`, { cache: 'no-store' });
+    response = await fetchImpl(`${api}/geometry/${encodeURIComponent(componentId)}.stl?revision=${revision}`, { cache: 'no-store', signal });
   } catch (error) {
+    if (signal?.aborted || error?.name === 'AbortError') {
+      throw new DOMException('Geometry request was superseded by a newer project or revision.', 'AbortError');
+    }
     throw new MeshLoadError(`${componentId} mesh request could not reach the API: ${error.message}`, { componentId });
   }
 
@@ -133,16 +136,16 @@ export async function loadComponentMesh({ componentId, revision, fetchImpl = fet
   return geometry;
 }
 
-export async function loadComponentSet(components, revision, { api = '/api/v1', fetchImpl = fetch, onGeometry, onError } = {}) {
+export async function loadComponentSet(components, revision, { api = '/api/v1', fetchImpl = fetch, onGeometry, onError, signal } = {}) {
   const outcomes = new Array(components.length);
   let cursor = 0;
   async function worker() {
-    while (cursor < components.length) {
+    while (!signal?.aborted && cursor < components.length) {
       const index = cursor++;
       const component = components[index];
     let geometry;
     try {
-      geometry = await loadComponentMesh({ componentId: component.id, revision, fetchImpl, api });
+      geometry = await loadComponentMesh({ componentId: component.id, revision, fetchImpl, api, signal });
     } catch (error) {
       onError?.(component, error);
         outcomes[index] = false;
