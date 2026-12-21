@@ -28,7 +28,7 @@ For an ordinary external pair with pinion tooth count `z1`, driven tooth count `
 - Involute base diameter: `d_b = d cos α`, where `α` is the reference pressure angle (MIT and NASA references 6 and 7). The CAD flank is interpolated from 17 exact samples of the circle involute parameterization `x = r_b(cos t + t sin t)`, `y = r_b(sin t − t cos t)`. For the ordinary unshifted assumption, pitch-circle half tooth thickness is `π/(2z)`.
 - Torque conversion: `1 N·mm = 0.001 N·m` because `1 mm = 0.001 m` (NIST reference 5).
 - Tangential transmitted load at pitch circle: `F_t = 2000 · T1 / d1` (N, with input torque `T1` in N·m and pinion pitch diameter `d1` in mm).
-- Lewis bending stress: `σ_b = F_t / (b · m · Y)` (MPa, with face width `b` in mm, module `m` in mm, and dimensionless form factor `Y` interpolated from Shigley Table 14-2 for 20° full-depth teeth, scaled by `tan(α)/tan(20°)` if `α ≠ 20°`). Assumptions: single-tooth tip load, dynamic factor `K_v = 1.0`, application factor `K_a = 1.0`, no stress concentration factor, and no material allowable comparison. This is a simplified educational estimate, not an AGMA or ISO gear rating.
+- Lewis bending stress: `σ_b = F_t / (b · m · Y)` (MPa, with face width `b` in mm, module `m` in mm, and dimensionless form factor `Y` interpolated from Shigley Table 14-2 for 20° full-depth teeth with `z >= 12`; non-20° angles return `None` rather than applying unsupported scaling). Assumptions: single-tooth tip load, dynamic factor `K_v = 1.0`, application factor `K_a = 1.0`, no stress concentration factor, and no material allowable comparison. This is a simplified educational estimate, not an AGMA or ISO gear rating.
 
 The CAD generator interpolates one spline edge through 17 exact samples (16 intervals) per involute flank, uses addendum `m` and dedendum `1.25m`, and connects each active flank start to the root circle with a straight radial connector. That connector is not a cutter-generated trochoid. The geometry assumes no profile shift and zero nominal backlash. The nominal addendum diameter need not equal the axis-aligned CAD bounds because the sampled tooth profile is phase-dependent. Actual spline edges are sampled and checked against the polar involute relation; this verifies implementation geometry only. Nominal center distance does not prove contact or interference-free operation.
 
@@ -54,8 +54,8 @@ For the default spur gear pair (`z1 = 18`, `z2 = 54`, `m = 2.0 mm`, `b = 12.0 mm
 | Tangential transmitted load `F_t` | `2000 · T1 / d1` | `444.444 N` (`4000/9 N`) |
 | Pinion Lewis form factor `Y1` | Shigley Table 14-2 (`z = 18`) | `0.3090` |
 | Gear Lewis form factor `Y2` | Linear interpolation between `z=50` (0.409) and `z=60` (0.422) for `z=54` | `0.4142` |
-| Pinion Lewis bending stress `σ_b1` | `F_t / (b · m · Y1)` = `444.444 / (12 · 2 · 0.3090)` | `59.925 MPa` (approx. `59.9 MPa`) |
-| Gear Lewis bending stress `σ_b2` | `F_t / (b · m · Y2)` = `444.444 / (12 · 2 · 0.4142)` | `44.708 MPa` (approx. `44.7 MPa`) |
+| Pinion Lewis bending stress `σ_b1` | `(4000/9) / (12 · 2 · 0.3090)` | `59.930481 MPa` |
+| Gear Lewis bending stress `σ_b2` | `(4000/9) / (12 · 2 · 0.4142)` | `44.709122 MPa` |
 
 The unit test `test_lewis_bending_stress_reference_calculation` validates these exact figures against `derive(default_design())` and confirms that pinion bending stress exceeds gear bending stress because `Y1 < Y2`.
 

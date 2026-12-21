@@ -193,8 +193,8 @@ class NoModelProvider:
 def _extract_length_mm(text: str, label_pattern: str) -> tuple[float | None, list[float], list[str], str | None]:
     """Normalize explicit module/width lengths to mm while retaining source text."""
     expressions = [
-        re.compile(rf"{label_pattern}\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*([a-zA-Z]+)\b", re.IGNORECASE),
-        re.compile(rf"(\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s*(?:of\s+)?{label_pattern}\b", re.IGNORECASE),
+        re.compile(rf"{label_pattern}\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)\b", re.IGNORECASE),
+        re.compile(rf"(-?\d+(?:\.\d+)?)\s*([a-zA-Z]+)\s*(?:of\s+)?{label_pattern}\b", re.IGNORECASE),
     ]
     matches = []
     seen_spans = set()
@@ -248,12 +248,14 @@ def extract_local(text: str) -> Extraction:
 
     tooth_patterns = {
         "pinion_teeth": [
-            r"(?:pinion|driver)\s*(?:of|with|has)?\s*(?:teeth|tooth)?\s*(?:=|:|is|of)?\s*(\d+)[-\s]*(?:teeth|tooth)?\b",
-            r"(\d+)[-\s]*(?:teeth|tooth)?\s*(?:on\s+(?:the\s+)?|for\s+(?:the\s+)?|in\s+(?:the\s+)?)?\s*(?:pinion|driver)\b",
+            r"(?:pinion|driver)\s*(?:of|with|has)?\s*(?:teeth|tooth)?\s*(?:=|:|is|of)?\s*(-?\d+)[-\s]*(?:teeth|tooth)?\b",
+            r"(-?\d+)[-\s]*(?:teeth|tooth)?\s*(?:on\s+(?:the\s+)?|for\s+(?:the\s+)?|in\s+(?:the\s+)?)?\s*(?:pinion|driver)\b",
+            r"\bz_?1\s*(?:=|:|is)?\s*(-?\d+)\b",
         ],
         "gear_teeth": [
-            r"(?:driven\s+)?gear\s*(?:of|with|has)?\s*(?:teeth|tooth)?\s*(?:=|:|is|of)?\s*(\d+)[-\s]*(?:teeth|tooth)?\b",
-            r"(\d+)[-\s]*(?:teeth|tooth)?\s*(?:on\s+(?:the\s+)?|for\s+(?:the\s+)?|in\s+(?:the\s+)?)?\s*(?:driven\s+)?gear\b",
+            r"(?:driven\s+)?gear\s*(?:of|with|has)?\s*(?:teeth|tooth)?\s*(?:=|:|is|of)?\s*(-?\d+)[-\s]*(?:teeth|tooth)?\b",
+            r"(-?\d+)[-\s]*(?:teeth|tooth)?\s*(?:on\s+(?:the\s+)?|for\s+(?:the\s+)?|in\s+(?:the\s+)?)?\s*(?:driven\s+)?gear\b",
+            r"\bz_?2\s*(?:=|:|is)?\s*(-?\d+)\b",
         ],
     }
     for key, patterns in tooth_patterns.items():
@@ -271,10 +273,10 @@ def extract_local(text: str) -> Extraction:
             fields[key] = None
 
     patterns = {
-        "gear_ratio": (r"(?:gear\s+)?ratio\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(?::\s*1)?\b", float),
-        "input_torque_Nm": (r"(?:(?:input\s+)?torque\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(N\s*mm|N\s*[·.*]?\s*m|Nm)\b|(\d+(?:\.\d+)?)\s*(N\s*mm|N\s*[·.*]?\s*m|Nm)\s*(?:of\s+)?(?:input\s+)?torque\b)", None),
-        "input_speed_rpm": (r"(?:(?:input\s+)?speed\s*(?:of|is|=|:)?|\bat)?\s*(\d+(?:\.\d+)?)\s*rpm\b", float),
-        "pressure_angle_deg": (r"pressure\s+angle\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)?(?!\w)(?!\s*(?:mm|radians?|rad)\b)", float),
+        "gear_ratio": (r"(?:gear\s+)?ratio\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(?::\s*1)?\b", float),
+        "input_torque_Nm": (r"(?:(?:input\s+)?torque\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(kN\s*[·.*]?\s*m|N\s*mm|N\s*[·.*]?\s*m|Nm)\b|(-?\d+(?:\.\d+)?)\s*(kN\s*[·.*]?\s*m|N\s*mm|N\s*[·.*]?\s*m|Nm)\s*(?:of\s+)?(?:input\s+)?torque\b)", None),
+        "input_speed_rpm": (r"(?:(?:input\s+)?speed\s*(?:of|is|=|:)?|\bat)?\s*(-?\d+(?:\.\d+)?)\s*(rpm|rev/min|rad/s)\b", None),
+        "pressure_angle_deg": (r"pressure\s+angle\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(?:degrees?|deg|°)?(?!\w)(?!\s*(?:mm|radians?|rad)\b)", float),
     }
     for key, (pattern, convert) in patterns.items():
         matches = list(re.finditer(pattern, text, flags=re.IGNORECASE))
@@ -288,6 +290,9 @@ def extract_local(text: str) -> Extraction:
                     raw_unit = match.group(2) or match.group(4)
                     val = float(raw_val)
                     val, _, _ = convert_quantity(val, raw_unit, "torque")
+                    parsed.append(val)
+                elif key == "input_speed_rpm":
+                    val, _, _ = convert_quantity(float(match.group(1)), match.group(2), "rotational_speed")
                     parsed.append(val)
                 else:
                     parsed.append(convert(match.group(1)))
@@ -381,7 +386,7 @@ _GEAR_PAIR_INTENT = re.compile(r"\bspur[ -]gear(?:s)?\b|\bgear pair\b", re.IGNOR
 _VEHICLE_INTENT = re.compile(r"\b(car|vehicle|automotive|sports? car|sportscar|SUV)\b", re.IGNORECASE)
 _ELECTRIC_INTENT = re.compile(r"\b(electric|EV|battery[ -]electric)\b", re.IGNORECASE)
 _UNSUPPORTED_SCOPE = re.compile(
-    r"\b(vehicle|car|truck|motorcycle|bicycle|aircraft|airplane|aircraft|uav|drone|rocket|spacecraft|robot|robotics|wing|gearbox|transmission|bearing|shaft|motor|battery|brake|suspension)\b",
+    r"\b(vehicle|car|truck|motorcycle|bicycle|aircraft|airplane|uav|drone|rocket|spacecraft|robot|robotics|wing|gearbox|transmission|bearing|shaft(?!\s+bore\b)|motor|battery|brake|suspension|helical|bevel|worm|planetary|hypoid|herringbone)\b",
     re.IGNORECASE,
 )
 
@@ -913,19 +918,23 @@ def propose_parameter_edit(text: str, design: Any) -> ParameterEditProposal:
     from .automotive import VEHICLE_EDITABLE_PARAMETERS, propagate_vehicle_edits
 
     ev_patterns = [
-        ("wheelbase_mm", r"wheelbase\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 1000.0, 8000.0),
-        ("overall_length_mm", r"(?:overall\s+)?length\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)\b", "mm", 1500.0, 12000.0),
-        ("overall_width_mm", r"(?:overall\s+)?width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)\b", "mm", 800.0, 4000.0),
-        ("front_track_mm", r"front\s+track\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 800.0, 3000.0),
-        ("rear_track_mm", r"rear\s+track\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 800.0, 3000.0),
-        ("body_height_mm", r"(?:body\s+)?height\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 900.0, 3000.0),
-        ("ground_clearance_mm", r"ground\s+clearance\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 50.0, 500.0),
-        ("tire_outer_diameter_mm", r"(?:tire|wheel)\s*(?:outer\s+)?diameter\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 300.0, 1500.0),
-        ("tire_width_mm", r"tire\s+width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 100.0, 600.0),
+        ("battery_pack_length_mm", r"battery\s+pack\s+length\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 300.0, 4000.0),
+        ("battery_pack_width_mm", r"battery\s+pack\s+width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 300.0, 2200.0),
+        ("battery_pack_height_mm", r"battery\s+pack\s+height\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 60.0, 600.0),
+        ("brake_rotor_diameter_mm", r"brake\s+(?:rotor|disc)\s*(?:diameter)?\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 160.0, 500.0),
         ("frame_rail_width_mm", r"frame\s+rail\s+width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 20.0, 300.0),
         ("frame_rail_height_mm", r"frame\s+rail\s+height\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 20.0, 400.0),
         ("body_width_mm", r"body\s+width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 800.0, 4000.0),
         ("body_length_mm", r"body\s+length\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 1000.0, 12000.0),
+        ("body_height_mm", r"(?:body\s+)?height\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 900.0, 3000.0),
+        ("wheelbase_mm", r"wheelbase\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 1000.0, 8000.0),
+        ("front_track_mm", r"front\s+track\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 800.0, 3000.0),
+        ("rear_track_mm", r"rear\s+track\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 800.0, 3000.0),
+        ("ground_clearance_mm", r"ground\s+clearance\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 50.0, 500.0),
+        ("tire_outer_diameter_mm", r"(?:tire|wheel)\s*(?:outer\s+)?diameter\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 300.0, 1500.0),
+        ("tire_width_mm", r"tire\s+width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)?\b", "mm", 100.0, 600.0),
+        ("overall_length_mm", r"(?<!battery pack )(?<!body )(?:overall\s+)?length\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)\b", "mm", 1500.0, 12000.0),
+        ("overall_width_mm", r"(?<!battery pack )(?<!body )(?<!tire )(?<!frame rail )(?:overall\s+)?width\s*(?:to|=|is)?\s*(\d+(?:\.\d+)?)\s*(mm|m)\b", "mm", 800.0, 4000.0),
     ]
 
     rel_match = re.search(r"(increase|decrease|add|subtract|move)\s+([a-zA-Z\s]+?)\s+(?:by\s+)?([+-]?\d+(?:\.\d+)?)\s*(mm|m)?\b", text, re.IGNORECASE)

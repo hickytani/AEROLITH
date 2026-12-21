@@ -401,6 +401,9 @@ test('design creation page uses registered families, reviewable interpretation, 
   assert.match(page, /\/projects/);
   assert.match(page, /\/project\/vehicle\/generate/);
   assert.match(page, /\/project\/mechanical/);
+  assert.match(page, /source_prompt: review\.text/);
+  assert.match(page, /DOCUMENTED DEFAULT/);
+  assert.match(page, /Mechanical family defaults and omissions/);
   assert.match(page, /Resolve the missing or invalid requirements/);
   assert.match(page, /Clarification required/);
   assert.match(page, /Create reviewed project and open Studio/);

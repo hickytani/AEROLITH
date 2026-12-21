@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import io
 import json
 from threading import Thread
@@ -95,6 +96,10 @@ def test_gear_deliverables_zip_contains_reopened_geometry_and_revision_manifest(
         assert manifest["validation_status"] == "PASSED"
         assert all(item["revision"] == design.revision for item in manifest["files"])
         assert all(item["validation"]["valid"] for item in manifest["files"] if item["path"].endswith((".step", ".stl")))
+        assert all(
+            item["sha256"] == hashlib.sha256(archive.read(item["path"])).hexdigest()
+            for item in manifest["files"]
+        )
         assert archive.read("assembly.step").startswith(b"ISO-10303-21;")
         assert archive.read("drawing.pdf").startswith(b"%PDF-")
 

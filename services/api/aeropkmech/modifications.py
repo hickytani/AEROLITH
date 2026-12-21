@@ -211,7 +211,12 @@ def preview_component_edit(
     for key, val in canonical_edits.items():
         if key not in {"pinion_teeth", "gear_teeth"}:
             setattr(candidate.requirements, key, val)
+        candidate.requirement_sources[key] = "user-provided"
+        candidate.requirement_evidence.pop(key, None)
     candidate.requirements.gear_ratio = candidate.components[1].teeth / candidate.components[0].teeth
+    if {"pinion_teeth", "gear_teeth"}.intersection(canonical_edits):
+        candidate.requirement_sources["gear_ratio"] = "derived"
+        candidate.requirement_evidence.pop("gear_ratio", None)
 
     # Test candidate validation
     try:

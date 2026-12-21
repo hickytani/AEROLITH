@@ -122,6 +122,11 @@ def _component_reference_shape(design, component_id: str):
     return cad.gear_placement_transforms(design)[component_id].apply(solid)
 
 
+def _build_assembly_evidence(design):
+    with _CAD_EXPORT_LOCK:
+        return build_assembly_evidence(design)
+
+
 def _require_requested_revision(design, expected_revision: int | None) -> None:
     if expected_revision is not None and expected_revision != design.revision:
         raise HTTPException(
@@ -156,7 +161,7 @@ def response(design: Design | VehicleDesign, assembly_evidence=None) -> dict:
     verification = {key: item.model_dump(mode="json") if hasattr(item, "model_dump") else item for key, item in family.verify(design).items()}
     result = {**design.model_dump(mode="json"), "derived": family.calculate(design), "verification": verification,
               "assembly_verification": assembly_evidence if assembly_evidence is not None else (
-                  build_assembly_evidence(design) if design.family in {"spur_gear_pair", "electric_vehicle", "mechanical_assembly"}
+                  _build_assembly_evidence(design) if design.family in {"spur_gear_pair", "electric_vehicle", "mechanical_assembly"}
                   else {"family_id": design.family, "revision": design.revision, "overall_state": "PARTIAL", "checks": []}
               )}
     if design.family == "spur_gear_pair":
@@ -566,6 +571,8 @@ def get_historical_revision(revision: int):
             if raw.get("family") == "electric_vehicle":
                 from .automotive import VehicleDesign
                 hist_design = VehicleDesign.model_validate(raw)
+            elif raw.get("family") == "mechanical_assembly":
+                hist_design = mech_domain.MechanicalDesign.model_validate(raw)
             else:
                 hist_design = Design.model_validate(raw)
             return response(hist_design)
@@ -603,13 +610,19 @@ def restore_historical_revision(revision: int, request: RestoreRevisionRequest |
     if historical_raw.get("family") == "electric_vehicle":
         from .automotive import VehicleDesign
         candidate = VehicleDesign.model_validate(historical_raw)
+    elif historical_raw.get("family") == "mechanical_assembly":
+        candidate = mech_domain.MechanicalDesign.model_validate(historical_raw)
     else:
         candidate = Design.model_validate(historical_raw)
     candidate.revision = new_revision
     candidate.history = new_history
     candidate.updated_at = datetime.now(timezone.utc).isoformat()
-    candidate.parameter_quantities = {}
-    candidate.parameter_records = {}
+    # Gear and EV snapshots carry quantity provenance that must be rebuilt
+    # from the restored requirements. MechanicalDesign has neither field.
+    if hasattr(candidate, "parameter_quantities"):
+        candidate.parameter_quantities = {}
+    if hasattr(candidate, "parameter_records"):
+        candidate.parameter_records = {}
 
     family = get_family(candidate.family, candidate.schema_version)
     family.validate_state(candidate)
@@ -644,7 +657,8 @@ def gear_experiment(parameters: GearExperimentRequest):
 def edit_project(edit: EditRequest):
     current = store.load()
     if current.family != "spur_gear_pair":
-        raise HTTPException(status_code=422, detail="This project belongs to the electric_vehicle family. Submit reviewed EV parameters to /api/v1/project/vehicle/generate.")
+        endpoint = "/api/v1/project/mechanical" if current.family == "mechanical_assembly" else "/api/v1/project/vehicle/generate"
+        raise HTTPException(status_code=422, detail=f"This project belongs to the {current.family} family. Submit reviewed parameters to {endpoint}.")
     values = edit.model_dump(exclude_none=True)
     expected_revision = values.pop("expected_revision", None)
     source_prompt = values.pop("source_prompt", None)
@@ -701,7 +715,7 @@ def edit_project(edit: EditRequest):
         # Generate and verify the full candidate geometry before persistence. If
         # profile construction or a geometry-backed check fails, the old revision
         # and its artifacts remain canonical.
-        assembly_evidence = build_assembly_evidence(candidate)
+        assembly_evidence = _build_assembly_evidence(candidate)
     except (ValueError, ValidationError) as exc:
         raise HTTPException(status_code=422, detail=str(exc))
     save_candidate_at_revision(candidate, current.revision)
@@ -853,7 +867,7 @@ def apply_component_modification(request: ComponentEditApplyRequest):
         candidate.updated_at = datetime.now(timezone.utc).isoformat()
         try:
             candidate = mech_domain.MechanicalDesign.model_validate(candidate.model_dump(mode="json"))
-            assembly_evidence = build_assembly_evidence(candidate)
+            assembly_evidence = _build_assembly_evidence(candidate)
         except (ValueError, ValidationError) as exc:
             raise HTTPException(status_code=422, detail=f"Geometry validation failed: {exc}") from exc
         except Exception as exc:
@@ -882,7 +896,7 @@ def apply_component_modification(request: ComponentEditApplyRequest):
 
         try:
             candidate = Design.model_validate(candidate.model_dump(mode="json"))
-            assembly_evidence = build_assembly_evidence(candidate)
+            assembly_evidence = _build_assembly_evidence(candidate)
         except (ValueError, ValidationError) as exc:
             raise HTTPException(status_code=422, detail=f"Geometry validation failed: {exc}") from exc
         except Exception as exc:
@@ -1341,6 +1355,7 @@ def project_deliverables_export(expected_revision: int | None = Query(default=No
                         "path": relative_name,
                         "format": path.suffix.lstrip("."),
                         "size_bytes": path.stat().st_size,
+                        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                         "revision": design.revision,
                         "validation": validation,
                     })
@@ -1700,6 +1715,7 @@ class ProjectCreateRequest(BaseModel):
 class MechanicalEditRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     expected_revision: int = Field(ge=1)
+    source_prompt: str | None = Field(default=None, max_length=4000)
     material_id: str | None = None
     baseplate_length_mm: float | None = Field(default=None, ge=80.0, le=1000.0)
     baseplate_width_mm: float | None = Field(default=None, ge=50.0, le=600.0)
@@ -1715,6 +1731,7 @@ class MechanicalEditRequest(BaseModel):
     radial_load_N: float | None = Field(default=None, ge=0.0, le=500000.0)
     speed_rpm: float | None = Field(default=None, gt=0.0, le=30000.0)
     bearing_dynamic_load_C_kN: float | None = Field(default=None, gt=0.0, le=1000.0)
+    bearing_static_load_C0_kN: float | None = Field(default=None, gt=0.0, le=2000.0)
 
 
 class AssistantChatRequest(BaseModel):
@@ -1857,13 +1874,15 @@ def patch_mechanical_project(body: MechanicalEditRequest):
             detail=f"Revision conflict: expected {body.expected_revision}, current {design.revision}.",
             headers={"X-Design-Revision": str(design.revision)},
         )
-    updates = body.model_dump(exclude={"expected_revision"}, exclude_none=True)
+    updates = body.model_dump(exclude={"expected_revision", "source_prompt"}, exclude_none=True)
     if not updates:
         raise HTTPException(status_code=422, detail="Provide at least one mechanical parameter to update.")
     try:
         candidate = mech_domain.apply_mechanical_edit(design, updates)
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if body.source_prompt is not None:
+        candidate.source_prompt = body.source_prompt
     save_candidate_at_revision(candidate, design.revision)
     return response(candidate)
 
@@ -1930,7 +1949,9 @@ def assistant_confirm_endpoint(body: AssistantConfirmRequest):
             VehicleParameterEditRequest(expected_revision=body.expected_revision, **body.parameters)
         )
     elif body.action_type in ("update_gear_parameters",):
-        edit_req = EditRequest(**body.parameters)
+        gear_params = dict(body.parameters)
+        gear_params.setdefault("expected_revision", body.expected_revision)
+        edit_req = EditRequest(**gear_params)
         result = edit_project(edit_req)
     else:
         raise HTTPException(status_code=422, detail=f"Unknown action_type: '{body.action_type}'.")

@@ -82,7 +82,11 @@ export default function NewDesignPage() {
     setBusy(true); setError('');
     let created = false;
     try {
-      let project = await api('/projects', json({ project_id: id, family_id: family.id }));
+      let project = await api('/projects', json({
+        project_id: id,
+        family_id: family.id,
+        ...(review?.interpretation?.material_id ? { material_id: review.interpretation.material_id } : {}),
+      }));
       created = true;
       if (!useDefaults && review) {
         if (family.id === 'spur_gear_pair') {
@@ -98,11 +102,11 @@ export default function NewDesignPage() {
           }
           project = await api('/project', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...parameters, expected_revision: project.revision, source_prompt: review.text, requirement_sources: sources, requirement_evidence: evidence }) });
         } else if (family.id === 'mechanical_assembly') {
-          project = await api('/project/mechanical', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...review.interpretation.extracted_parameters, expected_revision: project.revision }) });
+          project = await api('/project/mechanical', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...review.interpretation.extracted_parameters, expected_revision: project.revision, source_prompt: review.text }) });
         } else {
           const requirementValues = project.requirements;
           const valueOf = (value: any) => value && typeof value === 'object' && 'value' in value ? value.value : value;
-          const fields = ['overall_length_mm', 'overall_width_mm', 'occupant_capacity', 'target_range_km', 'body_height_mm', 'wheelbase_mm', 'front_track_mm', 'rear_track_mm', 'tire_outer_diameter_mm', 'tire_width_mm', 'ground_clearance_mm', 'frame_rail_width_mm', 'frame_rail_height_mm', 'body_width_mm', 'body_length_mm'];
+          const fields = ['overall_length_mm', 'overall_width_mm', 'occupant_capacity', 'target_range_km', 'body_height_mm', 'wheelbase_mm', 'front_track_mm', 'rear_track_mm', 'tire_outer_diameter_mm', 'tire_width_mm', 'ground_clearance_mm', 'frame_rail_width_mm', 'frame_rail_height_mm', 'body_width_mm', 'body_length_mm', 'battery_pack_length_mm', 'battery_pack_width_mm', 'battery_pack_height_mm', 'brake_rotor_diameter_mm'];
           const values: Record<string, any> = Object.fromEntries(fields.map((name) => [name, valueOf(requirementValues[name])]));
           const provenance: Record<string, string> = {};
           const evidence: Record<string, string> = {};
@@ -122,7 +126,24 @@ export default function NewDesignPage() {
   }
 
   const proposalSource = review?.specification || review?.interpretation;
-  const parameters: Parameter[] = review?.specification?.parameters || Object.entries(review?.interpretation?.extracted_parameters || {}).map(([name, value]) => ({ name, value: value as number | string | null, source: (value === null ? 'missing' : 'user-provided') }));
+  const extractedMechanical = review?.interpretation?.extracted_parameters || {};
+  const parameters: Parameter[] = review?.specification?.parameters
+    || (family?.id === 'mechanical_assembly'
+      ? family.parameters.map((item) => {
+        const supplied = Object.prototype.hasOwnProperty.call(extractedMechanical, item.name);
+        const value = supplied ? extractedMechanical[item.name] : item.default ?? null;
+        return {
+          name: item.name,
+          value: value as number | string | null,
+          unit: item.unit,
+          source: supplied ? 'user-provided' : value === null ? 'not specified' : 'family default',
+          status: supplied ? 'REVIEWED INPUT' : value === null ? 'NOT SPECIFIED' : 'DOCUMENTED DEFAULT',
+        };
+      })
+      : Object.entries(extractedMechanical).map(([name, value]) => ({ name, value: value as number | string | null, source: (value === null ? 'missing' : 'user-provided') })));
+  const mechanicalDefaults = family?.id === 'mechanical_assembly'
+    ? family.parameters.filter((item) => !Object.prototype.hasOwnProperty.call(extractedMechanical, item.name))
+    : [];
   const missing = proposalSource?.unresolved_questions?.filter((item: string) => /^Provide /i.test(item)) || proposalSource?.missing_parameters || [];
   const conflicts = proposalSource?.conflicts || proposalSource?.contradictions || [];
   const validationIssues = proposalSource?.validation_issues || [];
@@ -150,6 +171,7 @@ export default function NewDesignPage() {
       {validationIssues.length > 0 && <div className="creation-notice error"><strong>Outside supported input limits</strong><ul>{validationIssues.map((item: string) => <li key={item}>{item}</li>)}</ul></div>}
       {unsupported.length > 0 && <div className="creation-notice warning"><strong>Unsupported scope requested</strong><ul>{unsupported.map((item: string) => <li key={item}>{item}</li>)}</ul><p>Narrow the request to the generator scope above before creating this project.</p></div>}
       {review.specification?.assumptions?.length > 0 && <div className="creation-notice warning"><strong>Assumptions to review</strong><ul>{review.specification.assumptions.map((item: string) => <li key={item}>{item}</li>)}</ul></div>}
+      {mechanicalDefaults.length > 0 && <div className="creation-notice warning"><strong>Mechanical family defaults and omissions</strong><p>Unmentioned supported fields keep the listed family defaults; a null default remains unspecified. Defaults are not evidence that the design meets an unstated requirement.</p><ul>{mechanicalDefaults.map((item) => <li key={item.name}>{item.name.replaceAll('_', ' ')}: {item.default === undefined || item.default === null ? 'not specified' : `${item.default} ${item.unit}`}</li>)}</ul></div>}
       {review.specification?.limitations?.length > 0 && <div className="creation-notice"><strong>Engineering limitations</strong><ul>{review.specification.limitations.map((item: string) => <li key={item}>{item}</li>)}</ul></div>}
       {readiness(review) ? <button className="primary" disabled={busy} onClick={() => createProject(false)}>{busy ? 'Creating project…' : 'Create reviewed project and open Studio'}</button> : <p className="inline-status">This proposal cannot generate a project yet. Clarify missing inputs, resolve conflicts, and remove unsupported requests.</p>}
     </section>}

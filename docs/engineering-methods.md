@@ -14,7 +14,7 @@ Where:
 - `F_t` = tangential load at the pitch circle, computed as `F_t = 2000 · T₁ / d₁` (N; `T₁` in N·m, `d₁` in mm)
 - `b` = face width (mm)
 - `m` = module (mm)
-- `Y` = Lewis form factor, from a 24-entry table of standard 20° full-depth involute values (Shigley's Mechanical Engineering Design, Table 14-2). Tooth counts between table entries are linearly interpolated. When the actual pressure angle differs from 20°, `Y` is scaled by `tan(α) / tan(20°)`.
+- `Y` = Lewis form factor, from a 24-entry table of standard 20° full-depth involute values (Shigley's Mechanical Engineering Design, Table 14-2). Tooth counts between table entries are linearly interpolated. For `pressure_angle_deg != 20°` or `teeth < 12`, `lewis_form_factor` returns `None` instead of extrapolating outside the 20° table.
 
 **Assumptions:** single-tooth tip loading; `K_v = 1` (no dynamic factor); no stress concentration factor; no service factor; standard 20° full-depth tooth form used as the reference geometry for `Y`. The formula gives a preliminary stress estimate for comparative purposes; it is not a fatigue-rated or standard-certified result.
 

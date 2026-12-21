@@ -1,0 +1,1360 @@
+{
+  "id": "prompt7-gear-20261221053158",
+  "family": "spur_gear_pair",
+  "schema_version": "1.0",
+  "revision": 3,
+  "updated_at": "2026-12-21T05:32:19.112603+00:00",
+  "material_id": null,
+  "requirements": {
+    "gear_ratio": 3.0,
+    "input_torque_Nm": 8.0,
+    "input_speed_rpm": 1450.0,
+    "module_mm": 2.0,
+    "face_width_mm": 13.0,
+    "pressure_angle_deg": 20.0,
+    "hub_diameter_mm": null,
+    "hub_length_mm": null,
+    "bore_diameter_mm": null,
+    "keyway_width_mm": null,
+    "keyway_depth_mm": null
+  },
+  "assumptions": [
+    "Ordinary unshifted external spur gears; sampled involute flanks at 20° pressure angle.",
+    "Addendum m, dedendum 1.25m, zero nominal backlash, and a straight radial root connector below the base circle; not a cutter-generated trochoid.",
+    "Illustrative equal bore size derived from module and the smaller root diameter; user bore/shaft requirements are not modeled.",
+    "Ideal lossless power transmission for output speed and torque; strength and thermal capacity are not assessed."
+  ],
+  "components": [
+    {
+      "id": "pinion",
+      "name": "Pinion",
+      "teeth": 18,
+      "visible": true,
+      "material_id": null,
+      "bore_diameter_mm": null,
+      "hub_diameter_mm": null,
+      "hub_length_mm": null,
+      "keyway_width_mm": null,
+      "keyway_depth_mm": null
+    },
+    {
+      "id": "gear",
+      "name": "Driven gear",
+      "teeth": 54,
+      "visible": true,
+      "material_id": null,
+      "bore_diameter_mm": null,
+      "hub_diameter_mm": null,
+      "hub_length_mm": null,
+      "keyway_width_mm": null,
+      "keyway_depth_mm": null
+    }
+  ],
+  "status": {
+    "geometry": "CALCULATED",
+    "kinematics": "CALCULATED",
+    "strength": "UNKNOWN",
+    "thermal": "UNTESTED"
+  },
+  "source_prompt": "External spur gear pair with 18 pinion teeth, 54 gear teeth, module 2 mm, face width 12 mm, 8 Nm input torque, and 1450 rpm.",
+  "requirement_sources": {
+    "pinion_teeth": "user-provided",
+    "gear_teeth": "user-provided",
+    "module_mm": "user-provided",
+    "face_width_mm": "user-provided",
+    "pressure_angle_deg": "assumed",
+    "input_torque_Nm": "user-provided",
+    "input_speed_rpm": "user-provided",
+    "gear_ratio": "derived"
+  },
+  "requirement_evidence": {
+    "pinion_teeth": "18 pinion",
+    "gear_teeth": "54 gear",
+    "module_mm": "module 2 mm",
+    "input_torque_Nm": "8 Nm input torque",
+    "input_speed_rpm": " 1450 rpm"
+  },
+  "parameter_quantities": {
+    "pinion_teeth": {
+      "schema_version": "1.0",
+      "quantity_kind": "count",
+      "value": 18.0,
+      "canonical_unit": "teeth",
+      "source": "user-provided",
+      "input_value": 18.0,
+      "input_unit": "teeth",
+      "conversion_factor": 1.0,
+      "unit_inferred": true,
+      "evidence": "18 pinion",
+      "source_span": {
+        "start": 29,
+        "end": 38,
+        "text": "18 pinion"
+      },
+      "derivation": null,
+      "minimum": 8.0,
+      "maximum": 80.0
+    },
+    "gear_teeth": {
+      "schema_version": "1.0",
+      "quantity_kind": "count",
+      "value": 54.0,
+      "canonical_unit": "teeth",
+      "source": "user-provided",
+      "input_value": 54.0,
+      "input_unit": "teeth",
+      "conversion_factor": 1.0,
+      "unit_inferred": true,
+      "evidence": "54 gear",
+      "source_span": {
+        "start": 46,
+        "end": 53,
+        "text": "54 gear"
+      },
+      "derivation": null,
+      "minimum": 8.0,
+      "maximum": 120.0
+    },
+    "gear_ratio": {
+      "schema_version": "1.0",
+      "quantity_kind": "ratio",
+      "value": 3.0,
+      "canonical_unit": "ratio",
+      "source": "derived",
+      "input_value": null,
+      "input_unit": null,
+      "conversion_factor": null,
+      "unit_inferred": false,
+      "evidence": null,
+      "source_span": null,
+      "derivation": "gear_teeth / pinion_teeth",
+      "minimum": 0.0,
+      "maximum": null
+    },
+    "input_torque_Nm": {
+      "schema_version": "1.0",
+      "quantity_kind": "torque",
+      "value": 8.0,
+      "canonical_unit": "N·m",
+      "source": "user-provided",
+      "input_value": 8.0,
+      "input_unit": "Nm",
+      "conversion_factor": 1.0,
+      "unit_inferred": false,
+      "evidence": "8 Nm input torque",
+      "source_span": {
+        "start": 92,
+        "end": 109,
+        "text": "8 Nm input torque"
+      },
+      "derivation": null,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    "input_speed_rpm": {
+      "schema_version": "1.0",
+      "quantity_kind": "rotational_speed",
+      "value": 1450.0,
+      "canonical_unit": "rpm",
+      "source": "user-provided",
+      "input_value": 1450.0,
+      "input_unit": "rpm",
+      "conversion_factor": 1.0,
+      "unit_inferred": false,
+      "evidence": " 1450 rpm",
+      "source_span": {
+        "start": 114,
+        "end": 123,
+        "text": " 1450 rpm"
+      },
+      "derivation": null,
+      "minimum": 0.0,
+      "maximum": null
+    },
+    "module_mm": {
+      "schema_version": "1.0",
+      "quantity_kind": "length",
+      "value": 2.0,
+      "canonical_unit": "mm",
+      "source": "user-provided",
+      "input_value": 2.0,
+      "input_unit": "mm",
+      "conversion_factor": 1.0,
+      "unit_inferred": false,
+      "evidence": "module 2 mm",
+      "source_span": {
+        "start": 61,
+        "end": 72,
+        "text": "module 2 mm"
+      },
+      "derivation": null,
+      "minimum": 0.5,
+      "maximum": 6.0
+    },
+    "face_width_mm": {
+      "schema_version": "1.0",
+      "quantity_kind": "length",
+      "value": 13.0,
+      "canonical_unit": "mm",
+      "source": "user-provided",
+      "input_value": null,
+      "input_unit": null,
+      "conversion_factor": null,
+      "unit_inferred": false,
+      "evidence": null,
+      "source_span": null,
+      "derivation": null,
+      "minimum": 2.0,
+      "maximum": 60.0
+    },
+    "pressure_angle_deg": {
+      "schema_version": "1.0",
+      "quantity_kind": "angle",
+      "value": 20.0,
+      "canonical_unit": "deg",
+      "source": "assumed",
+      "input_value": null,
+      "input_unit": null,
+      "conversion_factor": null,
+      "unit_inferred": false,
+      "evidence": null,
+      "source_span": null,
+      "derivation": null,
+      "minimum": 14.0,
+      "maximum": 30.0
+    }
+  },
+  "parameter_records": {
+    "pinion_teeth": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:pinion_teeth",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "pinion_teeth",
+      "component_ids": [
+        "pinion"
+      ],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "count",
+        "value": 18.0,
+        "canonical_unit": "teeth",
+        "source": "user-provided",
+        "input_value": 18.0,
+        "input_unit": "teeth",
+        "conversion_factor": 1.0,
+        "unit_inferred": true,
+        "evidence": "18 pinion",
+        "source_span": {
+          "start": 29,
+          "end": 38,
+          "text": "18 pinion"
+        },
+        "derivation": null,
+        "minimum": 8.0,
+        "maximum": 80.0
+      },
+      "source_parameter_ids": []
+    },
+    "gear_teeth": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:gear_teeth",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "gear_teeth",
+      "component_ids": [
+        "gear"
+      ],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "count",
+        "value": 54.0,
+        "canonical_unit": "teeth",
+        "source": "user-provided",
+        "input_value": 54.0,
+        "input_unit": "teeth",
+        "conversion_factor": 1.0,
+        "unit_inferred": true,
+        "evidence": "54 gear",
+        "source_span": {
+          "start": 46,
+          "end": 53,
+          "text": "54 gear"
+        },
+        "derivation": null,
+        "minimum": 8.0,
+        "maximum": 120.0
+      },
+      "source_parameter_ids": []
+    },
+    "gear_ratio": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:gear_ratio",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "gear_ratio",
+      "component_ids": [],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "ratio",
+        "value": 3.0,
+        "canonical_unit": "ratio",
+        "source": "derived",
+        "input_value": null,
+        "input_unit": null,
+        "conversion_factor": null,
+        "unit_inferred": false,
+        "evidence": null,
+        "source_span": null,
+        "derivation": "gear_teeth / pinion_teeth",
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "source_parameter_ids": [
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:pinion_teeth"
+      ]
+    },
+    "input_torque_Nm": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:input_torque_Nm",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "input_torque_Nm",
+      "component_ids": [],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "torque",
+        "value": 8.0,
+        "canonical_unit": "N·m",
+        "source": "user-provided",
+        "input_value": 8.0,
+        "input_unit": "Nm",
+        "conversion_factor": 1.0,
+        "unit_inferred": false,
+        "evidence": "8 Nm input torque",
+        "source_span": {
+          "start": 92,
+          "end": 109,
+          "text": "8 Nm input torque"
+        },
+        "derivation": null,
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "source_parameter_ids": []
+    },
+    "input_speed_rpm": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:input_speed_rpm",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "input_speed_rpm",
+      "component_ids": [],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "rotational_speed",
+        "value": 1450.0,
+        "canonical_unit": "rpm",
+        "source": "user-provided",
+        "input_value": 1450.0,
+        "input_unit": "rpm",
+        "conversion_factor": 1.0,
+        "unit_inferred": false,
+        "evidence": " 1450 rpm",
+        "source_span": {
+          "start": 114,
+          "end": 123,
+          "text": " 1450 rpm"
+        },
+        "derivation": null,
+        "minimum": 0.0,
+        "maximum": null
+      },
+      "source_parameter_ids": []
+    },
+    "module_mm": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:module_mm",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "module_mm",
+      "component_ids": [],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "length",
+        "value": 2.0,
+        "canonical_unit": "mm",
+        "source": "user-provided",
+        "input_value": 2.0,
+        "input_unit": "mm",
+        "conversion_factor": 1.0,
+        "unit_inferred": false,
+        "evidence": "module 2 mm",
+        "source_span": {
+          "start": 61,
+          "end": 72,
+          "text": "module 2 mm"
+        },
+        "derivation": null,
+        "minimum": 0.5,
+        "maximum": 6.0
+      },
+      "source_parameter_ids": []
+    },
+    "face_width_mm": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:face_width_mm",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "face_width_mm",
+      "component_ids": [],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "length",
+        "value": 13.0,
+        "canonical_unit": "mm",
+        "source": "user-provided",
+        "input_value": null,
+        "input_unit": null,
+        "conversion_factor": null,
+        "unit_inferred": false,
+        "evidence": null,
+        "source_span": null,
+        "derivation": null,
+        "minimum": 2.0,
+        "maximum": 60.0
+      },
+      "source_parameter_ids": []
+    },
+    "pressure_angle_deg": {
+      "schema_version": "1.0",
+      "id": "prompt7-gear-20261221053158:pressure_angle_deg",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "revision": 3,
+      "path": "pressure_angle_deg",
+      "component_ids": [],
+      "quantity": {
+        "schema_version": "1.0",
+        "quantity_kind": "angle",
+        "value": 20.0,
+        "canonical_unit": "deg",
+        "source": "assumed",
+        "input_value": null,
+        "input_unit": null,
+        "conversion_factor": null,
+        "unit_inferred": false,
+        "evidence": null,
+        "source_span": null,
+        "derivation": null,
+        "minimum": 14.0,
+        "maximum": 30.0
+      },
+      "source_parameter_ids": []
+    }
+  },
+  "history": [
+    {
+      "revision": 1,
+      "changed_at": "2026-12-21T05:32:10.816562+00:00",
+      "design": {
+        "id": "prompt7-gear-20261221053158",
+        "family": "spur_gear_pair",
+        "schema_version": "1.0",
+        "revision": 1,
+        "updated_at": "2026-12-21T05:32:10.816562+00:00",
+        "material_id": null,
+        "requirements": {
+          "gear_ratio": 3.0,
+          "input_torque_Nm": 8.0,
+          "input_speed_rpm": 900.0,
+          "module_mm": 2.0,
+          "face_width_mm": 12.0,
+          "pressure_angle_deg": 20.0,
+          "hub_diameter_mm": null,
+          "hub_length_mm": null,
+          "bore_diameter_mm": null,
+          "keyway_width_mm": null,
+          "keyway_depth_mm": null
+        },
+        "assumptions": [
+          "Ordinary unshifted external spur gears; sampled involute flanks at 20° pressure angle.",
+          "Addendum m, dedendum 1.25m, zero nominal backlash, and a straight radial root connector below the base circle; not a cutter-generated trochoid.",
+          "Illustrative equal bore size derived from module and the smaller root diameter; user bore/shaft requirements are not modeled.",
+          "Ideal lossless power transmission for output speed and torque; strength and thermal capacity are not assessed."
+        ],
+        "components": [
+          {
+            "id": "pinion",
+            "name": "Pinion",
+            "teeth": 18,
+            "visible": true,
+            "material_id": null,
+            "bore_diameter_mm": null,
+            "hub_diameter_mm": null,
+            "hub_length_mm": null,
+            "keyway_width_mm": null,
+            "keyway_depth_mm": null
+          },
+          {
+            "id": "gear",
+            "name": "Driven gear",
+            "teeth": 54,
+            "visible": true,
+            "material_id": null,
+            "bore_diameter_mm": null,
+            "hub_diameter_mm": null,
+            "hub_length_mm": null,
+            "keyway_width_mm": null,
+            "keyway_depth_mm": null
+          }
+        ],
+        "status": {
+          "geometry": "CALCULATED",
+          "kinematics": "CALCULATED",
+          "strength": "UNKNOWN",
+          "thermal": "UNTESTED"
+        },
+        "source_prompt": null,
+        "requirement_sources": {},
+        "requirement_evidence": {},
+        "parameter_quantities": {
+          "pinion_teeth": {
+            "schema_version": "1.0",
+            "quantity_kind": "count",
+            "value": 18.0,
+            "canonical_unit": "teeth",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 8.0,
+            "maximum": 80.0
+          },
+          "gear_teeth": {
+            "schema_version": "1.0",
+            "quantity_kind": "count",
+            "value": 54.0,
+            "canonical_unit": "teeth",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 8.0,
+            "maximum": 120.0
+          },
+          "gear_ratio": {
+            "schema_version": "1.0",
+            "quantity_kind": "ratio",
+            "value": 3.0,
+            "canonical_unit": "ratio",
+            "source": "derived",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": "gear_teeth / pinion_teeth",
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "input_torque_Nm": {
+            "schema_version": "1.0",
+            "quantity_kind": "torque",
+            "value": 8.0,
+            "canonical_unit": "N·m",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "input_speed_rpm": {
+            "schema_version": "1.0",
+            "quantity_kind": "rotational_speed",
+            "value": 900.0,
+            "canonical_unit": "rpm",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "module_mm": {
+            "schema_version": "1.0",
+            "quantity_kind": "length",
+            "value": 2.0,
+            "canonical_unit": "mm",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 0.5,
+            "maximum": 6.0
+          },
+          "face_width_mm": {
+            "schema_version": "1.0",
+            "quantity_kind": "length",
+            "value": 12.0,
+            "canonical_unit": "mm",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 2.0,
+            "maximum": 60.0
+          },
+          "pressure_angle_deg": {
+            "schema_version": "1.0",
+            "quantity_kind": "angle",
+            "value": 20.0,
+            "canonical_unit": "deg",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 14.0,
+            "maximum": 30.0
+          }
+        },
+        "parameter_records": {
+          "pinion_teeth": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:pinion_teeth",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "pinion_teeth",
+            "component_ids": [
+              "pinion"
+            ],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "count",
+              "value": 18.0,
+              "canonical_unit": "teeth",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 8.0,
+              "maximum": 80.0
+            },
+            "source_parameter_ids": []
+          },
+          "gear_teeth": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:gear_teeth",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "gear_teeth",
+            "component_ids": [
+              "gear"
+            ],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "count",
+              "value": 54.0,
+              "canonical_unit": "teeth",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 8.0,
+              "maximum": 120.0
+            },
+            "source_parameter_ids": []
+          },
+          "gear_ratio": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:gear_ratio",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "gear_ratio",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "ratio",
+              "value": 3.0,
+              "canonical_unit": "ratio",
+              "source": "derived",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": "gear_teeth / pinion_teeth",
+              "minimum": 0.0,
+              "maximum": null
+            },
+            "source_parameter_ids": [
+              "prompt7-gear-20261221053158:gear_teeth",
+              "prompt7-gear-20261221053158:pinion_teeth"
+            ]
+          },
+          "input_torque_Nm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:input_torque_Nm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "input_torque_Nm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "torque",
+              "value": 8.0,
+              "canonical_unit": "N·m",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 0.0,
+              "maximum": null
+            },
+            "source_parameter_ids": []
+          },
+          "input_speed_rpm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:input_speed_rpm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "input_speed_rpm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "rotational_speed",
+              "value": 900.0,
+              "canonical_unit": "rpm",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 0.0,
+              "maximum": null
+            },
+            "source_parameter_ids": []
+          },
+          "module_mm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:module_mm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "module_mm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "length",
+              "value": 2.0,
+              "canonical_unit": "mm",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 0.5,
+              "maximum": 6.0
+            },
+            "source_parameter_ids": []
+          },
+          "face_width_mm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:face_width_mm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "face_width_mm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "length",
+              "value": 12.0,
+              "canonical_unit": "mm",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 2.0,
+              "maximum": 60.0
+            },
+            "source_parameter_ids": []
+          },
+          "pressure_angle_deg": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:pressure_angle_deg",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 1,
+            "path": "pressure_angle_deg",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "angle",
+              "value": 20.0,
+              "canonical_unit": "deg",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 14.0,
+              "maximum": 30.0
+            },
+            "source_parameter_ids": []
+          }
+        }
+      }
+    },
+    {
+      "revision": 2,
+      "changed_at": "2026-12-21T05:32:13.393452+00:00",
+      "component_id": "pinion",
+      "changed_parameters": [
+        "face_width_mm"
+      ],
+      "design": {
+        "id": "prompt7-gear-20261221053158",
+        "family": "spur_gear_pair",
+        "schema_version": "1.0",
+        "revision": 2,
+        "updated_at": "2026-12-21T05:32:13.393452+00:00",
+        "material_id": null,
+        "requirements": {
+          "gear_ratio": 3.0,
+          "input_torque_Nm": 8.0,
+          "input_speed_rpm": 1450.0,
+          "module_mm": 2.0,
+          "face_width_mm": 12.0,
+          "pressure_angle_deg": 20.0,
+          "hub_diameter_mm": null,
+          "hub_length_mm": null,
+          "bore_diameter_mm": null,
+          "keyway_width_mm": null,
+          "keyway_depth_mm": null
+        },
+        "assumptions": [
+          "Ordinary unshifted external spur gears; sampled involute flanks at 20° pressure angle.",
+          "Addendum m, dedendum 1.25m, zero nominal backlash, and a straight radial root connector below the base circle; not a cutter-generated trochoid.",
+          "Illustrative equal bore size derived from module and the smaller root diameter; user bore/shaft requirements are not modeled.",
+          "Ideal lossless power transmission for output speed and torque; strength and thermal capacity are not assessed."
+        ],
+        "components": [
+          {
+            "id": "pinion",
+            "name": "Pinion",
+            "teeth": 18,
+            "visible": true,
+            "material_id": null,
+            "bore_diameter_mm": null,
+            "hub_diameter_mm": null,
+            "hub_length_mm": null,
+            "keyway_width_mm": null,
+            "keyway_depth_mm": null
+          },
+          {
+            "id": "gear",
+            "name": "Driven gear",
+            "teeth": 54,
+            "visible": true,
+            "material_id": null,
+            "bore_diameter_mm": null,
+            "hub_diameter_mm": null,
+            "hub_length_mm": null,
+            "keyway_width_mm": null,
+            "keyway_depth_mm": null
+          }
+        ],
+        "status": {
+          "geometry": "CALCULATED",
+          "kinematics": "CALCULATED",
+          "strength": "UNKNOWN",
+          "thermal": "UNTESTED"
+        },
+        "source_prompt": "External spur gear pair with 18 pinion teeth, 54 gear teeth, module 2 mm, face width 12 mm, 8 Nm input torque, and 1450 rpm.",
+        "requirement_sources": {
+          "pinion_teeth": "user-provided",
+          "gear_teeth": "user-provided",
+          "module_mm": "user-provided",
+          "face_width_mm": "user-provided",
+          "pressure_angle_deg": "assumed",
+          "input_torque_Nm": "user-provided",
+          "input_speed_rpm": "user-provided",
+          "gear_ratio": "derived"
+        },
+        "requirement_evidence": {
+          "pinion_teeth": "18 pinion",
+          "gear_teeth": "54 gear",
+          "module_mm": "module 2 mm",
+          "face_width_mm": "face width 12 mm",
+          "input_torque_Nm": "8 Nm input torque",
+          "input_speed_rpm": " 1450 rpm"
+        },
+        "parameter_quantities": {
+          "pinion_teeth": {
+            "schema_version": "1.0",
+            "quantity_kind": "count",
+            "value": 18.0,
+            "canonical_unit": "teeth",
+            "source": "user-provided",
+            "input_value": 18.0,
+            "input_unit": "teeth",
+            "conversion_factor": 1.0,
+            "unit_inferred": true,
+            "evidence": "18 pinion",
+            "source_span": {
+              "start": 29,
+              "end": 38,
+              "text": "18 pinion"
+            },
+            "derivation": null,
+            "minimum": 8.0,
+            "maximum": 80.0
+          },
+          "gear_teeth": {
+            "schema_version": "1.0",
+            "quantity_kind": "count",
+            "value": 54.0,
+            "canonical_unit": "teeth",
+            "source": "user-provided",
+            "input_value": 54.0,
+            "input_unit": "teeth",
+            "conversion_factor": 1.0,
+            "unit_inferred": true,
+            "evidence": "54 gear",
+            "source_span": {
+              "start": 46,
+              "end": 53,
+              "text": "54 gear"
+            },
+            "derivation": null,
+            "minimum": 8.0,
+            "maximum": 120.0
+          },
+          "gear_ratio": {
+            "schema_version": "1.0",
+            "quantity_kind": "ratio",
+            "value": 3.0,
+            "canonical_unit": "ratio",
+            "source": "derived",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": "gear_teeth / pinion_teeth",
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "input_torque_Nm": {
+            "schema_version": "1.0",
+            "quantity_kind": "torque",
+            "value": 8.0,
+            "canonical_unit": "N·m",
+            "source": "user-provided",
+            "input_value": 8.0,
+            "input_unit": "Nm",
+            "conversion_factor": 1.0,
+            "unit_inferred": false,
+            "evidence": "8 Nm input torque",
+            "source_span": {
+              "start": 92,
+              "end": 109,
+              "text": "8 Nm input torque"
+            },
+            "derivation": null,
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "input_speed_rpm": {
+            "schema_version": "1.0",
+            "quantity_kind": "rotational_speed",
+            "value": 1450.0,
+            "canonical_unit": "rpm",
+            "source": "user-provided",
+            "input_value": 1450.0,
+            "input_unit": "rpm",
+            "conversion_factor": 1.0,
+            "unit_inferred": false,
+            "evidence": " 1450 rpm",
+            "source_span": {
+              "start": 114,
+              "end": 123,
+              "text": " 1450 rpm"
+            },
+            "derivation": null,
+            "minimum": 0.0,
+            "maximum": null
+          },
+          "module_mm": {
+            "schema_version": "1.0",
+            "quantity_kind": "length",
+            "value": 2.0,
+            "canonical_unit": "mm",
+            "source": "user-provided",
+            "input_value": 2.0,
+            "input_unit": "mm",
+            "conversion_factor": 1.0,
+            "unit_inferred": false,
+            "evidence": "module 2 mm",
+            "source_span": {
+              "start": 61,
+              "end": 72,
+              "text": "module 2 mm"
+            },
+            "derivation": null,
+            "minimum": 0.5,
+            "maximum": 6.0
+          },
+          "face_width_mm": {
+            "schema_version": "1.0",
+            "quantity_kind": "length",
+            "value": 12.0,
+            "canonical_unit": "mm",
+            "source": "user-provided",
+            "input_value": 12.0,
+            "input_unit": "mm",
+            "conversion_factor": 1.0,
+            "unit_inferred": false,
+            "evidence": "face width 12 mm",
+            "source_span": {
+              "start": 74,
+              "end": 90,
+              "text": "face width 12 mm"
+            },
+            "derivation": null,
+            "minimum": 2.0,
+            "maximum": 60.0
+          },
+          "pressure_angle_deg": {
+            "schema_version": "1.0",
+            "quantity_kind": "angle",
+            "value": 20.0,
+            "canonical_unit": "deg",
+            "source": "assumed",
+            "input_value": null,
+            "input_unit": null,
+            "conversion_factor": null,
+            "unit_inferred": false,
+            "evidence": null,
+            "source_span": null,
+            "derivation": null,
+            "minimum": 14.0,
+            "maximum": 30.0
+          }
+        },
+        "parameter_records": {
+          "pinion_teeth": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:pinion_teeth",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "pinion_teeth",
+            "component_ids": [
+              "pinion"
+            ],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "count",
+              "value": 18.0,
+              "canonical_unit": "teeth",
+              "source": "user-provided",
+              "input_value": 18.0,
+              "input_unit": "teeth",
+              "conversion_factor": 1.0,
+              "unit_inferred": true,
+              "evidence": "18 pinion",
+              "source_span": {
+                "start": 29,
+                "end": 38,
+                "text": "18 pinion"
+              },
+              "derivation": null,
+              "minimum": 8.0,
+              "maximum": 80.0
+            },
+            "source_parameter_ids": []
+          },
+          "gear_teeth": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:gear_teeth",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "gear_teeth",
+            "component_ids": [
+              "gear"
+            ],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "count",
+              "value": 54.0,
+              "canonical_unit": "teeth",
+              "source": "user-provided",
+              "input_value": 54.0,
+              "input_unit": "teeth",
+              "conversion_factor": 1.0,
+              "unit_inferred": true,
+              "evidence": "54 gear",
+              "source_span": {
+                "start": 46,
+                "end": 53,
+                "text": "54 gear"
+              },
+              "derivation": null,
+              "minimum": 8.0,
+              "maximum": 120.0
+            },
+            "source_parameter_ids": []
+          },
+          "gear_ratio": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:gear_ratio",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "gear_ratio",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "ratio",
+              "value": 3.0,
+              "canonical_unit": "ratio",
+              "source": "derived",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": "gear_teeth / pinion_teeth",
+              "minimum": 0.0,
+              "maximum": null
+            },
+            "source_parameter_ids": [
+              "prompt7-gear-20261221053158:gear_teeth",
+              "prompt7-gear-20261221053158:pinion_teeth"
+            ]
+          },
+          "input_torque_Nm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:input_torque_Nm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "input_torque_Nm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "torque",
+              "value": 8.0,
+              "canonical_unit": "N·m",
+              "source": "user-provided",
+              "input_value": 8.0,
+              "input_unit": "Nm",
+              "conversion_factor": 1.0,
+              "unit_inferred": false,
+              "evidence": "8 Nm input torque",
+              "source_span": {
+                "start": 92,
+                "end": 109,
+                "text": "8 Nm input torque"
+              },
+              "derivation": null,
+              "minimum": 0.0,
+              "maximum": null
+            },
+            "source_parameter_ids": []
+          },
+          "input_speed_rpm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:input_speed_rpm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "input_speed_rpm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "rotational_speed",
+              "value": 1450.0,
+              "canonical_unit": "rpm",
+              "source": "user-provided",
+              "input_value": 1450.0,
+              "input_unit": "rpm",
+              "conversion_factor": 1.0,
+              "unit_inferred": false,
+              "evidence": " 1450 rpm",
+              "source_span": {
+                "start": 114,
+                "end": 123,
+                "text": " 1450 rpm"
+              },
+              "derivation": null,
+              "minimum": 0.0,
+              "maximum": null
+            },
+            "source_parameter_ids": []
+          },
+          "module_mm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:module_mm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "module_mm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "length",
+              "value": 2.0,
+              "canonical_unit": "mm",
+              "source": "user-provided",
+              "input_value": 2.0,
+              "input_unit": "mm",
+              "conversion_factor": 1.0,
+              "unit_inferred": false,
+              "evidence": "module 2 mm",
+              "source_span": {
+                "start": 61,
+                "end": 72,
+                "text": "module 2 mm"
+              },
+              "derivation": null,
+              "minimum": 0.5,
+              "maximum": 6.0
+            },
+            "source_parameter_ids": []
+          },
+          "face_width_mm": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:face_width_mm",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "face_width_mm",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "length",
+              "value": 12.0,
+              "canonical_unit": "mm",
+              "source": "user-provided",
+              "input_value": 12.0,
+              "input_unit": "mm",
+              "conversion_factor": 1.0,
+              "unit_inferred": false,
+              "evidence": "face width 12 mm",
+              "source_span": {
+                "start": 74,
+                "end": 90,
+                "text": "face width 12 mm"
+              },
+              "derivation": null,
+              "minimum": 2.0,
+              "maximum": 60.0
+            },
+            "source_parameter_ids": []
+          },
+          "pressure_angle_deg": {
+            "schema_version": "1.0",
+            "id": "prompt7-gear-20261221053158:pressure_angle_deg",
+            "project_id": "prompt7-gear-20261221053158",
+            "family_id": "spur_gear_pair",
+            "revision": 2,
+            "path": "pressure_angle_deg",
+            "component_ids": [],
+            "quantity": {
+              "schema_version": "1.0",
+              "quantity_kind": "angle",
+              "value": 20.0,
+              "canonical_unit": "deg",
+              "source": "assumed",
+              "input_value": null,
+              "input_unit": null,
+              "conversion_factor": null,
+              "unit_inferred": false,
+              "evidence": null,
+              "source_span": null,
+              "derivation": null,
+              "minimum": 14.0,
+              "maximum": 30.0
+            },
+            "source_parameter_ids": []
+          }
+        }
+      }
+    }
+  ]
+}

@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import pytest
+from pathlib import Path
 from pydantic import ValidationError
 
 from aeropkmech import store
+from aeropkmech import artifacts as artifact_store
 from aeropkmech.artifacts import list_artifacts, publish
 from aeropkmech.automotive import VehicleGenerationRequest, make_vehicle_design, propagate_vehicle_edits
 
@@ -24,6 +26,25 @@ def _vehicle(revision: int = 1):
 def _configure_store(tmp_path, monkeypatch):
     monkeypatch.setattr(store, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(store, "STATE_FILE", tmp_path / "data" / "project.json")
+
+
+def test_artifact_index_replace_retries_temporary_windows_lock(tmp_path, monkeypatch):
+    design = _vehicle()
+    original_replace = artifact_store.os.replace
+    failures_left = 2
+
+    def transient_replace(source, destination):
+        nonlocal failures_left
+        if Path(destination).name == artifact_store.INDEX_NAME and failures_left:
+            failures_left -= 1
+            raise PermissionError("simulated transient Windows sharing violation")
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(artifact_store.os, "replace", transient_replace)
+    path, _ = publish(b"stable mesh", tmp_path / "artifacts", design, "body-envelope", "stl", "cad-test-1")
+    assert path.is_file()
+    assert len(list_artifacts(tmp_path / "artifacts", design)) == 1
+    assert failures_left == 0
 
 
 def test_ev_state_and_parameter_edit_round_trip_without_cad_runtime(tmp_path, monkeypatch):

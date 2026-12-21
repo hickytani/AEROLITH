@@ -49,7 +49,7 @@ _DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
     ),
     "mechanical_assembly": (
         "pillow block", "pillow-block", "baseplate", "base plate", "coupling",
-        "bearing housing", "shaft assembly", "bracket", "fastener", "bolt", "radial load",
+        "bearing housing", "shaft assembly", "radial load", "fastener",
     ),
     "spur_gear_pair": (
         "spur gear", "gear pair", "pinion", "driven gear", "teeth", "tooth",
@@ -100,26 +100,63 @@ def _extract_tolerances(text: str) -> list[str]:
 
 
 def _extract_mechanical_params(text: str) -> tuple[dict[str, Any], list[str], list[str]]:
-    lowered = text.lower()
+    from .quantities import convert_quantity
+
     params: dict[str, Any] = {}
     missing: list[str] = []
     contradictions: list[str] = []
 
-    patterns = {
-        "shaft_diameter_mm": r"shaft\s*(?:diameter|dia|d)?\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
-        "shaft_length_mm": r"shaft\s*(?:length|l)\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
-        "baseplate_length_mm": r"(?:baseplate|base\s*plate)\s*(?:length|l)\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
-        "baseplate_width_mm": r"(?:baseplate|base\s*plate)\s*(?:width|w)\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*mm",
-        "transmitted_torque_Nm": r"torque\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*(?:nm|n·m|n-m)",
-        "radial_load_N": r"(?:radial\s*)?load\s*(?:of|=|:)?\s*(\d+(?:\.\d+)?)\s*n\b",
-        "speed_rpm": r"(\d+(?:\.\d+)?)\s*rpm",
-    }
-    for key, pat in patterns.items():
-        m = re.search(pat, lowered)
-        if m:
-            params[key] = float(m.group(1))
-        else:
-            missing.append(key)
+    def _capture(key: str, pat: str, kind: str, required: bool) -> None:
+        matches = list(re.finditer(pat, text, flags=re.IGNORECASE))
+        if not matches:
+            if required:
+                missing.append(key)
+            return
+        values: list[float] = []
+        for m in matches:
+            raw_val = float(m.group(1))
+            unit_tok = m.group(2) if m.lastindex and m.lastindex >= 2 else None
+            try:
+                if kind == "length":
+                    val, _, _ = convert_quantity(raw_val, unit_tok or "mm", "length")
+                elif kind == "torque":
+                    val, _, _ = convert_quantity(raw_val, unit_tok or "Nm", "torque")
+                elif kind == "speed":
+                    val, _, _ = convert_quantity(raw_val, unit_tok or "rpm", "rotational_speed")
+                elif kind == "force":
+                    factor = 1000.0 if unit_tok and unit_tok.lower() == "kn" else 1.0
+                    val = raw_val * factor
+                elif kind == "force_kn":
+                    factor = 0.001 if unit_tok and unit_tok.lower() == "n" else 1.0
+                    val = raw_val * factor
+                else:
+                    val = raw_val
+            except ValueError as exc:
+                contradictions.append(f"Unsupported unit for {key}: {m.group(0)} ({exc}).")
+                return
+            values.append(round(val, 6))
+        if any(abs(v - values[0]) > 1e-6 for v in values[1:]):
+            contradictions.append(f"Conflicting explicit values for {key}: " + "; ".join(m.group(0) for m in matches))
+        params[key] = values[0]
+
+    # 7 required core fields
+    _capture("shaft_diameter_mm", r"shaft\s*(?:diameter|dia|d)\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches|ft|feet)\b", "length", True)
+    _capture("shaft_length_mm", r"shaft\s*(?:length|l)\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches|ft|feet)\b", "length", True)
+    _capture("baseplate_length_mm", r"(?:baseplate|base\s*plate)\s*(?:length|l)\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches|ft|feet)\b", "length", True)
+    _capture("baseplate_width_mm", r"(?:baseplate|base\s*plate)\s*(?:width|w)\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches|ft|feet)\b", "length", True)
+    _capture("transmitted_torque_Nm", r"torque\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(kN\s*[·.*]?\s*m|N\s*mm|N\s*[·.*]?\s*m|Nm)\b", "torque", True)
+    _capture("radial_load_N", r"(?:radial\s*)?load\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(kN|N)\b", "force", True)
+    _capture("speed_rpm", r"(-?\d+(?:\.\d+)?)\s*(rpm|rev/min|rad/s)\b", "speed", True)
+
+    # Optional mechanical fields (do not add to missing when absent)
+    _capture("baseplate_thickness_mm", r"(?:baseplate|base\s*plate)\s*thickness\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches)\b", "length", False)
+    _capture("housing_center_height_mm", r"(?:housing|bearing)\s*(?:center\s*)?height\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches)\b", "length", False)
+    _capture("housing_width_mm", r"housing\s*width\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches)\b", "length", False)
+    _capture("coupling_outer_diameter_mm", r"coupling\s*(?:outer\s*)?(?:diameter|od)\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches)\b", "length", False)
+    _capture("coupling_length_mm", r"coupling\s*length\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches)\b", "length", False)
+    _capture("fastener_diameter_mm", r"(?:fastener|bolt)\s*(?:diameter|size)\s*(?:of|=|:|is|to)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|in|inch|inches)\b", "length", False)
+    _capture("bearing_dynamic_load_C_kN", r"(?:bearing\s*)?(?:dynamic\s*(?:load\s*)?(?:rating\s*)?(?:C)?|C)\s*(?:of|=|:|is|to)\s*(-?\d+(?:\.\d+)?)\s*(kN|N)\b", "force_kn", False)
+    _capture("bearing_static_load_C0_kN", r"(?:bearing\s*)?(?:static\s*(?:load\s*)?(?:rating\s*)?(?:C0)?|C0)\s*(?:of|=|:|is|to)\s*(-?\d+(?:\.\d+)?)\s*(kN|N)\b", "force_kn", False)
 
     if "shaft_diameter_mm" in params and "baseplate_width_mm" in params:
         if params["shaft_diameter_mm"] >= params["baseplate_width_mm"]:
@@ -146,8 +183,11 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
     tolerances = _extract_tolerances(text)
 
     if route.family_id == "spur_gear_pair":
+        ext = extract_local(text)
         spec = propose_specification(text)
         extracted = {p.name: p.value for p in spec.parameters}
+        for k, v in ext.proposal.model_dump(exclude_none=True).items():
+            extracted.setdefault(k, v)
         missing = [p.name for p in spec.parameters if p.source == "missing"]
         return OrchestrationProposal(
             domain=route,
@@ -158,6 +198,8 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
             extracted_parameters=extracted,
             missing_parameters=missing,
             contradictions=list(spec.conflicts),
+            validation_issues=list(spec.validation_issues),
+            unsupported_requests=list(spec.unsupported_requests),
             can_commit=spec.can_commit,
         )
 
@@ -189,6 +231,9 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
         "thermal analysis": r"\bthermal\b",
         "manufacturing-ready drawings": r"\b(?:GD&T|manufacturing[ -]ready|production[ -]ready drawing)\b",
         "certification or safety approval": r"\b(?:certif(?:y|ication)|safety approval)\b",
+        "standalone bracket geometry": r"\b(?:l-bracket|gusseted\s+bracket|mounting\s+bracket|bracket)\b",
+        "welded structure or weldment analysis": r"\bweld(?:ed|ment|ing)?\b",
+        "non-spur gearing (helical/bevel/worm/planetary)": r"\b(?:helical|bevel|worm|planetary)\b",
     }
     for label, pattern in unsupported_scopes.items():
         match = re.search(pattern, text, re.IGNORECASE)
@@ -207,6 +252,13 @@ def orchestrate_prompt(text: str, explicit_family: str | None = None) -> Orchest
             validation_issues.append(f"{name}={value:g} exceeds the supported maximum {maximum:g} {definition.get('unit', '')}.")
         if minimum_exclusive is not None and value <= minimum_exclusive:
             validation_issues.append(f"{name}={value:g} must be greater than {minimum_exclusive:g} {definition.get('unit', '')}.")
+    if params and not validation_issues:
+        try:
+            merged = MechanicalRequirements().model_dump()
+            merged.update(params)
+            MechanicalRequirements.model_validate(merged)
+        except Exception as exc:
+            validation_issues.append(f"Cross-field mechanical geometry validation failed: {exc}")
     return OrchestrationProposal(
         domain=route,
         material_id=mat.id if mat else None,

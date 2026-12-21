@@ -137,7 +137,48 @@ def _handle_design_request(text: str, intent: IntentClassification, design: Any)
     family = design.family
     revision = design.revision
 
-    # Try to propose a specification
+    # Check unified orchestrator first so mechanical_assembly, spur_gear_pair, and EV all resolve cleanly
+    try:
+        orch = orchestrate_prompt(text)
+    except Exception:
+        orch = None
+
+    if orch is not None and orch.domain.family_id == "mechanical_assembly":
+        if orch.can_commit:
+            return AssistantResponse(
+                reply=(
+                    f"I've interpreted your design request as a **Mechanical Shaft & Pillow-Block Assembly** (`mechanical_assembly`). "
+                    f"Extracted {len(orch.extracted_parameters)} parameters. "
+                    f"Use **New design** or `/api/v1/projects` + `/api/v1/project/mechanical` to create and review this assembly."
+                ),
+                family_id=family,
+                revision=revision,
+                intent="design_request",
+                intent_confidence=intent.confidence,
+                tool_calls=[AssistantToolCall(
+                    tool_name="propose_specification",
+                    permission="read_only",
+                    status="executed",
+                    summary="Orchestrated mechanical_assembly proposal",
+                )],
+                data={"orchestration": orch.model_dump(mode="json")},
+            )
+        missing = orch.missing_parameters
+        issues = orch.contradictions + orch.validation_issues + orch.unsupported_requests
+        return AssistantResponse(
+            reply=(
+                f"I interpreted your request under **mechanical_assembly** (`can_commit=False`). "
+                + (f"Missing: {', '.join(missing)}. " if missing else "")
+                + (f"Issues: {'; '.join(issues[:2])}" if issues else "")
+            ).strip(),
+            family_id=family,
+            revision=revision,
+            intent="design_request",
+            intent_confidence=intent.confidence,
+            data={"orchestration": orch.model_dump(mode="json"), "missing": missing},
+        )
+
+    # Try to propose a specification (gear / EV)
     try:
         spec = propose_specification(text)
     except Exception:
@@ -249,7 +290,7 @@ def _handle_modification_request(text: str, intent: IntentClassification, design
 
     elif family_id == "mechanical_assembly":
         orch = orchestrate_prompt(text, explicit_family="mechanical_assembly")
-        if orch.extracted_parameters and not orch.contradictions:
+        if orch.extracted_parameters and not orch.contradictions and not orch.validation_issues:
             tool_calls.append(AssistantToolCall(
                 tool_name="propose_parameter_edit",
                 permission="mutating",
@@ -275,9 +316,10 @@ def _handle_modification_request(text: str, intent: IntentClassification, design
                 ),
                 requires_confirmation=True,
             )
-        elif orch.contradictions:
+        elif orch.contradictions or orch.validation_issues:
+            issues = orch.contradictions + orch.validation_issues
             return AssistantResponse(
-                reply=f"I found conflicting values in your request: {'; '.join(orch.contradictions[:2])}. Please clarify.",
+                reply=f"I cannot propose this mechanical edit because validation failed: {'; '.join(issues[:2])}. Please clarify.",
                 family_id=family_id,
                 revision=revision,
                 intent="modification_request",
@@ -358,20 +400,24 @@ def _handle_analysis_request(text: str, intent: IntentClassification, design: An
         # Format relevant results
         lowered = text.lower()
         highlights = []
-        if "stress" in lowered or "bending" in lowered:
-            for key in ("bending_stress_MPa", "contact_stress_MPa", "von_mises_stress_MPa", "torsional_shear_stress_MPa"):
+        if "stress" in lowered or "bending" in lowered or "torsion" in lowered or "von mises" in lowered:
+            for key in (
+                "pinion_bending_stress_MPa", "gear_bending_stress_MPa", "contact_stress_MPa",
+                "shaft_von_mises_stress_MPa", "shaft_torsional_stress_MPa", "shaft_bending_stress_MPa",
+                "key_shear_stress_MPa", "fastener_combined_stress_MPa",
+            ):
                 if key in calc and calc[key] is not None:
                     highlights.append(f"**{key.replace('_', ' ')}**: {calc[key]:.2f} MPa")
         if "torque" in lowered:
-            for key in ("ideal_output_torque_Nm", "input_torque_Nm"):
+            for key in ("ideal_output_torque_Nm", "input_torque_Nm", "coupling_torque_capacity_Nm", "assumed_wheel_torque_Nm"):
                 if key in calc and calc[key] is not None:
                     highlights.append(f"**{key.replace('_', ' ')}**: {calc[key]:.2f} N·m")
         if "speed" in lowered or "rpm" in lowered:
             for key in ("output_speed_rpm", "input_speed_rpm"):
                 if key in calc and calc[key] is not None:
                     highlights.append(f"**{key.replace('_', ' ')}**: {calc[key]:.1f} rpm")
-        if "force" in lowered:
-            for key in ("tangential_force_N", "radial_force_N"):
+        if "force" in lowered or "load" in lowered:
+            for key in ("tangential_load_N", "radial_force_N", "aerodynamic_drag_80kph_N", "rolling_resistance_N", "assumed_peak_tractive_force_N"):
                 if key in calc and calc[key] is not None:
                     highlights.append(f"**{key.replace('_', ' ')}**: {calc[key]:.1f} N")
         if "range" in lowered or "battery" in lowered:
@@ -445,7 +491,8 @@ def _handle_verification_request(text: str, intent: IntentClassification, design
         # Explain failures if asked "why"
         if "why" in text.lower() or "fail" in text.lower():
             for name, check in failed_checks[:2]:
-                detail = check.get("detail", check.get("summary", "No additional detail available."))
+                ev = check.get("evidence") or []
+                detail = check.get("failure_explanation") or check.get("detail") or ("; ".join(ev) if ev else check.get("summary", "No additional detail available."))
                 lines.append(f"\n**Why '{name}' failed**: {detail}")
 
         reply = (

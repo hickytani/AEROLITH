@@ -590,9 +590,10 @@ def apply_mechanical_edit(design: MechanicalDesign, updates: dict[str, Any]) -> 
     new_req = MechanicalRequirements.model_validate(req_data)
     history = list(design.history)
     history.append({
-        "revision": design.revision + 1,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "revision": design.revision,
+        "changed_at": design.updated_at,
         "changes": {k: v for k, v in edits.items() if v is not None},
+        "design": design.model_dump(mode="json", exclude={"history"}),
     })
     return MechanicalDesign(
         id=design.id,

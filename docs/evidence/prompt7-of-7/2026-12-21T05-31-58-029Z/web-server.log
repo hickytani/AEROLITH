@@ -1,0 +1,441 @@
+▲ Next.js 16.4.6
+- Local:         http://127.0.0.1:3197
+- Network:       http://127.0.0.1:3197
+✓ Ready in 248ms
+✓ Running next.config.mjs took 47ms
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/tire-front-left.stl?revision=3 Error: read ECONNRESET
+    at ignore-listed frames {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Error: read ECONNRESET
+    at ignore-listed frames {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/rear-crossmember.stl?revision=3 Error: read ECONNRESET
+    at ignore-listed frames {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Error: read ECONNRESET
+    at ignore-listed frames {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/front-axle-reference.stl?revision=3 Error: read ECONNRESET
+    at ignore-listed frames {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Error: read ECONNRESET
+    at ignore-listed frames {
+  errno: -4077,
+  code: 'ECONNRESET',
+  syscall: 'read'
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/rim-front-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/hub-front-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/suspension-link-front-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/tire-front-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/rim-front-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/hub-front-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/suspension-link-front-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/rear-axle-reference.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/tire-rear-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/rim-rear-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/hub-rear-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/suspension-link-rear-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/tire-rear-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/rim-rear-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/hub-rear-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/suspension-link-rear-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/body-envelope.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/battery-pack-envelope.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/traction-motor-envelope.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/inverter-envelope.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/reduction-drive-envelope.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/brake-disc-front-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/brake-disc-front-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/brake-disc-rear-left.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Failed to proxy http://127.0.0.1:8197/api/v1/geometry/brake-disc-rear-right.stl?revision=3 Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}
+Error: connect ECONNREFUSED 127.0.0.1:8197
+    at ignore-listed frames {
+  errno: -4078,
+  code: 'ECONNREFUSED',
+  syscall: 'connect',
+  address: '127.0.0.1',
+  port: 8197
+}

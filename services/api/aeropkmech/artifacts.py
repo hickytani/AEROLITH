@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import time
 from threading import RLock
 from datetime import datetime, timezone
 from pathlib import Path
@@ -63,7 +64,17 @@ def _atomic_write(path: Path, data: bytes) -> None:
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
-        os.replace(temporary, path)
+        # Windows may briefly deny replacement when another process is
+        # opening the index (for example during local API restart). Retry
+        # boundedly; permanent permission errors still surface to the API.
+        for attempt in range(8):
+            try:
+                os.replace(temporary, path)
+                break
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                time.sleep(0.02 * (2 ** attempt))
     finally:
         temporary.unlink(missing_ok=True)
 

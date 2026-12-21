@@ -1,0 +1,4901 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "artifact_id": "pinion:r2:99ef08410d8d8f40",
+      "kind": "pinion",
+      "filename": "pinion-r2-cq-involute-spline-profile-0.3-99ef08410d8d.stl",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "b5475d33b01975062e88a43c5e2522ce79ee5146848b843c67c3dcb8fdb36c03",
+      "sha256": "99ef08410d8d8f4057619603abdcd7e0614db1f33bcea9012b21401215f0efa2",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T05:32:17.986062+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:pinion",
+          "revision": 2
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "gear:r2:7b575aa34f243675",
+      "kind": "gear",
+      "filename": "gear-r2-cq-involute-spline-profile-0.3-7b575aa34f24.stl",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "b5475d33b01975062e88a43c5e2522ce79ee5146848b843c67c3dcb8fdb36c03",
+      "sha256": "7b575aa34f243675d0bb86a23856146c17679c9bb2cd5d5ca3ebca01cd2be9b1",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T05:32:18.002063+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:gear",
+          "revision": 2
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "project-drawing:r3:f8606b5a49da3f70",
+      "kind": "project-drawing",
+      "filename": "project-drawing-r3-gear-reference-drawing-0.3-f8606b5a49da.pdf",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "a4d687c465c53f8c5b837e7ff11d5005de4217d3a1b692cf8b8070691b8b2119",
+      "sha256": "f8606b5a49da3f70d7b14f9c591d0598919a394a0d10a403f6fc10f459b7b121",
+      "generator_version": "gear-reference-drawing-0.3",
+      "created_at": "2026-12-21T05:32:26.142823+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:project-drawing",
+          "revision": 3
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "project-deliverables:r3:f2730681a5a37945",
+      "kind": "project-deliverables",
+      "filename": "project-deliverables-r3-revision-deliverables-0.1-f2730681a5a3.zip",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "a4d687c465c53f8c5b837e7ff11d5005de4217d3a1b692cf8b8070691b8b2119",
+      "sha256": "f2730681a5a37945af96d86632a6fa39ff16e7fa4ae4ce4655620475be5fee99",
+      "generator_version": "revision-deliverables-0.1",
+      "created_at": "2026-12-21T05:32:35.800537+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:project-deliverables",
+          "revision": 3
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "pinion:r3:2d3b5ec440f7b1d2",
+      "kind": "pinion",
+      "filename": "pinion-r3-cq-involute-spline-profile-0.3-2d3b5ec440f7.step",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "a4d687c465c53f8c5b837e7ff11d5005de4217d3a1b692cf8b8070691b8b2119",
+      "sha256": "2d3b5ec440f7b1d25f380628430ee3118a2b9b9f12fdb6d4145e39899a5b9190",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T05:32:37.220546+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:pinion",
+          "revision": 3
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "pinion:r3:72241bc6aa3d1b07",
+      "kind": "pinion",
+      "filename": "pinion-r3-cq-involute-spline-profile-0.3-72241bc6aa3d.step",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "a4d687c465c53f8c5b837e7ff11d5005de4217d3a1b692cf8b8070691b8b2119",
+      "sha256": "72241bc6aa3d1b076e4b0b478c39644b9caa1968feb56898f02613990e8ec859",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T05:32:38.391747+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:pinion",
+          "revision": 3
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "baseplate:r2:ade52b13cd6b7de2",
+      "kind": "baseplate",
+      "filename": "baseplate-r2-cq-mech-assembly-0.1-ade52b13cd6b.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "42197afaebf09c6fe44221784579657db64c0ed114c24083b6718929cebc0863",
+      "sha256": "ade52b13cd6b7de212d79e8af7e5d28315ef41798f1ace5d87949e8e40c4f9d5",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:32:48.126178+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "pillow_right:r2:f4df453b6d60d23d",
+      "kind": "pillow_right",
+      "filename": "pillow_right-r2-cq-mech-assembly-0.1-f4df453b6d60.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "42197afaebf09c6fe44221784579657db64c0ed114c24083b6718929cebc0863",
+      "sha256": "f4df453b6d60d23dd2d50c572a91d88fcefb7f8b1d00a1b665b59b21d7ed58ae",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:32:48.395392+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "pillow_left:r2:e32c526e407a98fa",
+      "kind": "pillow_left",
+      "filename": "pillow_left-r2-cq-mech-assembly-0.1-e32c526e407a.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "42197afaebf09c6fe44221784579657db64c0ed114c24083b6718929cebc0863",
+      "sha256": "e32c526e407a98fa975e62754c6378dec6419a05267d7be9d6091fe47dafadc4",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:32:48.421105+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "shaft:r2:2d910534f3e7d692",
+      "kind": "shaft",
+      "filename": "shaft-r2-cq-mech-assembly-0.1-2d910534f3e7.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "42197afaebf09c6fe44221784579657db64c0ed114c24083b6718929cebc0863",
+      "sha256": "2d910534f3e7d69247d4a1e49e971f8c3caf090f0e7148754feef966b22d0a4b",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:32:52.242192+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "coupling:r2:45cf8310a6f7957c",
+      "kind": "coupling",
+      "filename": "coupling-r2-cq-mech-assembly-0.1-45cf8310a6f7.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "42197afaebf09c6fe44221784579657db64c0ed114c24083b6718929cebc0863",
+      "sha256": "45cf8310a6f7957c784a6a317fd3e5b33a502bb3519260b026194d7f6cd06bf0",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:32:52.956005+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "fasteners:r2:d661934fb04fb50f",
+      "kind": "fasteners",
+      "filename": "fasteners-r2-cq-mech-assembly-0.1-d661934fb04f.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "42197afaebf09c6fe44221784579657db64c0ed114c24083b6718929cebc0863",
+      "sha256": "d661934fb04fb50f176cda1d58b578a59eb56cef6724d1cb5cf8b01775357ecd",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:32:53.026745+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "pillow_left:r3:d17fb5eb1be19d49",
+      "kind": "pillow_left",
+      "filename": "pillow_left-r3-cq-mech-assembly-0.1-d17fb5eb1be1.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "d17fb5eb1be19d4983553ba6cabfddc45e2c71f1fa4d33803a7c53448b51ea06",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:02.629136+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "baseplate:r3:8e772c5110a02de5",
+      "kind": "baseplate",
+      "filename": "baseplate-r3-cq-mech-assembly-0.1-8e772c5110a0.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "8e772c5110a02de574ee94da30aae34c747baad41906575f544dba3d42ea8eb4",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:02.642046+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "pillow_right:r3:63dfea2495b08ef5",
+      "kind": "pillow_right",
+      "filename": "pillow_right-r3-cq-mech-assembly-0.1-63dfea2495b0.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "63dfea2495b08ef55c30cf312686854adb7f675ffbbec6c0f327c4b294cb1960",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:02.663002+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "shaft:r3:57046cc0a52a1a40",
+      "kind": "shaft",
+      "filename": "shaft-r3-cq-mech-assembly-0.1-57046cc0a52a.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "57046cc0a52a1a4083d8029e46b64372891513bf2eaa5d10d400ebd9261904a9",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:08.208228+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "coupling:r3:f31eff2ffb2607a4",
+      "kind": "coupling",
+      "filename": "coupling-r3-cq-mech-assembly-0.1-f31eff2ffb26.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "f31eff2ffb2607a4edc8b2606e712deaeadda23fd7f7b9c8c6caaf3cc1476328",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:08.695794+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "fasteners:r3:d661934fb04fb50f",
+      "kind": "fasteners",
+      "filename": "fasteners-r3-cq-mech-assembly-0.1-d661934fb04f.stl",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "d661934fb04fb50f176cda1d58b578a59eb56cef6724d1cb5cf8b01775357ecd",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:09.427586+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "project-drawing:r3:243e66cf8526b6d6",
+      "kind": "project-drawing",
+      "filename": "project-drawing-r3-mechanical-assembly-envelope-0.1-243e66cf8526.pdf",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "243e66cf8526b6d633532795d0cf07ed9508e08236f1cf689c28eacb7a57ff2d",
+      "generator_version": "mechanical-assembly-envelope-0.1",
+      "created_at": "2026-12-21T05:33:12.235893+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "project-deliverables:r3:3f65183c41188433",
+      "kind": "project-deliverables",
+      "filename": "project-deliverables-r3-revision-deliverables-0.1-3f65183c4118.zip",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "3f65183c41188433c07823235ba29d2d287711d111c2430e6435aeef04cd005b",
+      "generator_version": "revision-deliverables-0.1",
+      "created_at": "2026-12-21T05:33:23.088510+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "shaft:r3:a25b8ccebc5af6a8",
+      "kind": "shaft",
+      "filename": "shaft-r3-cq-mech-assembly-0.1-a25b8ccebc5a.step",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "a25b8ccebc5af6a84f968d170ef4996ade7b65fda588ac8263b5a3313eca6259",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:24.740262+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "shaft:r3:736a7914eae64afe",
+      "kind": "shaft",
+      "filename": "shaft-r3-cq-mech-assembly-0.1-736a7914eae6.step",
+      "project_id": "prompt7-mechanical-20261221053158",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [],
+      "design_sha256": "6c2ae169a0d45b6784f8925dcfd0080e6a7362121e9e3eb57c0666f3872ecede",
+      "sha256": "736a7914eae64afeaba01475c260beb1f3df338a40b2186df6876439ea507000",
+      "generator_version": "cq-mech-assembly-0.1",
+      "created_at": "2026-12-21T05:33:26.151367+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 3
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 3
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "frame-rail-right:r2:cfb7afdf097e89fc",
+      "kind": "frame-rail-right",
+      "filename": "frame-rail-right-r2-cq-ev-envelope-0.2-cfb7afdf097e.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "cfb7afdf097e89fc2c154bed80936684bb943fb85bb6bdaeba365e3fcc69dbea",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:32.314031+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:frame-rail-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "front-crossmember:r2:71ea3728c96e065c",
+      "kind": "front-crossmember",
+      "filename": "front-crossmember-r2-cq-ev-envelope-0.2-71ea3728c96e.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "71ea3728c96e065c27bccd5eafc3ab2d7ed422c4e7a740d32a8c938cd6bc8558",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:32.349152+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:front-crossmember",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "frame-rail-left:r2:edcf227f2263052d",
+      "kind": "frame-rail-left",
+      "filename": "frame-rail-left-r2-cq-ev-envelope-0.2-edcf227f2263.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "edcf227f2263052df208dc6a76ec5a1da481dcd400b98b683eaf5bf5f363ec0b",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:32.386893+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:frame-rail-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "rear-crossmember:r2:e45e67dcee48c694",
+      "kind": "rear-crossmember",
+      "filename": "rear-crossmember-r2-cq-ev-envelope-0.2-e45e67dcee48.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "e45e67dcee48c6940ed975ccc05abcf154808e357b2a5655146008ceb0c1abae",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:32.645803+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:rear-crossmember",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "front-axle-reference:r2:f5f54a02c1b94140",
+      "kind": "front-axle-reference",
+      "filename": "front-axle-reference-r2-cq-ev-envelope-0.2-f5f54a02c1b9.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "f5f54a02c1b941409d8cd4c60c6f335a10a183945b88e8c81129f47cb9bc4910",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:32.714515+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:front-axle-reference",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-front-left:r2:f91b5fee6f006469",
+      "kind": "tire-front-left",
+      "filename": "tire-front-left-r2-cq-ev-envelope-0.2-f91b5fee6f00.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "f91b5fee6f0064698905b79a518b2d6ab1da579987d939c4d88a9098445c7e44",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:33.006528+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:tire-front-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-front-left:r2:bb9926c885d4b95c",
+      "kind": "rim-front-left",
+      "filename": "rim-front-left-r2-cq-ev-envelope-0.2-bb9926c885d4.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "bb9926c885d4b95cb88de047dd1eb9e2cc02044797dee186371c4f533d1b8dc2",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:33.208074+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:rim-front-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-front-left:r2:a19285fed0af73d7",
+      "kind": "suspension-link-front-left",
+      "filename": "suspension-link-front-left-r2-cq-ev-envelope-0.2-a19285fed0af.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "a19285fed0af73d7eb6d2e4f61020c00fd40d581de2e858d07df1ae2d6563a55",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:33.393199+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:suspension-link-front-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-front-left:r2:571726e9540fbbbf",
+      "kind": "hub-front-left",
+      "filename": "hub-front-left-r2-cq-ev-envelope-0.2-571726e9540f.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "571726e9540fbbbfc8b4461473a3d86c2d29d6be5eff300471c8771686989f30",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:33.631292+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:hub-front-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-front-right:r2:e61517aa64ec197d",
+      "kind": "tire-front-right",
+      "filename": "tire-front-right-r2-cq-ev-envelope-0.2-e61517aa64ec.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "e61517aa64ec197dcae88f1f56f4cc52c8894baab7452e6160f538c20de2baf3",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:33.671004+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:tire-front-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-front-right:r2:d0d9cabc22677330",
+      "kind": "rim-front-right",
+      "filename": "rim-front-right-r2-cq-ev-envelope-0.2-d0d9cabc2267.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "d0d9cabc22677330646d9c6c6c9de35f65c15aa6d4bfce0b9aa9d06b1d43fc17",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.006321+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:rim-front-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-front-right:r2:cf6e9d7df466943d",
+      "kind": "hub-front-right",
+      "filename": "hub-front-right-r2-cq-ev-envelope-0.2-cf6e9d7df466.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "cf6e9d7df466943dc5611cd798743e2cbb8639a3e3b9de7ad0e68fc7537535d6",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.040600+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:hub-front-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-front-right:r2:97cf7b90cbb27713",
+      "kind": "suspension-link-front-right",
+      "filename": "suspension-link-front-right-r2-cq-ev-envelope-0.2-97cf7b90cbb2.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "97cf7b90cbb27713fa23738a7cecfd12e5dbf37a617c52976889efab71c9248d",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.138158+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:suspension-link-front-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "rear-axle-reference:r2:d8c00bd7fd42c9fa",
+      "kind": "rear-axle-reference",
+      "filename": "rear-axle-reference-r2-cq-ev-envelope-0.2-d8c00bd7fd42.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "d8c00bd7fd42c9fa2ffb0f0264568861eaa9aebaf3bfc631591211df8c5e2e7e",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.518395+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:rear-axle-reference",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-rear-left:r2:38607e72ea0a4378",
+      "kind": "tire-rear-left",
+      "filename": "tire-rear-left-r2-cq-ev-envelope-0.2-38607e72ea0a.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "38607e72ea0a437863ad00024bb277e79f31a3262329937fe59d2f99eaf8dfd6",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.595047+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:tire-rear-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-rear-left:r2:90dce21c633ba5ce",
+      "kind": "hub-rear-left",
+      "filename": "hub-rear-left-r2-cq-ev-envelope-0.2-90dce21c633b.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "90dce21c633ba5cec6c13988e51c24956be8fd3caab68a388fa2853a8a4ce76c",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.910828+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:hub-rear-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-rear-left:r2:d8c48c78769d1b7b",
+      "kind": "rim-rear-left",
+      "filename": "rim-rear-left-r2-cq-ev-envelope-0.2-d8c48c78769d.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "d8c48c78769d1b7b4d8182168ad4e159bb507799e34d08425327ff763009da50",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:34.952839+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:rim-rear-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-rear-left:r2:dfebcda8260254cc",
+      "kind": "suspension-link-rear-left",
+      "filename": "suspension-link-rear-left-r2-cq-ev-envelope-0.2-dfebcda82602.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "dfebcda8260254ccba2ee4cbf027c1b5ef7b37978fe2731a55daf99e45416a95",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:35.054814+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:suspension-link-rear-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-rear-right:r2:dfb0e7330726e32e",
+      "kind": "tire-rear-right",
+      "filename": "tire-rear-right-r2-cq-ev-envelope-0.2-dfb0e7330726.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "dfb0e7330726e32e9ad967b3c366b743ba3ea2eec4a250ddb566f9d7f566c2ff",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:35.528135+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:tire-rear-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-rear-right:r2:e03a768613339a58",
+      "kind": "rim-rear-right",
+      "filename": "rim-rear-right-r2-cq-ev-envelope-0.2-e03a76861333.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "e03a768613339a5824c5fa7cef720b102c5f64fbd1cd7c1fa1dd16de1dfe69b5",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:35.645675+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:rim-rear-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-rear-right:r2:c7cb7db80fc51609",
+      "kind": "hub-rear-right",
+      "filename": "hub-rear-right-r2-cq-ev-envelope-0.2-c7cb7db80fc5.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "c7cb7db80fc516091a8bfe58b9ee9f234d096b02bca8991832f8ebe9ef862d27",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:35.835764+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:hub-rear-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-rear-right:r2:898f6cc5e9d9c929",
+      "kind": "suspension-link-rear-right",
+      "filename": "suspension-link-rear-right-r2-cq-ev-envelope-0.2-898f6cc5e9d9.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "898f6cc5e9d9c9295c2861d4430f26e001e820960730748b9a05cce78577c490",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:35.876996+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:suspension-link-rear-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "battery-pack-envelope:r2:db83663fcdb2f7df",
+      "kind": "battery-pack-envelope",
+      "filename": "battery-pack-envelope-r2-cq-ev-envelope-0.2-db83663fcdb2.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "db83663fcdb2f7dfb682cb22aa93fa8ec9d22526fceb35775c113182648ecfa4",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:36.127442+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:battery_pack_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:battery_pack_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:battery_pack_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:battery-pack-envelope",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "body-envelope:r2:851ef5eee2b0a933",
+      "kind": "body-envelope",
+      "filename": "body-envelope-r2-cq-ev-envelope-0.2-851ef5eee2b0.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "851ef5eee2b0a933eac75af94890005ca596857d3165fac3d287af5b12223c18",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:36.175397+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:body_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:body_width_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:body_length_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:body-envelope",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "traction-motor-envelope:r2:c659a5512a977b35",
+      "kind": "traction-motor-envelope",
+      "filename": "traction-motor-envelope-r2-cq-ev-envelope-0.2-c659a5512a97.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "c659a5512a977b357e33f3aaf5866a8e6d448d314ec79a61ed5a5f0c19382006",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:36.248843+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:traction-motor-envelope",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "inverter-envelope:r2:c5d831cf9d7a7838",
+      "kind": "inverter-envelope",
+      "filename": "inverter-envelope-r2-cq-ev-envelope-0.2-c5d831cf9d7a.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "c5d831cf9d7a783854bd13826708ad639445a1e0a6d964fb5ebb86e56ecd0ae3",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:36.377632+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:inverter-envelope",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "reduction-drive-envelope:r2:735152b1ff98e1a7",
+      "kind": "reduction-drive-envelope",
+      "filename": "reduction-drive-envelope-r2-cq-ev-envelope-0.2-735152b1ff98.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "735152b1ff98e1a7b5b9ad53c4f726077b4b1defbf34e755f9b83598c5267607",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:36.421942+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:reduction-drive-envelope",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-front-left:r2:c793e29614b2591b",
+      "kind": "brake-disc-front-left",
+      "filename": "brake-disc-front-left-r2-cq-ev-envelope-0.2-c793e29614b2.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "c793e29614b2591bf8120d4799c6b2a789737b88413a80661479174153e7ff59",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:37.592910+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:brake-disc-front-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-front-right:r2:cd2573b3ef77d437",
+      "kind": "brake-disc-front-right",
+      "filename": "brake-disc-front-right-r2-cq-ev-envelope-0.2-cd2573b3ef77.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "cd2573b3ef77d437d5a54ca98b0bad23d281936548636818004482bcb1562fd2",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:37.667445+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:brake-disc-front-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-rear-left:r2:d2ae014fec7a953a",
+      "kind": "brake-disc-rear-left",
+      "filename": "brake-disc-rear-left-r2-cq-ev-envelope-0.2-d2ae014fec7a.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "d2ae014fec7a953a84633b527dbee106fed5db8f9f28bb2a2eba08770077d2c6",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:37.707829+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:brake-disc-rear-left",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-rear-right:r2:fe7b442462a1d80f",
+      "kind": "brake-disc-rear-right",
+      "filename": "brake-disc-rear-right-r2-cq-ev-envelope-0.2-fe7b442462a1.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "2bad82df1fdc0252d08db21e816262c56d8a339ac7210fbcb18f6114239d095c",
+      "sha256": "fe7b442462a1d80f3edf7fa195cb02ab32afaa3462d95e6a54a4103d26254e5e",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:38.097927+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 2
+        },
+        {
+          "key": "component_geometry:brake-disc-rear-right",
+          "revision": 2
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "project-drawing:r3:39265a6c1c60014b",
+      "kind": "project-drawing",
+      "filename": "project-drawing-r3-vehicle-layout-drawing-0.2-39265a6c1c60.pdf",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "39265a6c1c60014bc3172a42e2217f42a90a0cfc7503dd61d7d0fb1d9e0df30a",
+      "generator_version": "vehicle-layout-drawing-0.2",
+      "created_at": "2026-12-21T05:33:47.687761+00:00",
+      "dependencies": [
+        {
+          "key": "component_geometry:project-drawing",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "project-deliverables:r3:31588f0ee3e8b7e9",
+      "kind": "project-deliverables",
+      "filename": "project-deliverables-r3-revision-deliverables-0.1-31588f0ee3e8.zip",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "31588f0ee3e8b7e989078c52670f52d1b39c9e17f970bc0e191009918a07b4f8",
+      "generator_version": "revision-deliverables-0.1",
+      "created_at": "2026-12-21T05:33:53.568380+00:00",
+      "dependencies": [
+        {
+          "key": "component_geometry:project-deliverables",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "body-envelope:r3:7c09ad337291888a",
+      "kind": "body-envelope",
+      "filename": "body-envelope-r3-cq-ev-envelope-0.2-7c09ad337291.step",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "7c09ad337291888ae63e823939f750db8a3a9508522ce028c9b62a4c9b476d06",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:53.741629+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:body-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "body-envelope:r3:d489a108735645eb",
+      "kind": "body-envelope",
+      "filename": "body-envelope-r3-cq-ev-envelope-0.2-d489a1087356.step",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "d489a108735645eb6b13f66171322ec083c2fe6cec86eca66d3f321d32648980",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:33:54.061157+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:body-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "pinion:r3:82ad4087c6d36e39",
+      "kind": "pinion",
+      "filename": "pinion-r3-cq-involute-spline-profile-0.3-82ad4087c6d3.stl",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "a4d687c465c53f8c5b837e7ff11d5005de4217d3a1b692cf8b8070691b8b2119",
+      "sha256": "82ad4087c6d36e39d5dc0c378b7f930264c7fe6bdc754c3c71845d5576571ec4",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T05:34:11.158591+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:pinion",
+          "revision": 3
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "gear:r3:57300c07374916bd",
+      "kind": "gear",
+      "filename": "gear-r3-cq-involute-spline-profile-0.3-57300c073749.stl",
+      "project_id": "prompt7-gear-20261221053158",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-gear-20261221053158:face_width_mm",
+        "prompt7-gear-20261221053158:gear_ratio",
+        "prompt7-gear-20261221053158:gear_teeth",
+        "prompt7-gear-20261221053158:input_speed_rpm",
+        "prompt7-gear-20261221053158:input_torque_Nm",
+        "prompt7-gear-20261221053158:module_mm",
+        "prompt7-gear-20261221053158:pinion_teeth",
+        "prompt7-gear-20261221053158:pressure_angle_deg"
+      ],
+      "design_sha256": "a4d687c465c53f8c5b837e7ff11d5005de4217d3a1b692cf8b8070691b8b2119",
+      "sha256": "57300c07374916bdeb80147b958fead03adb8e4e62bfae21c47d8965b5942367",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T05:34:11.312736+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:gear",
+          "revision": 3
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "frame-rail-left:r3:edcf227f2263052d",
+      "kind": "frame-rail-left",
+      "filename": "frame-rail-left-r3-cq-ev-envelope-0.2-edcf227f2263.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "edcf227f2263052df208dc6a76ec5a1da481dcd400b98b683eaf5bf5f363ec0b",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:17.922977+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:frame-rail-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "front-crossmember:r3:71ea3728c96e065c",
+      "kind": "front-crossmember",
+      "filename": "front-crossmember-r3-cq-ev-envelope-0.2-71ea3728c96e.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "71ea3728c96e065c27bccd5eafc3ab2d7ed422c4e7a740d32a8c938cd6bc8558",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:17.994572+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:front-crossmember",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "frame-rail-right:r3:cfb7afdf097e89fc",
+      "kind": "frame-rail-right",
+      "filename": "frame-rail-right-r3-cq-ev-envelope-0.2-cfb7afdf097e.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "cfb7afdf097e89fc2c154bed80936684bb943fb85bb6bdaeba365e3fcc69dbea",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.025950+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:frame-rail-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "rear-crossmember:r3:e45e67dcee48c694",
+      "kind": "rear-crossmember",
+      "filename": "rear-crossmember-r3-cq-ev-envelope-0.2-e45e67dcee48.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "e45e67dcee48c6940ed975ccc05abcf154808e357b2a5655146008ceb0c1abae",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.188747+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:rear-crossmember",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "front-axle-reference:r3:f5f54a02c1b94140",
+      "kind": "front-axle-reference",
+      "filename": "front-axle-reference-r3-cq-ev-envelope-0.2-f5f54a02c1b9.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "f5f54a02c1b941409d8cd4c60c6f335a10a183945b88e8c81129f47cb9bc4910",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.300920+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:front-axle-reference",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-front-left:r3:f91b5fee6f006469",
+      "kind": "tire-front-left",
+      "filename": "tire-front-left-r3-cq-ev-envelope-0.2-f91b5fee6f00.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "f91b5fee6f0064698905b79a518b2d6ab1da579987d939c4d88a9098445c7e44",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.349631+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:tire-front-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-front-left:r3:bb9926c885d4b95c",
+      "kind": "rim-front-left",
+      "filename": "rim-front-left-r3-cq-ev-envelope-0.2-bb9926c885d4.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "bb9926c885d4b95cb88de047dd1eb9e2cc02044797dee186371c4f533d1b8dc2",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.470805+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:rim-front-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-front-left:r3:571726e9540fbbbf",
+      "kind": "hub-front-left",
+      "filename": "hub-front-left-r3-cq-ev-envelope-0.2-571726e9540f.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "571726e9540fbbbfc8b4461473a3d86c2d29d6be5eff300471c8771686989f30",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.581951+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:hub-front-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-front-left:r3:a19285fed0af73d7",
+      "kind": "suspension-link-front-left",
+      "filename": "suspension-link-front-left-r3-cq-ev-envelope-0.2-a19285fed0af.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "a19285fed0af73d7eb6d2e4f61020c00fd40d581de2e858d07df1ae2d6563a55",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.735106+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:suspension-link-front-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-front-right:r3:e61517aa64ec197d",
+      "kind": "tire-front-right",
+      "filename": "tire-front-right-r3-cq-ev-envelope-0.2-e61517aa64ec.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "e61517aa64ec197dcae88f1f56f4cc52c8894baab7452e6160f538c20de2baf3",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:18.775697+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:tire-front-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-front-right:r3:cf6e9d7df466943d",
+      "kind": "hub-front-right",
+      "filename": "hub-front-right-r3-cq-ev-envelope-0.2-cf6e9d7df466.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "cf6e9d7df466943dc5611cd798743e2cbb8639a3e3b9de7ad0e68fc7537535d6",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.013755+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:hub-front-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-front-right:r3:d0d9cabc22677330",
+      "kind": "rim-front-right",
+      "filename": "rim-front-right-r3-cq-ev-envelope-0.2-d0d9cabc2267.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "d0d9cabc22677330646d9c6c6c9de35f65c15aa6d4bfce0b9aa9d06b1d43fc17",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.045850+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:rim-front-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-front-right:r3:97cf7b90cbb27713",
+      "kind": "suspension-link-front-right",
+      "filename": "suspension-link-front-right-r3-cq-ev-envelope-0.2-97cf7b90cbb2.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "97cf7b90cbb27713fa23738a7cecfd12e5dbf37a617c52976889efab71c9248d",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.078203+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:suspension-link-front-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "rear-axle-reference:r3:d8c00bd7fd42c9fa",
+      "kind": "rear-axle-reference",
+      "filename": "rear-axle-reference-r3-cq-ev-envelope-0.2-d8c00bd7fd42.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "d8c00bd7fd42c9fa2ffb0f0264568861eaa9aebaf3bfc631591211df8c5e2e7e",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.533270+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:rear-axle-reference",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-rear-left:r3:d8c48c78769d1b7b",
+      "kind": "rim-rear-left",
+      "filename": "rim-rear-left-r3-cq-ev-envelope-0.2-d8c48c78769d.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "d8c48c78769d1b7b4d8182168ad4e159bb507799e34d08425327ff763009da50",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.576647+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:rim-rear-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-rear-left:r3:38607e72ea0a4378",
+      "kind": "tire-rear-left",
+      "filename": "tire-rear-left-r3-cq-ev-envelope-0.2-38607e72ea0a.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "38607e72ea0a437863ad00024bb277e79f31a3262329937fe59d2f99eaf8dfd6",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.608669+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:tire-rear-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-rear-left:r3:dfebcda8260254cc",
+      "kind": "suspension-link-rear-left",
+      "filename": "suspension-link-rear-left-r3-cq-ev-envelope-0.2-dfebcda82602.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "dfebcda8260254ccba2ee4cbf027c1b5ef7b37978fe2731a55daf99e45416a95",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.720770+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:suspension-link-rear-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-rear-left:r3:90dce21c633ba5ce",
+      "kind": "hub-rear-left",
+      "filename": "hub-rear-left-r3-cq-ev-envelope-0.2-90dce21c633b.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "90dce21c633ba5cec6c13988e51c24956be8fd3caab68a388fa2853a8a4ce76c",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:19.807109+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:hub-rear-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "rim-rear-right:r3:e03a768613339a58",
+      "kind": "rim-rear-right",
+      "filename": "rim-rear-right-r3-cq-ev-envelope-0.2-e03a76861333.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "e03a768613339a5824c5fa7cef720b102c5f64fbd1cd7c1fa1dd16de1dfe69b5",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.151412+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:rim-rear-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "tire-rear-right:r3:dfb0e7330726e32e",
+      "kind": "tire-rear-right",
+      "filename": "tire-rear-right-r3-cq-ev-envelope-0.2-dfb0e7330726.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "dfb0e7330726e32e9ad967b3c366b743ba3ea2eec4a250ddb566f9d7f566c2ff",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.277996+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:tire-rear-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "hub-rear-right:r3:c7cb7db80fc51609",
+      "kind": "hub-rear-right",
+      "filename": "hub-rear-right-r3-cq-ev-envelope-0.2-c7cb7db80fc5.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "c7cb7db80fc516091a8bfe58b9ee9f234d096b02bca8991832f8ebe9ef862d27",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.335208+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:hub-rear-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "suspension-link-rear-right:r3:898f6cc5e9d9c929",
+      "kind": "suspension-link-rear-right",
+      "filename": "suspension-link-rear-right-r3-cq-ev-envelope-0.2-898f6cc5e9d9.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "898f6cc5e9d9c9295c2861d4430f26e001e820960730748b9a05cce78577c490",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.370078+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:suspension-link-rear-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "body-envelope:r3:c97ef94983bf8fe6",
+      "kind": "body-envelope",
+      "filename": "body-envelope-r3-cq-ev-envelope-0.2-c97ef94983bf.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "c97ef94983bf8fe654a680f4d6183f636899bc34a9c86a033a1fb84481aa49b7",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.434445+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:overall_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:overall_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:body_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:body-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "battery-pack-envelope:r3:db83663fcdb2f7df",
+      "kind": "battery-pack-envelope",
+      "filename": "battery-pack-envelope-r3-cq-ev-envelope-0.2-db83663fcdb2.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "db83663fcdb2f7dfb682cb22aa93fa8ec9d22526fceb35775c113182648ecfa4",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.469752+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:battery_pack_length_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:battery_pack_width_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:battery_pack_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:battery-pack-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "inverter-envelope:r3:c5d831cf9d7a7838",
+      "kind": "inverter-envelope",
+      "filename": "inverter-envelope-r3-cq-ev-envelope-0.2-c5d831cf9d7a.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "c5d831cf9d7a783854bd13826708ad639445a1e0a6d964fb5ebb86e56ecd0ae3",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.613177+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:ground_clearance_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:frame_rail_height_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:inverter-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "traction-motor-envelope:r3:c659a5512a977b35",
+      "kind": "traction-motor-envelope",
+      "filename": "traction-motor-envelope-r3-cq-ev-envelope-0.2-c659a5512a97.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "c659a5512a977b357e33f3aaf5866a8e6d448d314ec79a61ed5a5f0c19382006",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.665348+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:traction-motor-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "reduction-drive-envelope:r3:735152b1ff98e1a7",
+      "kind": "reduction-drive-envelope",
+      "filename": "reduction-drive-envelope-r3-cq-ev-envelope-0.2-735152b1ff98.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "735152b1ff98e1a7b5b9ad53c4f726077b4b1defbf34e755f9b83598c5267607",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:20.712611+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:reduction-drive-envelope",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-front-right:r3:cd2573b3ef77d437",
+      "kind": "brake-disc-front-right",
+      "filename": "brake-disc-front-right-r3-cq-ev-envelope-0.2-cd2573b3ef77.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "cd2573b3ef77d437d5a54ca98b0bad23d281936548636818004482bcb1562fd2",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:21.360900+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:brake-disc-front-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-front-left:r3:c793e29614b2591b",
+      "kind": "brake-disc-front-left",
+      "filename": "brake-disc-front-left-r3-cq-ev-envelope-0.2-c793e29614b2.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "c793e29614b2591bf8120d4799c6b2a789737b88413a80661479174153e7ff59",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:21.399580+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:front_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:brake-disc-front-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-rear-left:r3:d2ae014fec7a953a",
+      "kind": "brake-disc-rear-left",
+      "filename": "brake-disc-rear-left-r3-cq-ev-envelope-0.2-d2ae014fec7a.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "d2ae014fec7a953a84633b527dbee106fed5db8f9f28bb2a2eba08770077d2c6",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:21.428193+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:brake-disc-rear-left",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    },
+    {
+      "artifact_id": "brake-disc-rear-right:r3:fe7b442462a1d80f",
+      "kind": "brake-disc-rear-right",
+      "filename": "brake-disc-rear-right-r3-cq-ev-envelope-0.2-fe7b442462a1.stl",
+      "project_id": "prompt7-ev-20261221053158",
+      "family_id": "electric_vehicle",
+      "design_schema_version": "1.0",
+      "revision": 3,
+      "parameter_ids": [
+        "prompt7-ev-20261221053158:battery_pack_height_mm",
+        "prompt7-ev-20261221053158:battery_pack_length_mm",
+        "prompt7-ev-20261221053158:battery_pack_width_mm",
+        "prompt7-ev-20261221053158:body_height_mm",
+        "prompt7-ev-20261221053158:body_length_mm",
+        "prompt7-ev-20261221053158:body_width_mm",
+        "prompt7-ev-20261221053158:brake_rotor_diameter_mm",
+        "prompt7-ev-20261221053158:frame_rail_height_mm",
+        "prompt7-ev-20261221053158:frame_rail_width_mm",
+        "prompt7-ev-20261221053158:front_track_mm",
+        "prompt7-ev-20261221053158:ground_clearance_mm",
+        "prompt7-ev-20261221053158:occupant_capacity",
+        "prompt7-ev-20261221053158:overall_length_mm",
+        "prompt7-ev-20261221053158:overall_width_mm",
+        "prompt7-ev-20261221053158:rear_track_mm",
+        "prompt7-ev-20261221053158:target_range_km",
+        "prompt7-ev-20261221053158:tire_outer_diameter_mm",
+        "prompt7-ev-20261221053158:tire_width_mm",
+        "prompt7-ev-20261221053158:wheelbase_mm"
+      ],
+      "design_sha256": "ea8f3f9dbb9d7a1908f44a042f07010b37fbba4521d765c17e4cf526026f6142",
+      "sha256": "fe7b442462a1d80f3edf7fa195cb02ab32afaa3462d95e6a54a4103d26254e5e",
+      "generator_version": "cq-ev-envelope-0.2",
+      "created_at": "2026-12-21T05:34:21.628071+00:00",
+      "dependencies": [
+        {
+          "key": "vehicle_parameter:wheelbase_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:rear_track_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:tire_outer_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "vehicle_parameter:brake_rotor_diameter_mm",
+          "revision": 3
+        },
+        {
+          "key": "component_geometry:brake-disc-rear-right",
+          "revision": 3
+        },
+        {
+          "key": "coordinate_frames",
+          "revision": 3
+        }
+      ]
+    }
+  ]
+}

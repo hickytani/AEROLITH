@@ -178,6 +178,10 @@ class VehicleGenerationRequest(BaseModel):
     frame_rail_height_mm: float = Field(gt=20, le=400)
     body_width_mm: float = Field(gt=800, le=4000)
     body_length_mm: float = Field(gt=1000, le=12000)
+    battery_pack_length_mm: float | None = Field(default=None, gt=300, le=4000)
+    battery_pack_width_mm: float | None = Field(default=None, gt=300, le=2200)
+    battery_pack_height_mm: float | None = Field(default=None, gt=60, le=600)
+    brake_rotor_diameter_mm: float | None = Field(default=None, gt=160, le=500)
     propulsion_layout: Literal["rear_motor_rear_drive"] = "rear_motor_rear_drive"
     provenance: dict[str, Literal["USER_PROVIDED", "ASSUMED"]] = Field(default_factory=dict)
     evidence: dict[str, str] = Field(default_factory=dict)
@@ -337,7 +341,7 @@ class VehicleConcept(BaseModel):
 
 
 def make_vehicle_design(request: VehicleGenerationRequest, revision: int, history: list[dict]) -> VehicleDesign:
-    values = request.model_dump(exclude={"expected_revision", "provenance", "evidence", "source_prompt"})
+    values = request.model_dump(exclude={"expected_revision", "provenance", "evidence", "source_prompt"}, exclude_none=True)
     provenance = request.provenance
     evidence = request.evidence
     units = {
@@ -346,6 +350,8 @@ def make_vehicle_design(request: VehicleGenerationRequest, revision: int, histor
         "front_track_mm": "mm", "rear_track_mm": "mm", "tire_outer_diameter_mm": "mm",
         "tire_width_mm": "mm", "ground_clearance_mm": "mm", "frame_rail_width_mm": "mm",
         "frame_rail_height_mm": "mm", "body_width_mm": "mm", "body_length_mm": "mm",
+        "battery_pack_length_mm": "mm", "battery_pack_width_mm": "mm",
+        "battery_pack_height_mm": "mm", "brake_rotor_diameter_mm": "mm",
         "propulsion_layout": "",
     }
     sourced = {}
@@ -394,10 +400,10 @@ def propose_electric_vehicle(text: str) -> VehicleConcept:
     parsed_seats=[{"two":2,"three":3,"four":4,"five":5,"six":6}.get(found.group(1).lower(),int(found.group(1)) if found.group(1).isdigit() else None) for found in seat_matches]
     if len(set(parsed_seats))>1: conflicts.append("Conflicting explicit seating capacities: " + "; ".join(found.group(0) for found in seat_matches))
     for name, meaning, patterns, unit, integer in [
-        ("occupant_capacity","Seating capacity",[r"\b(two|three|four|five|six|\d+)\s*[- ]?seater\b"],"persons",True),
-        ("overall_length_mm","Overall length",[r"\b(\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\s+long\b",r"\blength\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\b"],"mm",False),
-        ("overall_width_mm","Overall width",[r"\b(\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\s+wide\b",r"\bwidth\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\b"],"mm",False),
-        ("target_range_km","Target driving range",[r"\b(\d+(?:\.\d+)?)\s*(?:km|kilomet(?:er|re)s?)\s+range\b",r"\brange\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(?:km|kilomet(?:er|re)s?)\b"],"km",False),
+        ("occupant_capacity","Seating capacity",[r"\b(two|three|four|five|six|-?\d+)\s*[- ]?seater\b"],"persons",True),
+        ("overall_length_mm","Overall length",[r"\b(-?\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\s+long\b",r"(?<!battery pack )(?<!body )(?<!body envelope )(?<!shaft )(?<!overall )\b(?:overall\s+)?length\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\b"],"mm",False),
+        ("overall_width_mm","Overall width",[r"\b(-?\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\s+wide\b",r"(?<!battery pack )(?<!body )(?<!body envelope )(?<!tire )(?<!tyre )(?<!frame rail )(?<!front track )(?<!rear track )\b(?:overall\s+)?width\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m|millimet(?:er|re)s?|centimet(?:er|re)s?|met(?:er|re)s?)\b"],"mm",False),
+        ("target_range_km","Target driving range",[r"(-?\d+(?:\.\d+)?)\s*(?:km|kilomet(?:er|re)s?)\s+range\b",r"\brange\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(?:km|kilomet(?:er|re)s?)\b"],"km",False),
     ]:
         if name=="occupant_capacity":
             value=seats; match=seat_match
@@ -438,11 +444,14 @@ def propose_electric_vehicle(text: str) -> VehicleConcept:
     if propulsion and re.search(r"\b(?:gasoline|petrol|diesel|combustion engine|internal combustion|hybrid)\b",text,re.I):
         conflicts.append("Conflicting propulsion request: electric and combustion/hybrid propulsion are both named.")
     specs.append(VehiclePromptParameter(name="propulsion_type",meaning="Propulsion type",value="electric" if propulsion else None,unit="",source="user-provided" if propulsion else "missing",evidence=(re.search(r"\b(electric|EV|battery[ -]electric)\b",text,re.I).group(0) if propulsion else None),status="PROPOSED" if propulsion else "MISSING"))
-    defaults={"body_height_mm":1400,"wheelbase_mm":(numeric.get("overall_length_mm",4200)*.60),"front_track_mm":numeric.get("overall_width_mm",1800)*.875,"rear_track_mm":numeric.get("overall_width_mm",1800)*.875,"tire_outer_diameter_mm":650,"tire_width_mm":225,"ground_clearance_mm":150,"frame_rail_width_mm":60,"frame_rail_height_mm":80,"body_width_mm":numeric.get("overall_width_mm",1800)*.70,"body_length_mm":numeric.get("overall_length_mm",4200)}
-    names={"body_height_mm":"Body envelope height","wheelbase_mm":"Wheelbase","front_track_mm":"Front track width","rear_track_mm":"Rear track width","tire_outer_diameter_mm":"Tire outer diameter","tire_width_mm":"Tire section width","ground_clearance_mm":"Ground clearance","frame_rail_width_mm":"Chassis rail width","frame_rail_height_mm":"Chassis rail height","body_width_mm":"Body envelope width","body_length_mm":"Body envelope length"}
-    aliases={"body_height_mm":r"body height|overall height|vehicle height","wheelbase_mm":r"wheelbase","front_track_mm":r"front track","rear_track_mm":r"rear track","tire_outer_diameter_mm":r"(?:tire|tyre)(?: outer)? diameter","tire_width_mm":r"(?:tire|tyre) width","ground_clearance_mm":r"ground clearance","frame_rail_width_mm":r"frame rail width","frame_rail_height_mm":r"frame rail height","body_width_mm":r"body envelope width","body_length_mm":r"body envelope length"}
+    _def_w = numeric.get("overall_width_mm", 1800)
+    _def_tire_w = 225
+    _def_track = round(min(_def_w * 0.875, max(810.0, _def_w - _def_tire_w - 10.0)), 2)
+    defaults={"body_height_mm":1400,"wheelbase_mm":(numeric.get("overall_length_mm",4200)*.60),"front_track_mm":_def_track,"rear_track_mm":_def_track,"tire_outer_diameter_mm":650,"tire_width_mm":_def_tire_w,"ground_clearance_mm":150,"frame_rail_width_mm":60,"frame_rail_height_mm":80,"body_width_mm":min(_def_w*.70, max(810.0, _def_track - _def_tire_w - 10.0)),"body_length_mm":numeric.get("overall_length_mm",4200),"battery_pack_length_mm":1250,"battery_pack_width_mm":1050,"battery_pack_height_mm":150,"brake_rotor_diameter_mm":310}
+    names={"body_height_mm":"Body envelope height","wheelbase_mm":"Wheelbase","front_track_mm":"Front track width","rear_track_mm":"Rear track width","tire_outer_diameter_mm":"Tire outer diameter","tire_width_mm":"Tire section width","ground_clearance_mm":"Ground clearance","frame_rail_width_mm":"Chassis rail width","frame_rail_height_mm":"Chassis rail height","body_width_mm":"Body envelope width","body_length_mm":"Body envelope length","battery_pack_length_mm":"Battery pack length","battery_pack_width_mm":"Battery pack width","battery_pack_height_mm":"Battery pack height","brake_rotor_diameter_mm":"Brake rotor diameter"}
+    aliases={"body_height_mm":r"body height|overall height|vehicle height","wheelbase_mm":r"wheelbase","front_track_mm":r"front track","rear_track_mm":r"rear track","tire_outer_diameter_mm":r"(?:tire|tyre)(?: outer)? diameter","tire_width_mm":r"(?:tire|tyre) width","ground_clearance_mm":r"ground clearance","frame_rail_width_mm":r"frame rail width","frame_rail_height_mm":r"frame rail height","body_width_mm":r"body envelope width","body_length_mm":r"body envelope length","battery_pack_length_mm":r"battery pack length","battery_pack_width_mm":r"battery pack width","battery_pack_height_mm":r"battery pack height","brake_rotor_diameter_mm":r"brake rotor diameter"}
     for name,value in defaults.items():
-        founds=list(re.finditer(rf"(?:{aliases[name]})\s*(?:of|is|=|:)?\s*(\d+(?:\.\d+)?)\s*(mm|cm|m)\b",text,re.I))
+        founds=list(re.finditer(rf"(?:{aliases[name]})\s*(?:of|is|=|:)?\s*(-?\d+(?:\.\d+)?)\s*(mm|cm|m)\b",text,re.I))
         found=founds[0] if founds else None
         converted=[float(item.group(1))*(1 if item.group(2).lower()=="mm" else 10 if item.group(2).lower()=="cm" else 1000) for item in founds]
         captured=converted[0] if converted else value
@@ -491,7 +500,7 @@ def propose_electric_vehicle(text: str) -> VehicleConcept:
     for found in unsupported_units:
         unsupported_requests.append(f"Unsupported dimension unit: {found.group(0)}. Supply this dimension in mm, cm, or m.")
     unsupported_systems = {
-        "braking system": r"\bbrak(?:e|ing)\b",
+        "braking system": r"\bbraking(?:\s+system)?\b|\bbrake\s+(?:system|performance|hydraulics?|cooling)\b|\b(?:abs|hydraulic\s+brakes?)\b",
         "steering system": r"\bsteer(?:ing)?\b",
         "charging system": r"\bcharg(?:e|ing)\b",
         "electrical wiring or voltage architecture": r"\b(?:wiring|voltage architecture|high.voltage architecture)\b",
@@ -952,13 +961,13 @@ def export_vehicle_component_stl(design: VehicleDesign, component_id: str, targe
     if component_id not in solids:
         raise KeyError(f"Unknown vehicle component '{component_id}'.")
     with VEHICLE_CAD_LOCK:
-        solids[component_id].val().exportStl(str(target), tolerance=0.5, angularTolerance=0.2, ascii=False, relative=True, parallel=False)
+        solids[component_id].val().exportStl(str(target), tolerance=0.25, angularTolerance=0.15, ascii=False, relative=False, parallel=False)
 
 
 def export_vehicle_stl(design: VehicleDesign, target: Path) -> None:
     with VEHICLE_CAD_LOCK:
         assembly = build_vehicle_assembly(design)
-        assembly.toCompound().exportStl(str(target), tolerance=0.5, angularTolerance=0.2, ascii=False, relative=True, parallel=False)
+        assembly.toCompound().exportStl(str(target), tolerance=0.25, angularTolerance=0.15, ascii=False, relative=False, parallel=False)
 
 
 def build_vehicle_assembly(design: VehicleDesign) -> cq.Assembly:
