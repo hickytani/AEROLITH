@@ -38,6 +38,7 @@ from . import project_bom as project_bom_engine
 from . import domain_calcs as _domain_calcs  # registers calculation providers
 from . import materials as materials_lib
 from . import mechanical as mech_domain
+from . import mechanical_closure as mech_closure
 from . import component_library
 from . import orchestration as orch_engine
 from .assemblies import build_assembly_evidence
@@ -810,7 +811,17 @@ def preview_component_modification(request: ComponentEditPreviewRequest):
             headers={"X-Design-Revision": str(design.revision)},
         )
     try:
-        return preview_component_edit(design, request.component_id, request.parameters, ARTIFACTS)
+        result = preview_component_edit(design, request.component_id, request.parameters, ARTIFACTS)
+        if design.family == "mechanical_assembly" and request.component_id == "shaft" and "shaft_diameter_mm" in request.parameters:
+            diagnostics = mech_closure.dependent_interfaces(design, float(request.parameters["shaft_diameter_mm"]))
+            result["dependent_interface_diagnostics"] = diagnostics
+            result["dependent_interfaces_compatible"] = all(item["state"] == "PASSED" for item in diagnostics)
+            result["affected_components"] = ["shaft", "pillow_left", "pillow_right", "coupling", *[part.id for part in design.accessories]]
+            result["regeneration_on_approval"] = ["shaft and dependent bores", "assembly evidence", "revision-bound BOM and calculations"]
+            if not result["dependent_interfaces_compatible"]:
+                result["valid"] = False
+                result.setdefault("errors", []).append("Shaft diameter conflicts with one or more dependent bore interfaces.")
+        return result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -853,6 +864,12 @@ def apply_component_modification(request: ComponentEditApplyRequest):
     for param_name, val in request.parameters.items():
         canonical_name, unit, _, _, _ = allowed_params[param_name]
         canonical_edits[canonical_name] = int(val) if unit == "count" else val
+
+    if current.family == "mechanical_assembly" and "shaft_diameter_mm" in canonical_edits:
+        diagnostics = mech_closure.dependent_interfaces(current, float(canonical_edits["shaft_diameter_mm"]))
+        failed = [item for item in diagnostics if item["state"] != "PASSED"]
+        if failed:
+            raise HTTPException(status_code=422, detail={"message":"Shaft edit is incompatible with dependent interfaces.","interfaces":failed})
 
     # Build candidate with audit history
     candidate = current.model_copy(deep=True)
@@ -1901,6 +1918,100 @@ class InterfaceCheckRequest(BaseModel):
     tolerance_mm: float = Field(default=0.1, ge=0, le=5)
 
 
+class RelationshipCreateRequest(mech_domain.AssemblyRelationship):
+    expected_revision: int = Field(ge=1)
+
+
+class ShaftDependencyPreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    expected_revision: int = Field(ge=1)
+    shaft_diameter_mm: float = Field(gt=0, le=120)
+
+
+class ShaftDependencyApplyRequest(ShaftDependencyPreviewRequest):
+    approved: bool
+
+
+class KeyStressRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    torque_Nm: float = Field(gt=0, le=50000)
+    shaft_diameter_mm: float = Field(gt=0, le=120)
+    key_width_mm: float = Field(gt=0, le=100)
+    key_height_mm: float = Field(gt=0, le=100)
+    engagement_length_mm: float = Field(gt=0, le=1000)
+    material_id: str | None = None
+
+
+@app.get("/api/v1/project/relationships")
+def mechanical_relationships_get():
+    design = store.load()
+    if design.family != "mechanical_assembly":
+        raise HTTPException(status_code=422, detail="Relationship diagnostics support mechanical_assembly only.")
+    try:
+        report = mech_closure.relationship_report(design)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return report
+
+
+@app.post("/api/v1/project/relationships")
+def mechanical_relationships_add(body: RelationshipCreateRequest):
+    design = store.load()
+    if design.family != "mechanical_assembly": raise HTTPException(status_code=422, detail="Mechanical assembly required.")
+    _require_requested_revision(design, body.expected_revision)
+    rel = mech_domain.AssemblyRelationship.model_validate(body.model_dump(exclude={"expected_revision"}))
+    if rel.component_a not in _project_component_ids(design) or rel.component_b not in _project_component_ids(design):
+        raise HTTPException(status_code=422, detail="Relationship references must name existing project components.")
+    try: diagnostic = mech_closure.relationship_diagnostic(rel)
+    except ValueError as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+    candidate = design.model_copy(deep=True)
+    if any(item.id == rel.id for item in candidate.relationships): raise HTTPException(status_code=409, detail="Relationship ID already exists.")
+    candidate.relationships.append(rel); candidate.revision += 1; candidate.updated_at = datetime.now(timezone.utc).isoformat()
+    candidate = mech_domain.MechanicalDesign.model_validate(candidate.model_dump(mode="json"))
+    save_candidate_at_revision(candidate, design.revision)
+    return {"revision": candidate.revision, "relationship": rel.model_dump(mode="json"), "diagnostic": diagnostic}
+
+
+@app.post("/api/v1/project/shaft-edit/preview")
+def shaft_dependency_preview(body: ShaftDependencyPreviewRequest):
+    design = store.load()
+    if design.family != "mechanical_assembly": raise HTTPException(status_code=422, detail="Mechanical assembly required.")
+    _require_requested_revision(design, body.expected_revision)
+    interfaces = mech_closure.dependent_interfaces(design, body.shaft_diameter_mm)
+    return {"project_id": design.id, "revision": design.revision, "proposed": {"shaft_diameter_mm": body.shaft_diameter_mm}, "affected_components": ["shaft", "pillow_left", "pillow_right", "coupling", *[x.id for x in design.accessories]], "relationships": [{"id": r.id, "components": [r.component_a, r.component_b], "kind": r.kind} for r in design.relationships if "shaft" in {r.component_a, r.component_b}], "interface_diagnostics": interfaces, "compatible": all(item["state"] == "PASSED" for item in interfaces), "regeneration_on_approval": ["shaft, bearing bores, coupling bore", "assembly STEP/STL evidence", "BOM and revision-bound calculations"], "approval_required": True}
+
+
+@app.post("/api/v1/project/shaft-edit/apply")
+def shaft_dependency_apply(body: ShaftDependencyApplyRequest):
+    if not body.approved: raise HTTPException(status_code=409, detail="Explicit approval is required before applying this shaft edit.")
+    design = store.load()
+    _require_requested_revision(design, body.expected_revision)
+    preview = shaft_dependency_preview(ShaftDependencyPreviewRequest(expected_revision=body.expected_revision, shaft_diameter_mm=body.shaft_diameter_mm))
+    if not preview["compatible"]: raise HTTPException(status_code=422, detail={"message":"Shaft edit conflicts with dependent bore interfaces.","preview":preview})
+    candidate = mech_domain.apply_mechanical_edit(design, {"shaft_diameter_mm": body.shaft_diameter_mm})
+    try:
+        mech_domain.mechanical_component_solids(candidate)
+        evidence = _build_assembly_evidence(candidate)
+    except (ValueError, RuntimeError) as exc: raise HTTPException(status_code=422, detail=f"Candidate geometry regeneration failed: {exc}") from exc
+    save_candidate_at_revision(candidate, design.revision)
+    result = response(candidate, evidence)
+    result["modification_summary"] = {"lifecycle_state":"REGENERATED", "previous_revision":design.revision,"new_revision":candidate.revision,"affected_components":preview["affected_components"],"dependent_changes":["bearing bores and coupling bore regenerated from shaft diameter"],"geometry_regenerated":True,"bom_revision":candidate.revision,"stale_exports_invalidated_by_revision":True}
+    return result
+
+
+@app.post("/api/v1/project/calculations/key-stress")
+def key_stress_endpoint(body: KeyStressRequest):
+    try: return mech_closure.key_stress(**body.model_dump())
+    except KeyError as exc: raise HTTPException(status_code=422, detail=f"Unknown material: {exc}") from exc
+
+
+@app.get("/api/v1/project/calculations/combined-shaft")
+def combined_shaft_calculation_endpoint(stress_concentration_factor: float = Query(default=1.0, ge=1.0, le=10.0)):
+    design = store.load()
+    if design.family != "mechanical_assembly": raise HTTPException(status_code=422, detail="Mechanical assembly required.")
+    return mech_closure.combined_shaft_stress(design, stress_concentration_factor)
+
+
 @app.post("/api/v1/project/constraints/validate")
 def validate_mechanical_interface(body: InterfaceCheckRequest):
     design = store.load()
@@ -1984,6 +2095,11 @@ def patch_mechanical_project(body: MechanicalEditRequest):
     updates = body.model_dump(exclude={"expected_revision", "source_prompt"}, exclude_none=True)
     if not updates:
         raise HTTPException(status_code=422, detail="Provide at least one mechanical parameter to update.")
+    if "shaft_diameter_mm" in updates:
+        diagnostics = mech_closure.dependent_interfaces(design, float(updates["shaft_diameter_mm"]))
+        failed = [item for item in diagnostics if item["state"] != "PASSED"]
+        if failed:
+            raise HTTPException(status_code=422, detail={"message":"Shaft edit is incompatible with dependent interfaces.","interfaces":failed})
     try:
         candidate = mech_domain.apply_mechanical_edit(design, updates)
     except ValidationError as exc:

@@ -71,6 +71,22 @@ class MechanicalComponent(BaseModel):
     material_id: str | None = None
 
 
+class AssemblyRelationship(BaseModel):
+    """Persisted relationship definition using caller-declared local references."""
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
+    id: str = Field(min_length=2, max_length=64, pattern=r"^[a-z][a-z0-9_-]+$")
+    kind: Literal["fixed", "coaxial", "axial_offset", "face_alignment"]
+    component_a: str = Field(min_length=1, max_length=64)
+    component_b: str = Field(min_length=1, max_length=64)
+    reference_a: dict[str, Any]
+    reference_b: dict[str, Any]
+    expected_offset_mm: float = 0.0
+    tolerance_mm: float = Field(default=0.1, ge=0.0, le=5.0)
+    interface_diameter_a_mm: float | None = Field(default=None, gt=0.0)
+    interface_diameter_b_mm: float | None = Field(default=None, gt=0.0)
+    minimum_clearance_mm: float = Field(default=0.0, ge=0.0, le=5.0)
+
+
 class MechanicalDesign(BaseModel):
     model_config = ConfigDict(extra="forbid")
     id: str = "mech-pillow-block-assembly"
@@ -83,6 +99,7 @@ class MechanicalDesign(BaseModel):
     assumptions: list[str]
     components: list[MechanicalComponent]
     accessories: list[CatalogComponent] = Field(default_factory=list)
+    relationships: list[AssemblyRelationship] = Field(default_factory=list)
     status: dict[str, str]
     source_prompt: str | None = Field(default=None, max_length=4000)
     history: list[dict[str, Any]] = Field(default_factory=list)
@@ -108,6 +125,11 @@ class MechanicalDesign(BaseModel):
             raise ValueError("Accessory IDs must be unique and distinct from core component IDs.")
         for accessory in self.accessories:
             build_catalog_component(accessory)
+        rel_ids = [rel.id for rel in self.relationships]
+        if len(rel_ids) != len(set(rel_ids)):
+            raise ValueError("Assembly relationship IDs must be unique.")
+        if any(rel.component_a not in (expected | set(accessory_ids)) or rel.component_b not in (expected | set(accessory_ids)) for rel in self.relationships):
+            raise ValueError("Assembly relationships must reference current component instances.")
         return self
 
 
@@ -615,6 +637,8 @@ def apply_mechanical_edit(design: MechanicalDesign, updates: dict[str, Any]) -> 
         requirements=new_req,
         assumptions=list(design.assumptions),
         components=list(design.components),
+        accessories=list(design.accessories),
+        relationships=list(design.relationships),
         status=dict(design.status),
         source_prompt=design.source_prompt,
         history=history,

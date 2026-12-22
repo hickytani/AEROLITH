@@ -1,0 +1,209 @@
+{
+  "id": "prompt7-mechanical-20261222171927",
+  "family": "mechanical_assembly",
+  "schema_version": "1.0",
+  "revision": 2,
+  "updated_at": "2026-12-22T17:19:51.515019+00:00",
+  "material_id": "aisi_1045_steel",
+  "requirements": {
+    "baseplate_length_mm": 220.0,
+    "baseplate_width_mm": 120.0,
+    "baseplate_thickness_mm": 14.0,
+    "shaft_diameter_mm": 24.0,
+    "shaft_length_mm": 240.0,
+    "housing_center_height_mm": 48.0,
+    "housing_width_mm": 36.0,
+    "coupling_outer_diameter_mm": 56.0,
+    "coupling_length_mm": 34.0,
+    "fastener_diameter_mm": 10.0,
+    "transmitted_torque_Nm": 35.0,
+    "radial_load_N": 650.0,
+    "speed_rpm": 1200.0,
+    "bearing_dynamic_load_C_kN": null,
+    "bearing_static_load_C0_kN": null
+  },
+  "assumptions": [
+    "AISI 1045 normalized steel is assigned as an example material; replace it with the certified component material before design use.",
+    "Simply supported shaft span between twin pillow-block bearing centers (80% of baseplate length).",
+    "Mid-span concentrated radial load and uniform steady torque; dynamic shock factor K_a = 1.0.",
+    "Fasteners modeled as simplified cylindrical bolt envelopes in shear.",
+    "No weldment, thermal expansion, or bolted-joint preload analysis is performed.",
+    "Bearing dynamic rating C and static rating C0 are unspecified unless supplied by the user or bearing datasheet.",
+    "Key proportions and coupling 120 MPa shear allowable are illustrative assumptions, not a DIN/ISO conformity claim or verified rating."
+  ],
+  "components": [
+    {
+      "id": "baseplate",
+      "name": "Mounting Baseplate",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "pillow_left",
+      "name": "Left Pillow Block",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "pillow_right",
+      "name": "Right Pillow Block",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "shaft",
+      "name": "Drive Shaft",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "coupling",
+      "name": "Flanged Coupling",
+      "visible": true,
+      "material_id": null
+    },
+    {
+      "id": "fasteners",
+      "name": "Mounting Fasteners (x4)",
+      "visible": true,
+      "material_id": null
+    }
+  ],
+  "accessories": [],
+  "relationships": [],
+  "status": {
+    "geometry": "CALCULATED",
+    "mechanics": "CALCULATED",
+    "fatigue": "UNKNOWN"
+  },
+  "source_prompt": "Mechanical shaft assembly with shaft diameter 24 mm, shaft length 240 mm, baseplate length 220 mm, baseplate width 120 mm, torque 35 Nm, radial load 650 N, and speed 1200 rpm.",
+  "history": [
+    {
+      "revision": 1,
+      "changed_at": "2026-12-22T17:19:47.900714+00:00",
+      "changes": {
+        "baseplate_length_mm": 220.0,
+        "baseplate_width_mm": 120.0,
+        "shaft_diameter_mm": 24.0,
+        "shaft_length_mm": 240.0,
+        "transmitted_torque_Nm": 35.0,
+        "radial_load_N": 650.0,
+        "speed_rpm": 1200.0
+      },
+      "design": {
+        "id": "prompt7-mechanical-20261222171927",
+        "family": "mechanical_assembly",
+        "schema_version": "1.0",
+        "revision": 1,
+        "updated_at": "2026-12-22T17:19:47.900714+00:00",
+        "material_id": "aisi_1045_steel",
+        "requirements": {
+          "baseplate_length_mm": 220.0,
+          "baseplate_width_mm": 120.0,
+          "baseplate_thickness_mm": 14.0,
+          "shaft_diameter_mm": 24.0,
+          "shaft_length_mm": 240.0,
+          "housing_center_height_mm": 48.0,
+          "housing_width_mm": 36.0,
+          "coupling_outer_diameter_mm": 56.0,
+          "coupling_length_mm": 34.0,
+          "fastener_diameter_mm": 10.0,
+          "transmitted_torque_Nm": 35.0,
+          "radial_load_N": 650.0,
+          "speed_rpm": 1200.0,
+          "bearing_dynamic_load_C_kN": null,
+          "bearing_static_load_C0_kN": null
+        },
+        "assumptions": [
+          "AISI 1045 normalized steel is assigned as an example material; replace it with the certified component material before design use.",
+          "Simply supported shaft span between twin pillow-block bearing centers (80% of baseplate length).",
+          "Mid-span concentrated radial load and uniform steady torque; dynamic shock factor K_a = 1.0.",
+          "Fasteners modeled as simplified cylindrical bolt envelopes in shear.",
+          "No weldment, thermal expansion, or bolted-joint preload analysis is performed.",
+          "Bearing dynamic rating C and static rating C0 are unspecified unless supplied by the user or bearing datasheet.",
+          "Key proportions and coupling 120 MPa shear allowable are illustrative assumptions, not a DIN/ISO conformity claim or verified rating."
+        ],
+        "components": [
+          {
+            "id": "baseplate",
+            "name": "Mounting Baseplate",
+            "visible": true,
+            "material_id": null
+          },
+          {
+            "id": "pillow_left",
+            "name": "Left Pillow Block",
+            "visible": true,
+            "material_id": null
+          },
+          {
+            "id": "pillow_right",
+            "name": "Right Pillow Block",
+            "visible": true,
+            "material_id": null
+          },
+          {
+            "id": "shaft",
+            "name": "Drive Shaft",
+            "visible": true,
+            "material_id": null
+          },
+          {
+            "id": "coupling",
+            "name": "Flanged Coupling",
+            "visible": true,
+            "material_id": null
+          },
+          {
+            "id": "fasteners",
+            "name": "Mounting Fasteners (x4)",
+            "visible": true,
+            "material_id": null
+          }
+        ],
+        "accessories": [],
+        "relationships": [],
+        "status": {
+          "geometry": "CALCULATED",
+          "mechanics": "CALCULATED",
+          "fatigue": "UNKNOWN"
+        },
+        "source_prompt": null,
+        "parameter_sources": {
+          "housing_width_mm": "assumed",
+          "shaft_length_mm": "assumed",
+          "speed_rpm": "assumed",
+          "bearing_dynamic_load_C_kN": "assumed",
+          "baseplate_width_mm": "assumed",
+          "fastener_diameter_mm": "assumed",
+          "transmitted_torque_Nm": "assumed",
+          "radial_load_N": "assumed",
+          "baseplate_length_mm": "assumed",
+          "shaft_diameter_mm": "assumed",
+          "housing_center_height_mm": "assumed",
+          "baseplate_thickness_mm": "assumed",
+          "coupling_outer_diameter_mm": "assumed",
+          "coupling_length_mm": "assumed",
+          "bearing_static_load_C0_kN": "assumed"
+        }
+      }
+    }
+  ],
+  "parameter_sources": {
+    "housing_width_mm": "assumed",
+    "shaft_length_mm": "user-provided",
+    "speed_rpm": "user-provided",
+    "bearing_dynamic_load_C_kN": "assumed",
+    "baseplate_width_mm": "user-provided",
+    "fastener_diameter_mm": "assumed",
+    "transmitted_torque_Nm": "user-provided",
+    "radial_load_N": "user-provided",
+    "baseplate_length_mm": "user-provided",
+    "shaft_diameter_mm": "user-provided",
+    "housing_center_height_mm": "assumed",
+    "baseplate_thickness_mm": "assumed",
+    "coupling_outer_diameter_mm": "assumed",
+    "coupling_length_mm": "assumed",
+    "bearing_static_load_C0_kN": "assumed"
+  }
+}

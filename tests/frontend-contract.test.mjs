@@ -299,6 +299,19 @@ test('mechanical Studio exposes revision-bound catalog insertion and keeps engin
   assert.match(script, /Constraint and strength status remain UNKNOWN/);
 });
 
+test('mechanical Studio invokes persistent relationship diagnostics and approved dependency regeneration', async () => {
+  const script = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(script, /coaxial check/);
+  assert.match(script, /requestJson\('\/project\/relationships'/);
+  assert.match(script, /requestJson\('\/project\/shaft-edit\/preview'/);
+  assert.match(script, /requestJson\('\/project\/shaft-edit\/apply'/);
+  assert.match(script, /approved: true/);
+  assert.match(script, /\/project\/calculations\/combined-shaft/);
+  assert.match(script, /\/project\/calculations\/key-stress/);
+  assert.match(script, /Kt/);
+  assert.match(script, /regeneration_on_approval/);
+});
+
 test('Studio and product surfaces use local readable type without sub-12px text', async () => {
   const [studioCss, productCss] = await Promise.all([
     readFile(new URL('../public/style.css', import.meta.url), 'utf8'),

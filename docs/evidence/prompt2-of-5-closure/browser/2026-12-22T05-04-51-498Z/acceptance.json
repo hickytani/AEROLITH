@@ -1,0 +1,213 @@
+{
+  "schema_version": "1.0",
+  "run_id": "2026-12-22T05-04-51-498Z",
+  "release_id": "aerolith-local-beta-2026-12",
+  "environment": {
+    "platform": "win32",
+    "node": "v22.14.0",
+    "api_origin": "http://127.0.0.1:8197",
+    "studio_origin": "http://127.0.0.1:3197",
+    "browser": "Chrome/159.0.8154.108"
+  },
+  "checks": {
+    "api_health": {
+      "ok": true,
+      "service": "AeroPKmech API",
+      "kernel": "CadQuery / Open CASCADE",
+      "state": "local-file"
+    },
+    "production_build": {
+      "passed": true
+    },
+    "shaft_torsion_reference": {
+      "inputs": {
+        "transmitted_torque_Nm": 35,
+        "shaft_diameter_mm": 24
+      },
+      "expected_stress_MPa": 12.8945,
+      "actual_stress_MPa": 12.8945
+    },
+    "mechanical_catalog_accessory": {
+      "inserted": true,
+      "revision": 3,
+      "component_id": "browser-catalog-collar",
+      "engineering_state": "UNKNOWN",
+      "local_frame_only": true,
+      "exports": {
+        "step": {
+          "bytes": 11156,
+          "revision": "3",
+          "roundtrip_valid": true
+        },
+        "stl": {
+          "bytes": 33684,
+          "revision": "3",
+          "roundtrip_valid": true
+        }
+      }
+    },
+    "api_process_exit_code": null
+  },
+  "projects": [
+    {
+      "project_id": "prompt7-mechanical-20261222050451",
+      "family_id": "mechanical_assembly",
+      "initial_revision": 2,
+      "requirement_review_excerpt": "REVIEW BEFORE GENERATION\n\nParametric mechanical shaft & pillow-block assembly\n\nSelected family: mechanical_assembly. This interpretation is a proposal and has not changed any project.\n\nBaseplate Length Mm\n220 mm\nREVIEWED INPUT\nBaseplate Width Mm\n120 mm\nREVIEWED INPUT\nBaseplate Thickness Mm\n14 mm\nDOCUMENTED DEFAULT\nShaft Diameter Mm\n24 mm\nREVIEWED INPUT\nShaft Length Mm\n240 mm\nREVIEWED INPUT\nHousing Center Height Mm\n48 mm\nDOCUMENTED DEFAULT\nHousing Width Mm\n36 mm\nDOCUMENTED DEFAULT\nCoupling Outer Diameter Mm\n56 mm\nDOCUMENTED DEFAULT\nCoupling Length Mm\n34 mm\nDOCUMENTED DEFAULT\nFastener Diameter Mm\n10 mm\nDOCUMENTED DEFAULT\nTransmitted Torque Nm\n35 N·m\nREVIEWED INPUT\nRadial Load N\n650 N\nREVIEWED INPUT\nSpeed Rpm\n1200 rpm\nREVIEWED INPUT\nBearing Dynamic Load C KN\n14 kN\nDOCUMENTED DEFAULT\nMechanical family defaults and omissions\n\nUnmentioned supported fields keep the listed family defaults; a null default remains unspecified. Defaults are not evidence that the design meets an unstated requirement.\n\nbaseplate thickness mm: 14 mm\nhousing center height mm: 48 mm\nhousing width mm: 36 mm\ncoupling outer diameter mm: 56 mm\ncoupling length mm: 34 mm\nfastener diameter mm: 10 mm\nbearing dynamic load C kN: 14 kN\nCreate reviewed project and open Studio",
+      "source_prompt": "Mechanical shaft assembly with shaft diameter 24 mm, shaft length 240 mm, baseplate length 220 mm, baseplate width 120 mm, torque 35 Nm, radial load 650 N, and speed 1200 rpm.",
+      "requirements": {
+        "baseplate_length_mm": 220,
+        "baseplate_width_mm": 120,
+        "baseplate_thickness_mm": 14,
+        "shaft_diameter_mm": 24,
+        "shaft_length_mm": 240,
+        "housing_center_height_mm": 48,
+        "housing_width_mm": 36,
+        "coupling_outer_diameter_mm": 56,
+        "coupling_length_mm": 34,
+        "fastener_diameter_mm": 10,
+        "transmitted_torque_Nm": 35,
+        "radial_load_N": 650,
+        "speed_rpm": 1200,
+        "bearing_dynamic_load_C_kN": null,
+        "bearing_static_load_C0_kN": null
+      },
+      "viewport": {
+        "geometry_state": "6 COMPONENT MESHES · REVISION 2",
+        "canvas": {
+          "width": 723,
+          "height": 602,
+          "visible": true
+        },
+        "component_ids": [
+          "baseplate",
+          "pillow_left",
+          "pillow_right",
+          "shaft",
+          "coupling",
+          "fasteners"
+        ]
+      },
+      "cad_validation": {
+        "overall_valid": true,
+        "solid_count": 6,
+        "solids": [
+          {
+            "component_id": "baseplate",
+            "valid": true,
+            "solid_count": 1,
+            "expected_solid_count": 1,
+            "bounds_mm": [
+              220,
+              120,
+              14
+            ]
+          },
+          {
+            "component_id": "coupling",
+            "valid": true,
+            "solid_count": 1,
+            "expected_solid_count": 1,
+            "bounds_mm": [
+              34,
+              56,
+              56
+            ]
+          },
+          {
+            "component_id": "fasteners",
+            "valid": true,
+            "solid_count": 4,
+            "expected_solid_count": 4,
+            "bounds_mm": [
+              208,
+              108,
+              26.3
+            ]
+          },
+          {
+            "component_id": "pillow_left",
+            "valid": true,
+            "solid_count": 1,
+            "expected_solid_count": 1,
+            "bounds_mm": [
+              36,
+              57.358,
+              68.485
+            ]
+          },
+          {
+            "component_id": "pillow_right",
+            "valid": true,
+            "solid_count": 1,
+            "expected_solid_count": 1,
+            "bounds_mm": [
+              36,
+              57.358,
+              68.485
+            ]
+          },
+          {
+            "component_id": "shaft",
+            "valid": true,
+            "solid_count": 1,
+            "expected_solid_count": 1,
+            "bounds_mm": [
+              240,
+              28.32,
+              28.32
+            ]
+          }
+        ]
+      },
+      "engineering_summary_before_edit": {
+        "assessment_status": "PARTIAL",
+        "assessment_check_states": [
+          "PASS",
+          "UNKNOWN",
+          "PARTIAL"
+        ],
+        "assessment_check_count": 9,
+        "bom_item_count": 6,
+        "cost_status": "PARTIAL",
+        "unit_cost_inr": 7742.21,
+        "assigned_materials": [
+          "aisi_1045_steel"
+        ]
+      },
+      "edit": {},
+      "artifacts": [],
+      "revision": 2
+    }
+  ],
+  "artifacts": [],
+  "screenshots": [
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt2-of-5-closure\\browser\\2026-12-22T05-04-51-498Z\\mechanical_assembly-requirements-review.png",
+      "size_bytes": 81759,
+      "sha256": "8fd179c70baa286cfd3ee202f8c0200430d3acccea2c7eb4efdfd4ba05953315"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt2-of-5-closure\\browser\\2026-12-22T05-04-51-498Z\\mechanical-catalog-accessory.png",
+      "size_bytes": 203984,
+      "sha256": "49e244ee64428d18bca47ba16964c4e0992be302f6f08f91a1249421d587bfb1"
+    },
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt2-of-5-closure\\browser\\2026-12-22T05-04-51-498Z\\closure-relationship-diagnostic.png",
+      "size_bytes": 235494,
+      "sha256": "9f73ef41f553a01bb1ef2731fc8590561c457620f259cf6c93e61d7acef4bf6c"
+    }
+  ],
+  "browser_errors": [],
+  "process_events": [
+    {
+      "process": "web-build.log",
+      "exit_code": 0,
+      "signal": null,
+      "requested_shutdown": false
+    }
+  ],
+  "errors": [
+    "Error: Timed out waiting for Studio dependency preview approval enabled; last value: false; state: {\"path\":\"/\",\"family\":\"MECHANICAL ASSEMBLY · SCHEMA 1.0\",\"revision\":\"REVISION 03\",\"geometry\":\"6 COMPONENT MESHES · REVISION 3\",\"loading\":\"\",\"geometry_error\":\"\"}\n    at waitFor (file:///C:/Users/prasu/Downloads/aeromech/scripts/browser-prompt7-acceptance.mjs:161:9)\n    at async file:///C:/Users/prasu/Downloads/aeromech/scripts/browser-prompt7-acceptance.mjs:650:5"
+  ]
+}

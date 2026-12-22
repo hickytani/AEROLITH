@@ -723,6 +723,19 @@ async function runComponentPreview(componentId) {
       previewContainer.append(textElement('p', impact, 'assembly-evidence'));
     }
 
+    if (Array.isArray(res.dependent_interface_diagnostics)) {
+      const heading = document.createElement('h4');
+      heading.textContent = 'Dependent interface diagnostics';
+      previewContainer.append(heading);
+      for (const item of res.dependent_interface_diagnostics) {
+        const state = String(item.state || 'UNKNOWN').toLowerCase();
+        previewContainer.append(textElement('p', `${item.component_id} · ${item.interface}: ${item.state}. Bore ${item.bore_diameter_mm} mm; required ${item.required_minimum_mm} mm. ${item.reference}`, `assembly-evidence status ${state}`));
+      }
+      if (Array.isArray(res.regeneration_on_approval)) {
+        previewContainer.append(textElement('p', `On approval: ${res.regeneration_on_approval.join(', ')}.`, 'assembly-evidence'));
+      }
+    }
+
     if (res.meshing_note) {
       const noteP = document.createElement('p');
       noteP.style.marginTop = '8px';
@@ -1645,6 +1658,90 @@ function fill() {
     });
     catalogBox.append(typeSelect, idInput, paramsInput, insertButton, insertStatus);
     components.append(catalogBox);
+    const closureBox = document.createElement('section');
+    closureBox.className = 'catalog-insert';
+    closureBox.append(textElement('b', 'Relationships and dependent shaft edit'));
+    const relationButton = textElement('button', 'Add shaft ↔ coupling coaxial check', 'text-button');
+    relationButton.type = 'button';
+    const previewDiameter = document.createElement('input');
+    previewDiameter.type = 'number'; previewDiameter.min = '8'; previewDiameter.max = '120'; previewDiameter.step = '0.1';
+    previewDiameter.value = String(requirements.shaft_diameter_mm);
+    previewDiameter.setAttribute('aria-label', 'Proposed shaft diameter in millimetres');
+    const previewButton = textElement('button', 'Preview dependent edit', 'text-button'); previewButton.type = 'button';
+    const approveButton = textElement('button', 'Approve and apply preview', 'text-button'); approveButton.type = 'button'; approveButton.disabled = true;
+    const closureStatus = textElement('p', '', 'catalog-status'); closureStatus.setAttribute('role', 'status');
+    const relationStatus = textElement('p', 'Loading saved relationship diagnostics…', 'catalog-status');
+    let closurePreview = null;
+    const refreshRelationships = async () => {
+      try {
+        const report = await requestJson('/project/relationships', { signal });
+        relationStatus.textContent = report.relationships.length
+          ? report.relationships.map((item) => `${item.components.join(' ↔ ')} · ${item.kind} · ${item.state}: ${item.reason}`).join(' | ')
+          : 'No persistent relationships are stored. Declared datum references are required for a relationship claim.';
+      } catch (error) { relationStatus.textContent = error instanceof Error ? error.message : String(error); }
+    };
+    relationButton.addEventListener('click', async () => {
+      relationButton.disabled = true;
+      try {
+        const result = await requestJson('/project/relationships', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: `shaft-coupling-${project.revision + 1}`, kind: 'coaxial', component_a: 'shaft', component_b: 'coupling',
+            reference_a: { point_mm: [0,0,0], axis: [1,0,0] }, reference_b: { point_mm: [0,0,0], axis: [-1,0,0] },
+            interface_diameter_a_mm: Number(requirements.shaft_diameter_mm), interface_diameter_b_mm: Number(requirements.shaft_diameter_mm) + 0.1,
+            minimum_clearance_mm: 0.1,
+            expected_revision: project.revision }), signal });
+        closureStatus.textContent = `Relationship stored at revision ${result.revision}: ${result.diagnostic.state}. ${result.diagnostic.reason}`;
+        project.revision = result.revision;
+        await refreshRelationships();
+        loadArtifacts(project.revision);
+      } catch (error) { closureStatus.textContent = error instanceof Error ? error.message : String(error); }
+      finally { relationButton.disabled = false; }
+    });
+    previewButton.addEventListener('click', async () => {
+      previewButton.disabled = true;
+      try {
+        closurePreview = await requestJson('/project/shaft-edit/preview', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expected_revision: project.revision, shaft_diameter_mm: Number(previewDiameter.value) }), signal });
+        approveButton.disabled = !closurePreview.compatible;
+        closureStatus.textContent = `${closurePreview.compatible ? 'Compatible' : 'Incompatible'} at revision ${closurePreview.revision}. Affected: ${closurePreview.affected_components.join(', ')}. ${closurePreview.interface_diagnostics.map((item) => `${item.component_id}: ${item.state} (${item.bore_diameter_mm} mm bore; needs ${item.required_minimum_mm} mm)`).join('; ')}. Approval regenerates ${closurePreview.regeneration_on_approval.join(', ')}.`;
+      } catch (error) { closurePreview = null; approveButton.disabled = true; closureStatus.textContent = error instanceof Error ? error.message : String(error); }
+      finally { previewButton.disabled = false; }
+    });
+    approveButton.addEventListener('click', async () => {
+      if (!closurePreview?.compatible) return;
+      approveButton.disabled = true;
+      try {
+        const result = await requestJson('/project/shaft-edit/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ expected_revision: closurePreview.revision, shaft_diameter_mm: Number(previewDiameter.value), approved: true }), signal });
+        closureStatus.textContent = `Applied revision ${result.revision}: ${result.modification_summary.affected_components.join(', ')} regenerated; BOM now reflects revision ${result.revision}; prior revision exports are stale.`;
+        project = result; closurePreview = null; fill(); build(); loadArtifacts(project.revision); await refreshRelationships();
+      } catch (error) { closureStatus.textContent = error instanceof Error ? error.message : String(error); }
+    });
+    closureBox.append(relationButton, relationStatus, previewDiameter, previewButton, approveButton, closureStatus);
+    components.append(closureBox);
+    void refreshRelationships();
+    const ktInput = document.createElement('input');
+    ktInput.type = 'number'; ktInput.min = '1'; ktInput.max = '10'; ktInput.step = '0.1'; ktInput.value = '1';
+    ktInput.setAttribute('aria-label', 'Shaft stress concentration factor Kt');
+    const ktButton = textElement('button', 'Recalculate shaft stress', 'text-button'); ktButton.type = 'button';
+    const shaftCalcDetails = textElement('p', 'Loading combined shaft calculation…', 'catalog-status');
+    const keyDetails = textElement('p', 'Loading key shear and bearing calculation…', 'catalog-status');
+    const refreshShaftCalc = async () => {
+      try {
+        const result = await requestJson(`/project/calculations/combined-shaft?stress_concentration_factor=${encodeURIComponent(ktInput.value)}`, { signal });
+        shaftCalcDetails.textContent = `Combined shaft ${result.status} · Kt ${result.inputs.stress_concentration_factor} · bending ${Number(result.values.bending_stress_MPa).toFixed(2)} MPa · torsion ${Number(result.values.torsional_shear_MPa).toFixed(2)} MPa · von Mises ${Number(result.values.von_mises_MPa).toFixed(2)} MPa. ${result.assumptions.join('; ')}. Material source: ${result.material?.source || 'missing'} · yield-property confidence: ${result.material?.confidence || 'missing'}.`;
+      } catch (error) { shaftCalcDetails.textContent = error instanceof Error ? error.message : String(error); }
+    };
+    ktButton.addEventListener('click', () => { void refreshShaftCalc(); });
+    closureBox.append(textElement('small', 'Stress concentration screening factor Kt'), ktInput, ktButton, shaftCalcDetails, keyDetails);
+    void refreshShaftCalc();
+    const keyWidth = Math.max(2, Number(requirements.shaft_diameter_mm) / 4);
+    const keyHeight = Math.max(2, Number(requirements.shaft_diameter_mm) / 6);
+    const keyLength = Math.max(8, Number(requirements.coupling_length_mm) * 0.8);
+    void requestJson('/project/calculations/key-stress', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ torque_Nm: requirements.transmitted_torque_Nm, shaft_diameter_mm: requirements.shaft_diameter_mm,
+        key_width_mm: keyWidth, key_height_mm: keyHeight, engagement_length_mm: keyLength, material_id: project.material_id }), signal })
+      .then((result) => { keyDetails.textContent = `Parallel key ${result.status} · shear ${Number(result.values.key_shear_MPa).toFixed(2)} MPa · bearing ${Number(result.values.key_bearing_MPa).toFixed(2)} MPa. ${result.assumptions.join('; ')}. Material source: ${result.material?.source || 'missing'} · allowable confidence: ${result.material?.confidence?.shear_yield_MPa || 'missing'}.`; })
+      .catch((error) => { keyDetails.textContent = error instanceof Error ? error.message : String(error); });
     required('intro-title').textContent = 'Mechanical shaft assembly';
     required('family-label').textContent = 'MECHANICAL ASSEMBLY · SCHEMA 1.0';
     required('stage-title').textContent = 'MECHANICAL ASSEMBLY VIEW';

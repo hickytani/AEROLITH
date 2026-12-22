@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const catalogOnly = process.env.AEROLITH_PROMPT2_CATALOG_ONLY === '1';
+const closureWorkflow = process.env.AEROLITH_PROMPT2_CLOSURE === '1';
 const runId = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-');
 const runToken = runId.replace(/\D/g, '').slice(0, 14);
 const evidenceDir = process.env.AEROLITH_EVIDENCE_DIR
@@ -640,6 +641,25 @@ try {
   evidence.checks.mechanical_catalog_accessory = { inserted: true,
     revision: mechanicalProject.revision + 1, component_id: 'browser-catalog-collar',
     engineering_state: 'UNKNOWN', local_frame_only: true, exports: accessoryExports };
+
+  if (closureWorkflow) {
+    await browser.evaluate(`(() => { const panel=[...document.querySelectorAll('#components .catalog-insert')].at(-1); panel?.querySelectorAll('button')[0]?.click(); })()`);
+    await waitFor(`(async()=>{const p=await fetch('/api/v1/project').then(r=>r.json());return p.revision===${mechanicalProject.revision + 2} && p.relationships?.length===1})()`, 'Studio persisted coaxial relationship diagnostic', 90000);
+    await screenshot('closure-relationship-diagnostic.png');
+    await browser.evaluate(`(() => { const panel=[...document.querySelectorAll('#components .catalog-insert')].at(-1); const input=panel?.querySelector('input[aria-label="Proposed shaft diameter in millimetres"]'); if(input) input.value='24.1'; panel?.querySelectorAll('button')[1]?.click(); })()`);
+    await waitFor(`(()=>{const panel=[...document.querySelectorAll('#components .catalog-insert')].at(-1);return panel?.querySelectorAll('button')[2]?.disabled===false})()`, 'Studio dependency preview approval enabled');
+    await screenshot('closure-shaft-edit-preview.png');
+    await browser.evaluate(`(() => { const panel=[...document.querySelectorAll('#components .catalog-insert')].at(-1); panel?.querySelectorAll('button')[2]?.click(); })()`);
+    await waitFor(`(async()=>{const p=await fetch('/api/v1/project').then(r=>r.json());return p.revision===${mechanicalProject.revision + 3} && p.requirements.shaft_diameter_mm===24.1})()`, 'Studio approved dependency regeneration', 180000);
+    await waitFor(`document.querySelector('#geometry-state')?.innerText.includes('REVISION ${mechanicalProject.revision + 3}')`, 'closure geometry regenerated in Studio', 180000);
+    await waitFor(`(()=>{const panel=[...document.querySelectorAll('#components .catalog-insert')].at(-1);return /Parallel key (PASSED|FAILED|UNKNOWN)/.test(panel?.innerText||'') && /Combined shaft (PASSED|FAILED|UNKNOWN)/.test(panel?.innerText||'')})()`, 'Studio key and combined shaft calculation results', 90000);
+    const relationshipReport = (await apiJson('/api/v1/project/relationships')).body;
+    const shaftCalculation = (await apiJson('/api/v1/project/calculations/combined-shaft')).body;
+    evidence.checks.prompt2_closure = { relationship: relationshipReport.relationships[0], shaft_edit_revision: mechanicalProject.revision + 3,
+      regenerated_geometry: true, combined_shaft_status: shaftCalculation.status,
+      affected_components: ['shaft','pillow_left','pillow_right','coupling','browser-catalog-collar'], browser_errors: evidence.browser_errors };
+    await screenshot('closure-after-approved-shaft-edit.png');
+  }
 
   if (!catalogOnly) {
   const savedProjects = (await apiJson('/api/v1/projects')).body;

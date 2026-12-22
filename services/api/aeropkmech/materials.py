@@ -72,6 +72,7 @@ def _std_status(has_yield: bool = True, has_shear: bool = True, has_thermal: boo
         "yield_strength_MPa": "verified-reference" if has_yield else "missing",
         "ultimate_strength_MPa": "verified-reference",
         "shear_modulus_GPa": "verified-reference" if has_shear else "missing",
+        "shear_yield_MPa": "verified-reference" if has_shear else "missing",
         "thermal_conductivity_W_mK": "verified-reference" if has_thermal else "missing",
     }
 
@@ -357,6 +358,7 @@ def register_custom_material(req: CustomMaterialRequest) -> MaterialSpec:
         "elastic_modulus_GPa": "user-provided",
         "poissons_ratio": "user-provided",
         "yield_strength_MPa": "user-provided" if req.yield_strength_MPa is not None else "missing",
+        "shear_yield_MPa": "user-provided" if req.shear_yield_MPa is not None else "missing",
         "ultimate_strength_MPa": "user-provided",
         "shear_modulus_GPa": "user-provided" if req.shear_modulus_GPa is not None else "missing",
         "thermal_conductivity_W_mK": "user-provided" if req.thermal_conductivity_W_mK is not None else "missing",
