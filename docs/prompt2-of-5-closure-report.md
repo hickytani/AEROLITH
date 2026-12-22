@@ -90,4 +90,4 @@ uv run --group dev python -m benchmarks.run_benchmark --out docs/evidence/prompt
 
 ## Git and local data
 
-The expected starting commit and remote were both `d83f39aa2628744db22632a059153e669b3232f3`. Only closure source, tests, report and new closure evidence are intended for delivery. The two pre-existing modified fixtures, other untracked local projects and unrelated prior evidence are preserved.
+The expected starting commit and remote were both `d83f39aa2628744db22632a059153e669b3232f3`. Closure source, tests, report and new closure evidence were committed and pushed as `062fea545fd873d4b1b860686fdcc6cb9ee88e2c`; local `HEAD` matched `origin/main` after push. The two pre-existing modified fixtures, other untracked local projects and unrelated prior evidence are preserved.
