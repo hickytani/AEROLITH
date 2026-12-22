@@ -70,4 +70,4 @@ uv run --group dev python -m benchmarks.run_benchmark --out docs/evidence/prompt
 
 ## Git delivery
 
-Implementation and retained evidence are prepared from the Prompt 1 baseline above. Final commit and remote synchronization are recorded after all validation and diff review.
+The implementation and evidence were committed as `d2473837bba88d9505ce4aa08c38bbee16cd3d4c` and pushed to `origin/main`. This delivery note is a follow-up report-only commit. The unrelated modified local project fixture JSON files remain unstaged and preserved.
