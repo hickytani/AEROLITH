@@ -23,9 +23,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from . import cad_engine
 from .materials import get_material
+from .component_library import CatalogComponent, build_catalog_component
 from .verification import VerificationItem, VerificationState
 
-MECHANICAL_GENERATOR_VERSION = "cq-mech-assembly-0.1"
+MECHANICAL_GENERATOR_VERSION = "cq-mech-assembly-0.2"
 COUPLING_BOLT_ASSUMED_SHEAR_ALLOWABLE_MPA = 120.0
 
 
@@ -81,6 +82,7 @@ class MechanicalDesign(BaseModel):
     requirements: MechanicalRequirements
     assumptions: list[str]
     components: list[MechanicalComponent]
+    accessories: list[CatalogComponent] = Field(default_factory=list)
     status: dict[str, str]
     source_prompt: str | None = Field(default=None, max_length=4000)
     history: list[dict[str, Any]] = Field(default_factory=list)
@@ -101,6 +103,11 @@ class MechanicalDesign(BaseModel):
             missing = sorted(expected - set(ids))
             extra = sorted(set(ids) - expected)
             raise ValueError(f"Mechanical component manifest mismatch; missing={missing}, extra={extra}.")
+        accessory_ids = [item.id for item in self.accessories]
+        if len(accessory_ids) != len(set(accessory_ids)) or set(accessory_ids) & expected:
+            raise ValueError("Accessory IDs must be unique and distinct from core component IDs.")
+        for accessory in self.accessories:
+            build_catalog_component(accessory)
         return self
 
 
@@ -220,7 +227,7 @@ def mechanical_component_solids(design: MechanicalDesign) -> dict[str, cq.Workpl
     ]
     fasteners = cq.Workplane("XY").newObject([cq.Compound.makeCompound(bolt_shapes)])
 
-    return {
+    result = {
         "baseplate": baseplate,
         "pillow_left": pillow_left,
         "pillow_right": pillow_right,
@@ -228,6 +235,9 @@ def mechanical_component_solids(design: MechanicalDesign) -> dict[str, cq.Workpl
         "coupling": coupling,
         "fasteners": fasteners,
     }
+    for accessory in design.accessories:
+        result[accessory.id] = build_catalog_component(accessory)
+    return result
 
 
 def mechanical_assembly_constraints(design: MechanicalDesign) -> list[cad_engine.AssemblyConstraint]:
@@ -294,7 +304,7 @@ def mechanical_assembly_constraints(design: MechanicalDesign) -> list[cad_engine
 
 def mechanical_cad_validation(design: MechanicalDesign) -> cad_engine.CADValidationReport:
     solids = mechanical_component_solids(design)
-    expected_ids = {component.id for component in design.components}
+    expected_ids = {component.id for component in design.components} | {component.id for component in design.accessories}
     generated_ids = set(solids)
     membership_issues = []
     if generated_ids != expected_ids:
@@ -388,6 +398,9 @@ def build_mechanical_assembly(design: MechanicalDesign) -> cq.Assembly:
     for comp in design.components:
         if comp.id in solids:
             asm.add(solids[comp.id], name=comp.id, color=palette.get(comp.id))
+    for comp in design.accessories:
+        if comp.id in solids:
+            asm.add(solids[comp.id], name=comp.id)
     return asm
 
 

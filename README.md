@@ -65,6 +65,10 @@ The checked-in samples are under `examples/projects/`; the script creates all th
 
 `npm test` runs the backend and frontend contract suites; `npm run build:web` checks the production frontend build.
 
+### Mechanical catalog parts
+
+Mechanical projects include a small parametric catalog for conceptual keyed hubs and spacer collars. The Studio can preview and insert these into the current mechanical revision; each inserted part is available to assembly exports and the BOM. Inserted geometry remains in its local reference frame and is not positioned by a general assembly solver. Interface checks report nominal dimensional compatibility only; strength and tolerance fit remain unknown. Run `uv run --group dev pytest services/api/tests/test_prompt2_advanced.py -q -p no:cacheprovider` for the new parameter, geometry, API, revision and export scenarios.
+
 ### Independent Phase 1 generalization benchmark
 
 The fixed unseen-input matrix and its independent gear/shaft references are in `benchmarks/unseen_input_scenarios.json`. Run the API, modification/history, STEP and STL round-trip checks with:

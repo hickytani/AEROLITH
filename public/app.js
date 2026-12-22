@@ -1582,7 +1582,7 @@ function fill() {
     restoreBtn.type = 'button';
     restoreBtn.style.cssText = 'margin-top: 2px; font-size: 12px; margin-bottom: 6px;';
     components.append(restoreBtn);
-    for (const component of project.components || []) {
+    for (const component of [...(project.components || []), ...(project.accessories || []).map((item) => ({ id: item.id, name: `${item.type.replaceAll('_', ' ')} · local catalog part`, role: 'Engineering status UNKNOWN · not mated' }))]) {
       const row = document.createElement('div');
       row.className = 'component';
       row.dataset.id = component.id;
@@ -1604,6 +1604,47 @@ function fill() {
       row.append(select, isolate, eye);
       components.append(row);
     }
+    const catalogBox = document.createElement('div');
+    catalogBox.className = 'catalog-insert';
+    catalogBox.append(textElement('b', 'Insert parametric part'));
+    const typeSelect = document.createElement('select');
+    typeSelect.setAttribute('aria-label', 'Catalog component type');
+    typeSelect.add(new Option('Keyed hub', 'keyed_hub'));
+    typeSelect.add(new Option('Spacer collar', 'spacer_collar'));
+    const idInput = document.createElement('input');
+    idInput.value = 'accessory-' + String((project.accessories || []).length + 1);
+    idInput.setAttribute('aria-label', 'Component identifier');
+    const paramsInput = document.createElement('input');
+    paramsInput.value = '{"bore_diameter_mm":24.2,"outer_diameter_mm":40,"length_mm":15}';
+    paramsInput.setAttribute('aria-label', 'Component parameters as JSON');
+    const insertButton = textElement('button', 'Validate and insert', 'text-button');
+    insertButton.type = 'button';
+    const insertStatus = textElement('p', '', 'catalog-status');
+    insertStatus.setAttribute('role', 'status');
+    typeSelect.addEventListener('change', () => {
+      paramsInput.value = typeSelect.value === 'keyed_hub'
+        ? '{"bore_diameter_mm":24.2,"outer_diameter_mm":40,"length_mm":25,"keyway_width_mm":8,"keyway_depth_mm":4}'
+        : '{"bore_diameter_mm":24.2,"outer_diameter_mm":40,"length_mm":15}';
+    });
+    insertButton.addEventListener('click', async () => {
+      insertButton.disabled = true;
+      try {
+        const parameters = JSON.parse(paramsInput.value);
+        const result = await requestJson('/project/accessories', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: idInput.value, type: typeSelect.value, parameters, expected_revision: project.revision }), signal,
+        });
+        insertStatus.textContent = `Revision ${result.revision}: geometry regenerated. Constraint and strength status remain UNKNOWN.`;
+        project = result;
+        fill();
+        build();
+        loadArtifacts(project.revision);
+      } catch (error) {
+        insertStatus.textContent = error instanceof Error ? error.message : String(error);
+      } finally { insertButton.disabled = false; }
+    });
+    catalogBox.append(typeSelect, idInput, paramsInput, insertButton, insertStatus);
+    components.append(catalogBox);
     required('intro-title').textContent = 'Mechanical shaft assembly';
     required('family-label').textContent = 'MECHANICAL ASSEMBLY · SCHEMA 1.0';
     required('stage-title').textContent = 'MECHANICAL ASSEMBLY VIEW';

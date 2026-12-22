@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "artifact_id": "pinion:r2:99ef08410d8d8f40",
+      "kind": "pinion",
+      "filename": "pinion-r2-cq-involute-spline-profile-0.3-99ef08410d8d.stl",
+      "project_id": "prompt7-gear-20261221165737",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-gear-20261221165737:face_width_mm",
+        "prompt7-gear-20261221165737:gear_ratio",
+        "prompt7-gear-20261221165737:gear_teeth",
+        "prompt7-gear-20261221165737:input_speed_rpm",
+        "prompt7-gear-20261221165737:input_torque_Nm",
+        "prompt7-gear-20261221165737:module_mm",
+        "prompt7-gear-20261221165737:pinion_teeth",
+        "prompt7-gear-20261221165737:pressure_angle_deg"
+      ],
+      "design_sha256": "2c012aa9cdb95b21df754a44ef384e061b70b9bd79fe83110e0beb3cd965d51e",
+      "sha256": "99ef08410d8d8f4057619603abdcd7e0614db1f33bcea9012b21401215f0efa2",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T16:58:06.308021+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:pinion",
+          "revision": 2
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "gear:r2:7b575aa34f243675",
+      "kind": "gear",
+      "filename": "gear-r2-cq-involute-spline-profile-0.3-7b575aa34f24.stl",
+      "project_id": "prompt7-gear-20261221165737",
+      "family_id": "spur_gear_pair",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [
+        "prompt7-gear-20261221165737:face_width_mm",
+        "prompt7-gear-20261221165737:gear_ratio",
+        "prompt7-gear-20261221165737:gear_teeth",
+        "prompt7-gear-20261221165737:input_speed_rpm",
+        "prompt7-gear-20261221165737:input_torque_Nm",
+        "prompt7-gear-20261221165737:module_mm",
+        "prompt7-gear-20261221165737:pinion_teeth",
+        "prompt7-gear-20261221165737:pressure_angle_deg"
+      ],
+      "design_sha256": "2c012aa9cdb95b21df754a44ef384e061b70b9bd79fe83110e0beb3cd965d51e",
+      "sha256": "7b575aa34f243675d0bb86a23856146c17679c9bb2cd5d5ca3ebca01cd2be9b1",
+      "generator_version": "cq-involute-spline-profile-0.3",
+      "created_at": "2026-12-21T16:58:08.947716+00:00",
+      "dependencies": [
+        {
+          "key": "spur_gear_pair:component:gear",
+          "revision": 2
+        },
+        {
+          "key": "gear_pair_geometry",
+          "revision": 2
+        }
+      ]
+    }
+  ]
+}

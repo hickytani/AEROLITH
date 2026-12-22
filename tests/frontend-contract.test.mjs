@@ -288,6 +288,17 @@ test('mechanical Studio component editor binds parameter edits to preview, revis
   assert.match(script, /mounting relationships are generated placements, not solver-enforced mates/);
 });
 
+test('mechanical Studio exposes revision-bound catalog insertion and keeps engineering state explicit', async () => {
+  const script = await readFile(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(script, /Insert parametric part/);
+  assert.match(script, /Keyed hub/);
+  assert.match(script, /Spacer collar/);
+  assert.match(script, /requestJson\('\/project\/accessories'/);
+  assert.match(script, /expected_revision: project\.revision/);
+  assert.match(script, /Engineering status UNKNOWN/);
+  assert.match(script, /Constraint and strength status remain UNKNOWN/);
+});
+
 test('Studio and product surfaces use local readable type without sub-12px text', async () => {
   const [studioCss, productCss] = await Promise.all([
     readFile(new URL('../public/style.css', import.meta.url), 'utf8'),

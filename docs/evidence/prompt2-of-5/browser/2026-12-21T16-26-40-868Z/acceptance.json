@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "run_id": "2026-12-21T16-26-40-868Z",
+  "release_id": "aerolith-local-beta-2026-12",
+  "environment": {
+    "platform": "win32",
+    "node": "v22.14.0",
+    "api_origin": "http://127.0.0.1:8197",
+    "studio_origin": "http://127.0.0.1:3197",
+    "browser": "Chrome/159.0.8154.108"
+  },
+  "checks": {
+    "api_health": {
+      "ok": true,
+      "service": "AeroPKmech API",
+      "kernel": "CadQuery / Open CASCADE",
+      "state": "local-file"
+    },
+    "production_build": {
+      "passed": true
+    },
+    "api_process_exit_code": null
+  },
+  "projects": [],
+  "artifacts": [],
+  "screenshots": [
+    {
+      "path": "C:\\Users\\prasu\\Downloads\\aeromech\\docs\\evidence\\prompt2-of-5\\browser\\2026-12-21T16-26-40-868Z\\spur_gear_pair-requirements-review.png",
+      "size_bytes": 59342,
+      "sha256": "c9bff56c4c2526ca1f068a665e5952d14c9b5937f877bbdddbea3e7480102ea1"
+    }
+  ],
+  "browser_errors": [],
+  "process_events": [
+    {
+      "process": "web-build.log",
+      "exit_code": 0,
+      "signal": null,
+      "requested_shutdown": false
+    }
+  ],
+  "errors": [
+    "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'new-design'\n- 'prompt7-gear-20261221162640'\n\n    at recordFamily (file:///C:/Users/prasu/Downloads/aeromech/scripts/browser-prompt7-acceptance.mjs:316:10)\n    at async file:///C:/Users/prasu/Downloads/aeromech/scripts/browser-prompt7-acceptance.mjs:600:34"
+  ]
+}

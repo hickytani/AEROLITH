@@ -45,6 +45,19 @@ def project_bom(design: Any) -> dict[str, Any]:
             mat = _material(component.material_id or mat_default)
             mass = volume * mat["density_kg_m3"] * quantity if volume is not None and mat.get("density_kg_m3") else None
             items.append({"item_id": f"mechanical:{cid}", "component_id": cid, "part_number": None, "description": component.name, "quantity": quantity, "quantity_unit": "each", "source_component_ids": [cid], "source_reference": f"design.components[{cid}]", "make_buy": make_buy, "mass_kg": round(mass, 6) if mass is not None else None, "mass_status": "APPROXIMATE_ENVELOPE" if mass is not None else "UNKNOWN", **mat})
+        for component in design.accessories:
+            from .component_library import build_catalog_component
+            solid = build_catalog_component(component).val()
+            mat = _material(component.material_id or mat_default)
+            mass = solid.Volume() * 1e-9 * mat["density_kg_m3"] if mat.get("density_kg_m3") else None
+            bb = solid.BoundingBox()
+            items.append({"item_id": f"mechanical:{component.id}", "component_id": component.id,
+                "part_number": None, "description": f"{component.type.replace('_', ' ').title()} (conceptual local part)",
+                "quantity": 1, "quantity_unit": "each", "source_component_ids": [component.id],
+                "source_reference": f"design.accessories[{component.id}]", "make_buy": "make",
+                "dimensions": {"length_mm": bb.xlen, "width_mm": bb.ylen, "height_mm": bb.zlen},
+                "mass_kg": round(mass, 6) if mass is not None else None,
+                "mass_status": "CAD_VOLUME_ESTIMATE" if mass is not None else "UNKNOWN", **mat})
     elif family == "electric_vehicle":
         from .automotive import vehicle_manifest
         manifest = vehicle_manifest(design)

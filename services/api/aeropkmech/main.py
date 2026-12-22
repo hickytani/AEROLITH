@@ -38,6 +38,7 @@ from . import project_bom as project_bom_engine
 from . import domain_calcs as _domain_calcs  # registers calculation providers
 from . import materials as materials_lib
 from . import mechanical as mech_domain
+from . import component_library
 from . import orchestration as orch_engine
 from .assemblies import build_assembly_evidence
 from .domain import Design, EditRequest, InterpretRequest
@@ -139,7 +140,10 @@ def _require_requested_revision(design, expected_revision: int | None) -> None:
 def _project_component_ids(design) -> list[str]:
     if design.family == "electric_vehicle":
         return [component["id"] for component in vehicle_manifest(design)["components"]]
-    return [component.id for component in design.components]
+    ids = [component.id for component in design.components]
+    if design.family == "mechanical_assembly":
+        ids.extend(component.id for component in design.accessories)
+    return ids
 
 
 def _project_drawing_bytes(design, target: Path | None = None) -> tuple[bytes, str]:
@@ -1818,6 +1822,8 @@ def assign_project_material(body: MaterialAssignRequest):
         if design.family == "electric_vehicle":
             raise HTTPException(status_code=422, detail="Component material assignment is unsupported for conceptual EV envelopes.")
         target = next((component for component in data.get("components", []) if component.get("id") == body.component_id), None)
+        if target is None and design.family == "mechanical_assembly":
+            target = next((component for component in data.get("accessories", []) if component.get("id") == body.component_id), None)
         if target is None:
             raise HTTPException(status_code=422, detail=f"Unknown component '{body.component_id}' for family '{design.family}'.")
         target["material_id"] = mat.id
@@ -1852,6 +1858,107 @@ def create_project_endpoint(body: ProjectCreateRequest):
     except (ValueError, UnsupportedDesignFamily) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return response(design)
+
+
+@app.get("/api/v1/component-catalog")
+def component_catalog_endpoint():
+    components = []
+    for key, value in component_library.COMPONENT_CATALOG.items():
+        schema = value["parameter_model"].model_json_schema()
+        parameters = {name: {**definition, "unit": "mm"} for name, definition in schema["properties"].items()}
+        components.append({"type": key, "description": value["description"], "parameters": parameters,
+                           "required": schema.get("required", []), "geometry": "CadQuery/Open CASCADE solid",
+                           "engineering_state": "UNKNOWN"})
+    return {"components": components}
+
+
+class ComponentCatalogPreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(pattern=r"^[a-z][a-z0-9_-]{1,63}$")
+    type: str
+    parameters: dict[str, float]
+    material_id: str | None = None
+
+
+@app.post("/api/v1/component-catalog/preview")
+def component_catalog_preview(body: ComponentCatalogPreviewRequest):
+    try:
+        component = component_library.CatalogComponent.model_validate(body.model_dump())
+        return component_library.validate_catalog_component(component)
+    except (ValueError, ValidationError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+class MechanicalAccessoryInsertRequest(ComponentCatalogPreviewRequest):
+    expected_revision: int = Field(ge=1)
+
+
+class InterfaceCheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["shaft_bearing", "shaft_coupling", "fastener_to_hole"]
+    parent_id: str = Field(min_length=1, max_length=64)
+    child_id: str = Field(min_length=1, max_length=64)
+    tolerance_mm: float = Field(default=0.1, ge=0, le=5)
+
+
+@app.post("/api/v1/project/constraints/validate")
+def validate_mechanical_interface(body: InterfaceCheckRequest):
+    design = store.load()
+    if design.family != "mechanical_assembly":
+        raise HTTPException(status_code=422, detail="Interface validation currently supports mechanical_assembly only.")
+    ids = set(_project_component_ids(design))
+    if body.parent_id not in ids or body.child_id not in ids or body.parent_id == body.child_id:
+        raise HTTPException(status_code=422, detail="Constraint components must be distinct members of the current project.")
+    req = design.requirements
+    if body.kind == "shaft_bearing":
+        valid_pair = {body.parent_id, body.child_id} in ({"shaft", "pillow_left"}, {"shaft", "pillow_right"})
+        expected, actual = req.shaft_diameter_mm + 0.1, req.shaft_diameter_mm
+    elif body.kind == "shaft_coupling":
+        valid_pair = {body.parent_id, body.child_id} == {"shaft", "coupling"}
+        expected, actual = req.shaft_diameter_mm + 0.1, req.shaft_diameter_mm
+    else:
+        valid_pair = {body.parent_id, body.child_id} == {"baseplate", "fasteners"}
+        expected, actual = req.fastener_diameter_mm + 0.6, req.fastener_diameter_mm
+    clearance = expected - actual if valid_pair else None
+    satisfied = valid_pair and clearance is not None and clearance >= body.tolerance_mm
+    return {"constraint": body.kind, "components": [body.parent_id, body.child_id],
+            "expected": {"minimum_clearance_mm": body.tolerance_mm, "mating_bore_or_hole_mm": expected if valid_pair else None},
+            "actual": {"shaft_or_fastener_diameter_mm": actual if valid_pair else None,
+                       "nominal_diametral_clearance_mm": clearance},
+            "state": "PASSED" if satisfied else "FAILED",
+            "can_resolve": False,
+            "diagnostic": ("Nominal dimensional compatibility passes; coordinate solving and physical fit are not performed." if satisfied
+                           else "Unsupported component pairing or nominal interface clearance is below the requested minimum."),
+            "limitations": ["This check compares nominal dimensions only; it does not solve transforms, tolerances, contact, alignment or load capacity."]}
+
+
+@app.post("/api/v1/project/accessories")
+def insert_mechanical_accessory(body: MechanicalAccessoryInsertRequest):
+    current = store.load()
+    if current.family != "mechanical_assembly":
+        raise HTTPException(status_code=422, detail="Accessories currently integrate with mechanical_assembly projects.")
+    _require_requested_revision(current, body.expected_revision)
+    try:
+        accessory = component_library.CatalogComponent.model_validate({k: v for k, v in body.model_dump().items() if k != "expected_revision"})
+        component_library.validate_catalog_component(accessory)
+        bore = accessory.parameters.get("bore_diameter_mm")
+        if bore is None or bore < current.requirements.shaft_diameter_mm + 0.1:
+            raise ValueError(f"Accessory bore must provide at least 0.1 mm nominal diametral clearance over the {current.requirements.shaft_diameter_mm:g} mm shaft.")
+        candidate = current.model_copy(deep=True)
+        candidate.accessories.append(accessory)
+        candidate.revision += 1
+        candidate.updated_at = datetime.now(timezone.utc).isoformat()
+        candidate = mech_domain.MechanicalDesign.model_validate(candidate.model_dump(mode="json"))
+        evidence = _build_assembly_evidence(candidate)
+    except (ValueError, ValidationError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    save_candidate_at_revision(candidate, current.revision)
+    result = response(candidate, evidence)
+    result["modification_summary"] = {"lifecycle_state": "REGENERATED", "component_id": accessory.id,
+        "previous_revision": current.revision, "new_revision": candidate.revision,
+        "affected_components": [accessory.id], "dependent_changes": [], "geometry_regenerated": True,
+        "engineering_state": "UNKNOWN"}
+    return result
 
 
 @app.post("/api/v1/projects/{project_id}/activate")

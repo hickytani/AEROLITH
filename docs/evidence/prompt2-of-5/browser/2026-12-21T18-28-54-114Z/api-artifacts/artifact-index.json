@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "artifacts": [
+    {
+      "artifact_id": "pillow_left:r2:e32c526e407a98fa",
+      "kind": "pillow_left",
+      "filename": "pillow_left-r2-cq-mech-assembly-0.2-e32c526e407a.stl",
+      "project_id": "prompt7-mechanical-20261221182854",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "3ebfbb8bd61e227a77d01ed0cdd1d0077bae29e7fe146d8bf2cd6ea5fd4915b8",
+      "sha256": "e32c526e407a98fa975e62754c6378dec6419a05267d7be9d6091fe47dafadc4",
+      "generator_version": "cq-mech-assembly-0.2",
+      "created_at": "2026-12-21T18:31:12.230770+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "baseplate:r2:ade52b13cd6b7de2",
+      "kind": "baseplate",
+      "filename": "baseplate-r2-cq-mech-assembly-0.2-ade52b13cd6b.stl",
+      "project_id": "prompt7-mechanical-20261221182854",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "3ebfbb8bd61e227a77d01ed0cdd1d0077bae29e7fe146d8bf2cd6ea5fd4915b8",
+      "sha256": "ade52b13cd6b7de212d79e8af7e5d28315ef41798f1ace5d87949e8e40c4f9d5",
+      "generator_version": "cq-mech-assembly-0.2",
+      "created_at": "2026-12-21T18:31:12.820166+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "pillow_right:r2:f4df453b6d60d23d",
+      "kind": "pillow_right",
+      "filename": "pillow_right-r2-cq-mech-assembly-0.2-f4df453b6d60.stl",
+      "project_id": "prompt7-mechanical-20261221182854",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "3ebfbb8bd61e227a77d01ed0cdd1d0077bae29e7fe146d8bf2cd6ea5fd4915b8",
+      "sha256": "f4df453b6d60d23dd2d50c572a91d88fcefb7f8b1d00a1b665b59b21d7ed58ae",
+      "generator_version": "cq-mech-assembly-0.2",
+      "created_at": "2026-12-21T18:31:13.109866+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "shaft:r2:2d910534f3e7d692",
+      "kind": "shaft",
+      "filename": "shaft-r2-cq-mech-assembly-0.2-2d910534f3e7.stl",
+      "project_id": "prompt7-mechanical-20261221182854",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "3ebfbb8bd61e227a77d01ed0cdd1d0077bae29e7fe146d8bf2cd6ea5fd4915b8",
+      "sha256": "2d910534f3e7d69247d4a1e49e971f8c3caf090f0e7148754feef966b22d0a4b",
+      "generator_version": "cq-mech-assembly-0.2",
+      "created_at": "2026-12-21T18:31:38.877637+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "coupling:r2:45cf8310a6f7957c",
+      "kind": "coupling",
+      "filename": "coupling-r2-cq-mech-assembly-0.2-45cf8310a6f7.stl",
+      "project_id": "prompt7-mechanical-20261221182854",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "3ebfbb8bd61e227a77d01ed0cdd1d0077bae29e7fe146d8bf2cd6ea5fd4915b8",
+      "sha256": "45cf8310a6f7957c784a6a317fd3e5b33a502bb3519260b026194d7f6cd06bf0",
+      "generator_version": "cq-mech-assembly-0.2",
+      "created_at": "2026-12-21T18:31:39.444181+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    },
+    {
+      "artifact_id": "fasteners:r2:d661934fb04fb50f",
+      "kind": "fasteners",
+      "filename": "fasteners-r2-cq-mech-assembly-0.2-d661934fb04f.stl",
+      "project_id": "prompt7-mechanical-20261221182854",
+      "family_id": "mechanical_assembly",
+      "design_schema_version": "1.0",
+      "revision": 2,
+      "parameter_ids": [],
+      "design_sha256": "3ebfbb8bd61e227a77d01ed0cdd1d0077bae29e7fe146d8bf2cd6ea5fd4915b8",
+      "sha256": "d661934fb04fb50f176cda1d58b578a59eb56cef6724d1cb5cf8b01775357ecd",
+      "generator_version": "cq-mech-assembly-0.2",
+      "created_at": "2026-12-21T18:31:41.038120+00:00",
+      "dependencies": [
+        {
+          "key": "mechanical_assembly:requirements",
+          "revision": 2
+        },
+        {
+          "key": "mechanical_geometry",
+          "revision": 2
+        },
+        {
+          "key": "engineering_calculations",
+          "revision": 2
+        }
+      ]
+    }
+  ]
+}

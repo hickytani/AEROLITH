@@ -7,9 +7,12 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repo = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const catalogOnly = process.env.AEROLITH_PROMPT2_CATALOG_ONLY === '1';
 const runId = new Date().toISOString().replaceAll(':', '-').replaceAll('.', '-');
 const runToken = runId.replace(/\D/g, '').slice(0, 14);
-const evidenceDir = join(repo, 'docs', 'evidence', 'prompt7-of-7', runId);
+const evidenceDir = process.env.AEROLITH_EVIDENCE_DIR
+  ? join(repo, process.env.AEROLITH_EVIDENCE_DIR, runId)
+  : join(repo, 'docs', 'evidence', 'prompt7-of-7', runId);
 const artifactDir = join(evidenceDir, 'artifacts');
 const dataDir = join(evidenceDir, 'local-data');
 const apiPort = 8197, webPort = 3197, cdpPort = 9297;
@@ -162,11 +165,15 @@ async function setValue(selector, value) {
     const input = document.querySelector(${JSON.stringify(selector)});
     if (!input) return false;
     input.focus();
-    input.select();
-    return true;
+    if (typeof input.select === 'function') input.select();
+    const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value')?.set;
+    if (setter) setter.call(input, ${JSON.stringify(String(value))});
+    else input.value = ${JSON.stringify(String(value))};
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    return input.value === ${JSON.stringify(String(value))};
   })()`);
   assert.equal(result, true, `Missing input ${selector}`);
-  await browser.call('Input.insertText', { text: String(value) });
 }
 
 async function click(selector) {
@@ -275,9 +282,9 @@ function startApi() {
 async function openNewDesign(family, projectId, requirement) {
   await browser.call('Page.navigate', { url: `${webOrigin}/designs/new` });
   await waitFor("Boolean(document.querySelector('#creation-requirement') && document.querySelector('#creation-project-id'))", 'New Design form');
-  await setValue('#creation-project-id', projectId);
   await waitFor(`Boolean(document.querySelector('input[name="design-family"][value="${family}"]'))`, `${family} family selection`);
   await click(`input[name="design-family"][value="${family}"]`);
+  await setValue('#creation-project-id', projectId);
   await setValue('#creation-requirement', requirement);
   await click('.creation-actions button.primary');
   await waitFor("document.querySelector('.creation-review') && !document.querySelector('.creation-review').hidden", `${family} requirement review`);
@@ -412,6 +419,10 @@ async function recordFamily(item) {
     artifacts: [],
   });
   const projectEvidence = evidence.projects[evidence.projects.length - 1];
+  if (catalogOnly) {
+    projectEvidence.revision = initialRevision;
+    return;
+  }
 
   if (item.family === 'electric_vehicle') {
     const editorInput = `#vehicle-edit-fields input[name="${item.edit.parameter}"]`;
@@ -572,7 +583,11 @@ try {
   await browser.call('Page.navigate', { url: webOrigin });
   await waitFor("document.querySelector('#project-switcher') && document.querySelector('#geometry-state')", 'Production Studio');
 
-  const families = [
+  const families = catalogOnly ? [{
+    family: 'mechanical_assembly', short: 'mechanical', component: 'shaft',
+    requirement: 'Mechanical shaft assembly with shaft diameter 24 mm, shaft length 240 mm, baseplate length 220 mm, baseplate width 120 mm, torque 35 Nm, radial load 650 N, and speed 1200 rpm.',
+    edit: { parameter: 'shaft_diameter_mm', value: 25 },
+  }] : [
     {
       family: 'spur_gear_pair',
       short: 'gear',
@@ -597,6 +612,36 @@ try {
   ];
   for (const family of families) await recordFamily(family);
 
+  const mechanicalProject = evidence.projects.find((project) => project.family_id === 'mechanical_assembly');
+  await switchProject(mechanicalProject.project_id, mechanicalProject.revision);
+  await waitFor("document.querySelector('.catalog-insert button')", 'mechanical catalog insertion controls');
+  await browser.evaluate(`(() => {
+    const box = document.querySelector('.catalog-insert');
+    const type = box.querySelector('select');
+    type.value = 'spacer_collar';
+    type.dispatchEvent(new Event('change', { bubbles: true }));
+    box.querySelector('input[aria-label="Component identifier"]').value = 'browser-catalog-collar';
+  })()`);
+  await click('.catalog-insert button');
+  await waitFor(`(async () => {
+    const project = await fetch('/api/v1/project').then(response => response.json());
+    return project.revision === ${mechanicalProject.revision + 1} && project.accessories?.some(item => item.id === 'browser-catalog-collar');
+  })()`, 'revisioned catalog accessory insertion', 90000);
+  await waitFor("document.querySelector('#components .component-select[data-id=browser-catalog-collar]')", 'inserted accessory in Studio list');
+  await screenshot('mechanical-catalog-accessory.png');
+  const accessoryExports = {};
+  for (const format of ['step', 'stl']) {
+    const response = await fetch(`${apiOrigin}/api/v1/geometry/browser-catalog-collar.${format}?revision=${mechanicalProject.revision + 1}`);
+    assert.equal(response.status, 200, `${format} accessory export failed: ${response.status}`);
+    assert.equal(response.headers.get('x-cad-roundtrip-valid'), 'true');
+    accessoryExports[format] = { bytes: (await response.arrayBuffer()).byteLength,
+      revision: response.headers.get('x-geometry-revision'), roundtrip_valid: true };
+  }
+  evidence.checks.mechanical_catalog_accessory = { inserted: true,
+    revision: mechanicalProject.revision + 1, component_id: 'browser-catalog-collar',
+    engineering_state: 'UNKNOWN', local_frame_only: true, exports: accessoryExports };
+
+  if (!catalogOnly) {
   const savedProjects = (await apiJson('/api/v1/projects')).body;
   const projectList = Array.isArray(savedProjects) ? savedProjects : savedProjects.projects;
   assert.ok(Array.isArray(projectList), 'Saved project response did not contain a projects array.');
@@ -662,8 +707,10 @@ try {
   }
   await switchProject(evProject.project_id, evProject.revision);
   evidence.checks.reload_and_project_switch = { all_three_projects_reopened_after_restart: true };
+  }
 
   await Promise.all(Array.from(pendingWrites.values()));
+  if (!catalogOnly) {
   const inspector = [
     'import hashlib, json, os, sys, tempfile, zipfile',
     'import cadquery as cq',
@@ -721,6 +768,7 @@ try {
   const inspected = spawnSync(python, ['-c', inspector, ...zipPaths, ...stepPaths], { cwd: repo, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
   if (inspected.status !== 0) throw new Error(`Independent ZIP/OCCT inspection failed: ${inspected.stderr || inspected.stdout}`);
   evidence.checks.independent_artifact_inspection = JSON.parse(inspected.stdout);
+  }
   const staleRevisionErrors = evidence.browser_errors.filter((message) => message.includes('409 (Conflict)'));
   const restartTransientErrors = evidence.browser_errors.filter((message) => message.includes('500 (Internal Server Error)'));
   const unexpectedBrowserErrors = evidence.browser_errors.filter((message) =>

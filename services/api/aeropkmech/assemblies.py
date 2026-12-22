@@ -459,11 +459,12 @@ def _mechanical_assembly(design_obj) -> AssemblyEvidence:
     component_rows: list[AssemblyComponent] = []
     for comp_id, solid in solids.items():
         subsystem = MECH_SUBSYSTEM.get(comp_id, "structure")
+        accessory = next((item for item in design.accessories if item.id == comp_id), None)
         component_rows.append(AssemblyComponent(
             id=comp_id,
             parent_id=subsystem,
             parameter_refs=_mech_param_refs(comp_id),
-            placement={"kind": "baked_world_coords", "note": "geometry built in world frame; no separate transform"},
+            placement=({"kind": "local_reference_geometry", "note": "catalog accessory is exported in its own local frame; no mating solver placement is implied."} if accessory else {"kind": "baked_world_coords", "note": "geometry built in world frame; no separate transform"}),
             bounds_mm=_dims(solid),
             geometry_valid=bool(solid.val().isValid()),
             volume_mm3=float(solid.val().Volume()),
