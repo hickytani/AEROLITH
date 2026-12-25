@@ -23,6 +23,18 @@
     <div class="rev" id="rev">LOADING REVISION</div>
   </header>
   <main>
+    <section class="intake" id="slm-cad-panel" style="margin: 12px 22px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff;">
+      <div class="railhead"><span>SLM</span><b>Local prompt to editable CAD</b><small>ON DEVICE</small></div>
+      <label for="slm-cad-prompt">Describe any mechanical part or assembly</label>
+      <textarea id="slm-cad-prompt" rows="3" maxlength="4000" placeholder="A 100 × 60 × 8 mm plate with four 6 mm mounting holes near its corners"></textarea>
+      <button id="slm-cad-generate" type="button" class="primary">Generate CAD draft</button>
+      <button id="slm-cad-modify" type="button" class="text-button" disabled>Modify this draft using the prompt</button>
+      <button id="slm-cad-step" type="button" class="text-button" disabled>Download STEP</button>
+      <button id="slm-cad-stl" type="button" class="text-button" disabled>Download STL</button>
+      <p id="slm-cad-status" role="status" aria-live="polite">Uses the locally configured SLM. Generated geometry is not engineering verification.</p>
+      <div id="slm-cad-parameters" aria-label="Editable generated parameters"></div><button id="slm-cad-apply-parameters" type="button" class="text-button" disabled>Apply parameter changes</button>
+      <details><summary>Draft operation sequence and parameters</summary><pre id="slm-cad-details" style="white-space:pre-wrap;max-height:320px;overflow:auto"></pre></details>
+    </section>
     <section class="intro"><div><p class="eyebrow">DESIGN WORKSPACE / MECHANICAL SYSTEMS</p><h1 id="intro-title">AEROLITH <em>Engineering Studio</em></h1><p class="sub">Revision-aware CAD and deterministic engineering checks for supported gear, mechanical assembly, and conceptual EV projects.</p></div><div class="family">DESIGN FAMILY<strong id="family-label">SPUR GEAR PAIR &middot; SCHEMA 1.0</strong></div></section>
     <section class="workspace">
       <aside class="rail">

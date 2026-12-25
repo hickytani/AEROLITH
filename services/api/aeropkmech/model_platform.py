@@ -55,7 +55,7 @@ class ComponentAnswer(BaseModel):
 
 
 class ModelProvider(Protocol):
-    async def generate(self, prompt: str, *, system: str, max_output_chars: int = 6000) -> str: ...
+    async def generate(self, prompt: str, *, system: str, max_output_chars: int = 6000, format_schema: dict[str, Any] | None = None) -> str: ...
 
 
 def _runtime_failure_code(detail: str) -> str:
@@ -114,7 +114,7 @@ class OllamaProvider:
         status = await self.probe()
         return status["service_reachable"] and status["model_installed"]
 
-    async def generate(self, prompt: str, *, system: str, max_output_chars: int = 6000) -> str:
+    async def generate(self, prompt: str, *, system: str, max_output_chars: int = 6000, format_schema: dict[str, Any] | None = None) -> str:
         if len(prompt) > 12000 or len(system) > 3000:
             raise ValueError("Model context exceeds the configured character limit.")
         try:
@@ -122,7 +122,7 @@ class OllamaProvider:
                 response = await client.post(
                     f"{self.base_url}/api/generate",
                     json={"model": self.model, "system": system, "prompt": prompt,
-                          "stream": False, "format": "json", "options": {"num_predict": 800}},
+                          "stream": False, "format": format_schema or "json", "options": {"num_predict": 1200}},
                 )
                 response.raise_for_status()
         except httpx.TimeoutException as exc:

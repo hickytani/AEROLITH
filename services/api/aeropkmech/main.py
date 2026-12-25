@@ -2335,6 +2335,59 @@ async def model_preflight_endpoint():
     }
 
 
+@app.post("/api/v1/cad/drafts")
+def cad_draft_create_endpoint(body: cad_generation_engine.CADPromptRequest):
+    """Generate and validate a CAD draft through the configured local SLM."""
+    try:
+        return cad_generation_engine.create_draft(body.prompt, body.draft_id)
+    except ModelUnavailable as exc:
+        raise HTTPException(status_code=503, detail={"code": exc.code, "message": str(exc)}) from exc
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/cad/drafts/{draft_id}")
+def cad_draft_get_endpoint(draft_id: str):
+    try:
+        return cad_generation_engine.get_draft(draft_id)
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.patch("/api/v1/cad/drafts/{draft_id}/parameters")
+def cad_draft_parameters_endpoint(draft_id: str, body: cad_generation_engine.CADParameterUpdate):
+    try:
+        return cad_generation_engine.update_parameters(draft_id, body.parameters)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except (ValueError, ValidationError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/cad/drafts/{draft_id}/preview.stl")
+def cad_draft_preview_endpoint(draft_id: str):
+    try:
+        return Response(cad_generation_engine.export_stl(draft_id), media_type="model/stl", headers={"Content-Disposition": f'inline; filename="cad-draft-{draft_id}.stl"'})
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/cad/drafts/{draft_id}/export.step")
+def cad_draft_step_endpoint(draft_id: str):
+    try:
+        return Response(cad_generation_engine.export_step(draft_id), media_type="model/step", headers={"Content-Disposition": f'attachment; filename="cad-draft-{draft_id}.step"'})
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/cad/drafts/{draft_id}/export.stl")
+def cad_draft_stl_endpoint(draft_id: str):
+    try:
+        return Response(cad_generation_engine.export_stl(draft_id), media_type="model/stl", headers={"Content-Disposition": f'attachment; filename="cad-draft-{draft_id}.stl"'})
+    except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/{path:path}")
 def static(path: str):
     target = (PUBLIC / (path or "index.html")).resolve()

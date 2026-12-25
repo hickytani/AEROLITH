@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import { loadComponentSet, MeshLoadError } from './mesh-loader.js';
 import { cameraFitPose, unionBounds } from './camera-fit.js';
 import { requestJson } from './api-client.js';
@@ -33,6 +34,8 @@ let gearComponentMarkup = null;
 let exploded = false;
 let currentView = 'iso';
 let hoveredId = null;
+let slmCadDraftId = null;
+let slmCadPreview = null;
 
 function getExplodedOffset(id) {
   if (project?.family === 'spur_gear_pair' || project?.family === 'spur_gear') {
@@ -2760,4 +2763,114 @@ let _pendingAction = null;
       if (!disposed) refreshBtn.disabled = false;
     }
   }, { signal });
+})();
+
+(function initLocalCadGeneration() {
+  const promptInput = byId('slm-cad-prompt');
+  const generateButton = byId('slm-cad-generate');
+  const modifyButton = byId('slm-cad-modify');
+  const status = byId('slm-cad-status');
+  const details = byId('slm-cad-details');
+  const parameterList = byId('slm-cad-parameters');
+  const applyParameters = byId('slm-cad-apply-parameters');
+  if (!promptInput || !generateButton || !status || !details) return;
+  const clearPreview = () => {
+    if (!slmCadPreview) return;
+    scene?.remove(slmCadPreview);
+    slmCadPreview.geometry?.dispose();
+    slmCadPreview.material?.dispose();
+    slmCadPreview = null;
+  };
+  const showPreview = async (draft) => {
+    const meshResponse = await fetch(`${api}/cad/drafts/${draft.id}/preview.stl`);
+    if (!meshResponse.ok) throw new Error(await meshResponse.text());
+    const geometry = new STLLoader().parse(await meshResponse.arrayBuffer());
+    geometry.computeVertexNormals();
+    clearPreview();
+    slmCadPreview = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x2386a3, metalness: 0.48, roughness: 0.34 }));
+    slmCadPreview.name = 'SLM generated CAD preview';
+    scene.add(slmCadPreview);
+    const bounds = new THREE.Box3().setFromObject(slmCadPreview);
+    const center = bounds.getCenter(new THREE.Vector3());
+    const size = bounds.getSize(new THREE.Vector3());
+    const span = Math.max(size.x, size.y, size.z, 1);
+    controls.target.copy(center);
+    camera.position.set(center.x + span * 1.8, center.y - span * 2.3, center.z + span * 1.7);
+    camera.near = Math.max(0.01, span / 1000); camera.far = span * 100; camera.updateProjectionMatrix(); controls.update();
+  };
+  const fillParameterEditors = (params = []) => {
+    parameterList.replaceChildren();
+    for (const param of params) {
+      const label = document.createElement('label'); label.textContent = `${param.name} (${param.unit})`;
+      const input = document.createElement('input'); input.type = 'number'; input.step = 'any'; input.value = String(param.value); input.dataset.parameter = param.name; label.append(input); parameterList.append(label);
+    }
+    applyParameters.disabled = !params.length;
+  };
+  const generate = async (modify = false) => {
+    const prompt = promptInput.value.trim();
+    if (prompt.length < 8) { status.textContent = 'Describe the part and its dimensions or intended features.'; return; }
+    generateButton.disabled = true;
+    modifyButton.disabled = true;
+    status.textContent = 'Local SLM is generating operations; validating the sequence and Open CASCADE geometry…';
+    try {
+      const response = await fetch(`${api}/cad/drafts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, draft_id: modify ? slmCadDraftId : null }) });
+      const draft = await response.json();
+      if (!response.ok) throw new Error(typeof draft.detail === 'string' ? draft.detail : JSON.stringify(draft.detail || draft));
+      slmCadDraftId = draft.id;
+      localStorage.setItem('aerolith.slmCadDraftId', draft.id);
+      details.textContent = draft.document ? JSON.stringify({ parameters: draft.document.parameters, operations: draft.document.operations, components: draft.document.components, model_notes: draft.document.model_notes, attempts: draft.attempts }, null, 2) : JSON.stringify({ questions: draft.questions, attempts: draft.attempts, error: draft.error }, null, 2);
+      if (draft.status !== 'preview_ready') {
+        status.textContent = draft.status === 'needs_clarification' ? `Please clarify: ${(draft.questions || []).join(' ')}` : `CAD draft ${draft.status}: ${draft.error || 'see operation details.'}`;
+        return;
+      }
+      await showPreview(draft);
+      fillParameterEditors(draft.document.parameters);
+      byId('slm-cad-step').disabled = false;
+      byId('slm-cad-stl').disabled = false;
+      modifyButton.disabled = false;
+      const b = draft.geometry.bounds_mm;
+      status.textContent = `Validated CAD preview: ${draft.geometry.solid_count} solid(s), ${b.x.toFixed(1)} × ${b.y.toFixed(1)} × ${b.z.toFixed(1)} mm; ${draft.attempts.length - 1} correction(s), ${draft.elapsed_seconds}s. Engineering verification not performed.`;
+    } catch (error) {
+      status.textContent = `Local CAD generation failed: ${error.message}`;
+    } finally {
+      generateButton.disabled = false;
+      if (!slmCadDraftId) modifyButton.disabled = true;
+    }
+  };
+  generateButton.addEventListener('click', () => { slmCadDraftId = null; void generate(false); }, { signal });
+  modifyButton.addEventListener('click', () => { void generate(true); }, { signal });
+  const download = async (format) => {
+    if (!slmCadDraftId) return;
+    try {
+      const response = await fetch(`${api}/cad/drafts/${slmCadDraftId}/export.${format}`);
+      if (!response.ok) throw new Error(await response.text());
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a'); link.href = url; link.download = `aerolith-cad-${slmCadDraftId}.${format}`; link.click(); URL.revokeObjectURL(url);
+    } catch (error) { status.textContent = `${format.toUpperCase()} export failed: ${error.message}`; }
+  };
+  byId('slm-cad-step').addEventListener('click', () => { void download('step'); }, { signal });
+  byId('slm-cad-stl').addEventListener('click', () => { void download('stl'); }, { signal });
+  applyParameters.addEventListener('click', async () => {
+    if (!slmCadDraftId) return;
+    const values = Object.fromEntries([...parameterList.querySelectorAll('input[data-parameter]')].map((input) => [input.dataset.parameter, Number(input.value)]));
+    applyParameters.disabled = true; status.textContent = 'Validating edited parameters and regenerating CAD…';
+    try {
+      const response = await fetch(`${api}/cad/drafts/${slmCadDraftId}/parameters`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parameters: values }) });
+      const draft = await response.json(); if (!response.ok) throw new Error(JSON.stringify(draft.detail || draft));
+      await showPreview(draft); fillParameterEditors(draft.document.parameters);
+      status.textContent = `Saved CAD draft revision ${draft.revision_history?.length || 0 + 1}; geometry regenerated. Engineering verification not performed.`;
+      details.textContent = JSON.stringify({ parameters: draft.document.parameters, operations: draft.document.operations, components: draft.document.components }, null, 2);
+    } catch (error) { status.textContent = `Parameter edit failed: ${error.message}`; applyParameters.disabled = false; }
+  }, { signal });
+  const savedDraftId = new URLSearchParams(location.search).get('cadDraftId') || localStorage.getItem('aerolith.slmCadDraftId');
+  if (savedDraftId) {
+    localStorage.setItem('aerolith.slmCadDraftId', savedDraftId);
+    fetch(`${api}/cad/drafts/${savedDraftId}`).then((response) => response.ok ? response.json() : null).then(async (draft) => {
+      if (!draft || draft.status !== 'preview_ready' || disposed) return;
+      slmCadDraftId = draft.id; details.textContent = JSON.stringify({ parameters: draft.document.parameters, operations: draft.document.operations, components: draft.document.components, model_notes: draft.document.model_notes }, null, 2);
+      fillParameterEditors(draft.document.parameters); await showPreview(draft);
+      byId('slm-cad-step').disabled = false; byId('slm-cad-stl').disabled = false; modifyButton.disabled = false;
+      status.textContent = `Reopened saved CAD draft; ${draft.geometry.solid_count} solid(s). Engineering verification not performed.`;
+    }).catch(() => {});
+  }
 })();
