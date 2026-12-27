@@ -86,6 +86,12 @@ Create a design from explicit requirements in **New Design**. Review parsed valu
 
 The local assistant can interpret deterministic requests and explain project metadata. Natural-language mutations remain proposals until explicitly approved against their source revision. Optional Ollama output is advisory only; local SLM output is not authoritative for engineering calculations, CAD, or verification. The Studio works without a configured model.
 
+### Experimental local SLM CAD generation
+
+Studio includes an experimental **Local prompt to editable CAD** workflow backed by a staged requirements, assembly, and CAD-operation pipeline. It records model outputs and validates generated solids with the CAD kernel. This workflow is not generally reliable yet: the latest complete 20-design benchmark produced **0/15 original and 0/5 unseen geometrically correct designs**, and the newer staged live run timed out during requirements inference. A separate enclosure demonstration and approved revision passed independent STEP/OCCT checks, but that single result is not a generalization result. Do not use SLM-generated output as verified engineering without independent review.
+
+See the [SLM system-generation acceptance report](docs/slm-system-generation-acceptance-report.md), [failure and model evidence](docs/evidence/slm-system-generation/), and [prior enclosure validation evidence](docs/evidence/slm-acceptance/).
+
 ## Current API
 
 - `GET /api/v1/health`
@@ -97,6 +103,7 @@ The local assistant can interpret deterministic requests and explain project met
 - `POST /api/v1/project/interpret` returns a deterministic typed proposal by default; opt-in local model proposals pass the same schema and remain uncommitted
 - `POST /api/v1/specifications/propose` returns a versioned reviewable spur-gear or EV packaging specification
 - `POST /api/v1/project/vehicle/generate` commits reviewed EV parameters with an optimistic revision guard
+- `POST /api/v1/cad/drafts/jobs` starts an experimental staged local SLM CAD draft; a 202 response means generation started, not that geometry passed validation
 - `PATCH /api/v1/project/vehicle` regenerates and verifies supported EV geometry parameters before a revision-conditional commit
 - `GET /api/v1/vehicle/layout.pdf`, `/api/v1/vehicle/manifest.json`, `/api/v1/vehicle/bom.json` generates revision-linked vehicle artifacts
 - `POST /api/v1/learn/spur-gear/experiment` calculates uncommitted lesson inputs with the same engineering core
