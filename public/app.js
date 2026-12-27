@@ -36,6 +36,7 @@ let currentView = 'iso';
 let hoveredId = null;
 let slmCadDraftId = null;
 let slmCadPreview = null;
+let slmCadActive = false;
 
 function getExplodedOffset(id) {
   if (project?.family === 'spur_gear_pair' || project?.family === 'spur_gear') {
@@ -132,9 +133,9 @@ function handlePointerMove(event) {
       tooltip.style.top = `${Math.min(rect.height - 80, Math.max(10, event.clientY - rect.top + 14))}px`;
       const comp = project?.derived?.components?.find((c) => c.id === id) || project?.components?.find((c) => c.id === id);
       const name = comp?.name || id;
-      const dims = comp?.dimensions ? `${comp.dimensions.length_mm?.toFixed(0)} × ${comp.dimensions.width_mm?.toFixed(0)} × ${comp.dimensions.height_mm?.toFixed(0)} mm` : (comp?.pitch_diameter_mm ? `d=${comp.pitch_diameter_mm.toFixed(1)} mm, z=${comp.teeth}` : (comp?.role ? comp.role : ''));
-      const parent = comp?.parent_id ? ` · Parent: ${comp.parent_id}` : '';
-      tooltip.textContent = `${name} [${id}]${parent}${dims ? `\n${dims}` : ''}\nClick to pin · Double-click to focus`;
+      const dims = comp?.dimensions ? `${comp.dimensions.length_mm?.toFixed(0)} ?? ${comp.dimensions.width_mm?.toFixed(0)} ?? ${comp.dimensions.height_mm?.toFixed(0)} mm` : (comp?.pitch_diameter_mm ? `d=${comp.pitch_diameter_mm.toFixed(1)} mm, z=${comp.teeth}` : (comp?.role ? comp.role : ''));
+      const parent = comp?.parent_id ? ` ?? Parent: ${comp.parent_id}` : '';
+      tooltip.textContent = `${name} [${id}]${parent}${dims ? `\n${dims}` : ''}\nClick to pin ?? Double-click to focus`;
     }
   } else {
     if (hoveredId && meshes[hoveredId] && hoveredId !== selectedId) {
@@ -393,7 +394,7 @@ function renderComponentEditor(componentId) {
   const req = project.requirements;
 
   if (title) title.textContent = `${comp.name} parameter editor`;
-  if (subtitle) subtitle.textContent = `${componentId.toUpperCase()} · ${isPinion ? 'DRIVER' : 'DRIVEN'} · REVISION ${project.revision}`;
+  if (subtitle) subtitle.textContent = `${componentId.toUpperCase()} ?? ${isPinion ? 'DRIVER' : 'DRIVEN'} ?? REVISION ${project.revision}`;
 
   container.replaceChildren();
 
@@ -411,7 +412,7 @@ function renderComponentEditor(componentId) {
 
   // Tooth count
   const teethLabel = document.createElement('label');
-  teethLabel.textContent = isPinion ? 'Pinion teeth (z₁)' : 'Driven gear teeth (z₂)';
+  teethLabel.textContent = isPinion ? 'Pinion teeth (z???)' : 'Driven gear teeth (z???)';
   const teethInput = document.createElement('input');
   teethInput.id = 'comp-edit-teeth';
   teethInput.type = 'number';
@@ -453,7 +454,7 @@ function renderComponentEditor(componentId) {
 
   // Pressure angle
   const paLabel = document.createElement('label');
-  paLabel.innerHTML = 'Pressure angle (α) <span class="unit">deg</span>';
+  paLabel.innerHTML = 'Pressure angle (??) <span class="unit">deg</span>';
   const paInput = document.createElement('input');
   paInput.id = 'comp-edit-pa';
   paInput.type = 'number';
@@ -493,11 +494,11 @@ function renderComponentEditor(componentId) {
   const sigma_b = compDerived.bending_stress_MPa ? `${compDerived.bending_stress_MPa.toFixed(1)} MPa` : 'N/A';
   const lewis_y = compDerived.lewis_form_factor ? compDerived.lewis_form_factor.toFixed(4) : 'N/A';
   derivedBlock.innerHTML = `<strong>Derived Component Geometry (R${project.revision})</strong><br/>
-• Pitch diameter d_p: ${d_p} mm<br/>
-• Tip diameter d_a: ${d_a} mm<br/>
-• Root diameter d_f: ${d_f} mm<br/>
-• Base diameter d_b: ${d_b} mm<br/>
-• Lewis bending stress σ_b: ${sigma_b} (Y = ${lewis_y})`;
+??? Pitch diameter d_p: ${d_p} mm<br/>
+??? Tip diameter d_a: ${d_a} mm<br/>
+??? Root diameter d_f: ${d_f} mm<br/>
+??? Base diameter d_b: ${d_b} mm<br/>
+??? Lewis bending stress ??_b: ${sigma_b} (Y = ${lewis_y})`;
   container.append(derivedBlock);
 
   // Action buttons
@@ -514,7 +515,7 @@ function renderComponentEditor(componentId) {
   applyBtn.id = 'btn-apply-component-edit';
   applyBtn.type = 'button';
   applyBtn.className = 'primary';
-  applyBtn.textContent = 'Accept modification ↗';
+  applyBtn.textContent = 'Accept modification ???';
   applyBtn.disabled = true;
   applyBtn.onclick = () => runComponentApply(componentId);
 
@@ -570,12 +571,12 @@ function renderMechanicalComponentEditor(container, title, subtitle, componentId
   const fields = mechanicalComponentFields[componentId];
   if (!component || !fields) {
     if (title) title.textContent = 'Component parameter editor';
-    if (subtitle) subtitle.textContent = `${String(componentId).toUpperCase()} · INSPECTION ONLY`;
+    if (subtitle) subtitle.textContent = `${String(componentId).toUpperCase()} ?? INSPECTION ONLY`;
     container.replaceChildren(textElement('p', 'This component is identified and selectable, but has no supported editable source parameters.', 'assembly-evidence'));
     return;
   }
   if (title) title.textContent = `${component.name} parameter editor`;
-  if (subtitle) subtitle.textContent = `${componentId.toUpperCase()} · REVISION ${project.revision}`;
+  if (subtitle) subtitle.textContent = `${componentId.toUpperCase()} ?? REVISION ${project.revision}`;
   container.replaceChildren();
   const badge = textElement('div', 'STATUS: DRAFT (EDITING)', 'lifecycle-badge lifecycle-draft');
   badge.id = 'component-lifecycle-badge';
@@ -586,7 +587,7 @@ function renderMechanicalComponentEditor(container, title, subtitle, componentId
   for (const name of fields) {
     const [minimum, maximum, step] = mechanicalFieldBounds[name];
     const label = document.createElement('label');
-    label.textContent = `${name.replaceAll('_', ' ')}${name.endsWith('_Nm') ? ' (N·m)' : ' (mm)'}`;
+    label.textContent = `${name.replaceAll('_', ' ')}${name.endsWith('_Nm') ? ' (N??m)' : ' (mm)'}`;
     const input = document.createElement('input');
     input.type = 'number';
     input.min = String(minimum);
@@ -666,8 +667,8 @@ async function runComponentPreview(componentId) {
   }
 
   validatingPreview = true;
-  previewContainer.replaceChildren(textElement('p', 'Calculating change impact and validating engineering constraints…'));
-  if (badge) { badge.className = 'lifecycle-badge lifecycle-draft'; badge.textContent = 'STATUS: VALIDATING…'; }
+  previewContainer.replaceChildren(textElement('p', 'Calculating change impact and validating engineering constraints???'));
+  if (badge) { badge.className = 'lifecycle-badge lifecycle-draft'; badge.textContent = 'STATUS: VALIDATING???'; }
 
   try {
     const res = await request('/project/component-edit/preview', {
@@ -732,7 +733,7 @@ async function runComponentPreview(componentId) {
       previewContainer.append(heading);
       for (const item of res.dependent_interface_diagnostics) {
         const state = String(item.state || 'UNKNOWN').toLowerCase();
-        previewContainer.append(textElement('p', `${item.component_id} · ${item.interface}: ${item.state}. Bore ${item.bore_diameter_mm} mm; required ${item.required_minimum_mm} mm. ${item.reference}`, `assembly-evidence status ${state}`));
+        previewContainer.append(textElement('p', `${item.component_id} ?? ${item.interface}: ${item.state}. Bore ${item.bore_diameter_mm} mm; required ${item.required_minimum_mm} mm. ${item.reference}`, `assembly-evidence status ${state}`));
       }
       if (Array.isArray(res.regeneration_on_approval)) {
         previewContainer.append(textElement('p', `On approval: ${res.regeneration_on_approval.join(', ')}.`, 'assembly-evidence'));
@@ -753,7 +754,7 @@ async function runComponentPreview(componentId) {
       staleP.style.marginTop = '6px';
       staleP.style.fontSize = '12px';
       staleP.style.color = '#805714';
-      staleP.innerHTML = `<strong>Artifact Staleness:</strong> Committing will mark ${res.stale_artifacts.length} existing artifact(s) stale (${res.stale_artifacts.slice(0, 3).join(', ')}${res.stale_artifacts.length > 3 ? '…' : ''}). Fresh exports will be generated on request for R${res.target_revision}.`;
+      staleP.innerHTML = `<strong>Artifact Staleness:</strong> Committing will mark ${res.stale_artifacts.length} existing artifact(s) stale (${res.stale_artifacts.slice(0, 3).join(', ')}${res.stale_artifacts.length > 3 ? '???' : ''}). Fresh exports will be generated on request for R${res.target_revision}.`;
       previewContainer.append(staleP);
     }
 
@@ -776,9 +777,9 @@ async function runComponentApply(componentId) {
   const applyBtn = byId('btn-apply-component-edit');
 
   if (applyBtn) applyBtn.disabled = true;
-  if (badge) { badge.className = 'lifecycle-badge lifecycle-draft'; badge.textContent = 'STATUS: ACCEPTED (COMMITTING…)'; }
-  setGeometryStatus('loading', `COMPONENT EDIT IN PROGRESS · REGENERATING CAD FOR REVISION ${previousRevision + 1}`);
-  setLoading(`Regenerating CAD assembly and recalculating engineering quantities for Revision ${previousRevision + 1}…`);
+  if (badge) { badge.className = 'lifecycle-badge lifecycle-draft'; badge.textContent = 'STATUS: ACCEPTED (COMMITTING???)'; }
+  setGeometryStatus('loading', `COMPONENT EDIT IN PROGRESS ?? REGENERATING CAD FOR REVISION ${previousRevision + 1}`);
+  setLoading(`Regenerating CAD assembly and recalculating engineering quantities for Revision ${previousRevision + 1}???`);
 
   try {
     const params = {};
@@ -816,10 +817,10 @@ async function runComponentApply(componentId) {
       successBox.style.border = '1px solid #bce1f0';
       successBox.style.borderRadius = '3px';
       successBox.innerHTML = `<strong>Revision ${result.revision} committed!</strong><br/>
-• Component: <code>${summary.component_id}</code> updated.<br/>
-• Regenerated CAD components: ${summary.regenerated_components.join(', ')}.<br/>
-• Prior artifacts (${summary.stale_artifacts.length}) marked stale.<br/>
-• Use export links to generate current R${result.revision} drawings, BOM, and CAD models.`;
+??? Component: <code>${summary.component_id}</code> updated.<br/>
+??? Regenerated CAD components: ${summary.regenerated_components.join(', ')}.<br/>
+??? Prior artifacts (${summary.stale_artifacts.length}) marked stale.<br/>
+??? Use export links to generate current R${result.revision} drawings, BOM, and CAD models.`;
       previewContainer.append(successBox);
     }
 
@@ -847,16 +848,16 @@ function renderAssemblyInspector() {
     return;
   }
   const sameRevision = model.revision === project.revision && model.geometry_revision === project.revision;
-  panel.append(textElement('p', `${model.assembly_id} · ${model.family_id} · ${model.overall_state} · design R${model.revision} / geometry R${model.geometry_revision}${sameRevision ? '' : ' · STALE EVIDENCE'}`, sameRevision ? 'assembly-evidence' : 'error'));
+  panel.append(textElement('p', `${model.assembly_id} ?? ${model.family_id} ?? ${model.overall_state} ?? design R${model.revision} / geometry R${model.geometry_revision}${sameRevision ? '' : ' ?? STALE EVIDENCE'}`, sameRevision ? 'assembly-evidence' : 'error'));
   const selected = model.components.find((component) => component.id === selectedId);
   if (selected) {
-    panel.append(textElement('strong', `${selected.id} · parent ${selected.parent_id}`));
-    panel.append(textElement('p', `Placement: ${JSON.stringify(selected.placement)} · bounds: ${selected.bounds_mm.join(' × ')} mm · valid solid: ${selected.geometry_valid} · volume: ${selected.volume_mm3.toPrecision(5)} mm³`));
+    panel.append(textElement('strong', `${selected.id} ?? parent ${selected.parent_id}`));
+    panel.append(textElement('p', `Placement: ${JSON.stringify(selected.placement)} ?? bounds: ${selected.bounds_mm.join(' ?? ')} mm ?? valid solid: ${selected.geometry_valid} ?? volume: ${selected.volume_mm3.toPrecision(5)} mm??`));
     panel.append(textElement('p', `Canonical parameter dependencies: ${selected.parameter_refs.join(', ') || 'none'}`, 'assembly-evidence'));
     if (project?.family === 'spur_gear_pair' && project?.derived?.components) {
       const compData = project.derived.components.find((c) => c.id === selected.id);
       if (compData) {
-        panel.append(textElement('p', `Parametric: ${compData.teeth} teeth · Pitch d_p = ${compData.pitch_diameter_mm.toFixed(2)} mm · Tip d_a = ${compData.outer_diameter_mm.toFixed(2)} mm · Root d_f = ${compData.root_diameter_mm.toFixed(2)} mm · Lewis \u03c3_b = ${compData.bending_stress_MPa ? compData.bending_stress_MPa.toFixed(1) + ' MPa' : 'N/A'}`));
+        panel.append(textElement('p', `Parametric: ${compData.teeth} teeth ?? Pitch d_p = ${compData.pitch_diameter_mm.toFixed(2)} mm ?? Tip d_a = ${compData.outer_diameter_mm.toFixed(2)} mm ?? Root d_f = ${compData.root_diameter_mm.toFixed(2)} mm ?? Lewis \u03c3_b = ${compData.bending_stress_MPa ? compData.bending_stress_MPa.toFixed(1) + ' MPa' : 'N/A'}`));
       }
     }
   } else if (selectedId) {
@@ -867,18 +868,18 @@ function renderAssemblyInspector() {
   const relationships = model.relationships.filter((item) => !selected || item.component_ids.includes(selected.id));
   panel.append(textElement('strong', 'Relationships'));
   const relationList = document.createElement('ul');
-  for (const relationship of relationships) relationList.append(textElement('li', `${relationship.id} · ${relationship.verification_state} · ${relationship.description}`));
+  for (const relationship of relationships) relationList.append(textElement('li', `${relationship.id} ?? ${relationship.verification_state} ?? ${relationship.description}`));
   if (!relationships.length) relationList.append(textElement('li', 'No relationship references this component.'));
   panel.append(relationList);
   const checks = model.checks.filter((item) => !selected || item.component_ids.includes(selected.id));
   panel.append(textElement('strong', 'Evidence checks'));
   const checkList = document.createElement('ul');
   for (const check of checks) {
-    const expected = Object.keys(check.expected || {}).length ? ` · expected ${JSON.stringify(check.expected)}` : '';
-    const observed = Object.keys(check.observed || {}).length ? ` · observed ${JSON.stringify(check.observed)}` : '';
-    const evidence = check.evidence?.length ? ` · ${check.evidence.join(' ')}` : '';
-    const limitations = check.limitations?.length ? ` · Limits: ${check.limitations.join(' ')}` : '';
-    checkList.append(textElement('li', `${check.id} · ${check.state} · R${check.revision}/G${check.geometry_revision} · ${check.rule}${expected}${observed}${evidence}${limitations}`));
+    const expected = Object.keys(check.expected || {}).length ? ` ?? expected ${JSON.stringify(check.expected)}` : '';
+    const observed = Object.keys(check.observed || {}).length ? ` ?? observed ${JSON.stringify(check.observed)}` : '';
+    const evidence = check.evidence?.length ? ` ?? ${check.evidence.join(' ')}` : '';
+    const limitations = check.limitations?.length ? ` ?? Limits: ${check.limitations.join(' ')}` : '';
+    checkList.append(textElement('li', `${check.id} ?? ${check.state} ?? R${check.revision}/G${check.geometry_revision} ?? ${check.rule}${expected}${observed}${evidence}${limitations}`));
   }
   panel.append(checkList);
 }
@@ -912,7 +913,7 @@ async function refreshAfterStaleGeometry(sequence) {
 }
 
 async function build() {
-  if (!project || !scene) return;
+  if (!project || !scene || slmCadActive) return;
   const revision = project.revision;
   const sequence = ++buildSequence;
   geometryAbortController?.abort();
@@ -922,7 +923,7 @@ async function build() {
   let refreshingStale = false;
   required('geometry-rev').textContent = `LOADING COMMITTED REVISION ${revision}`;
   setGeometryStatus('loading', 'LOADING GEOMETRY');
-  setLoading(`Loading CAD geometry for committed revision ${revision}…`);
+  setLoading(`Loading CAD geometry for committed revision ${revision}???`);
   const errors = [];
   const outcomes = await loadComponentSet(parts, revision, {
     api,
@@ -976,10 +977,10 @@ async function build() {
   if (errors.length) {
     const summary = loaded ? `${loaded} of ${parts.length} component meshes loaded; see component details.` : 'No component geometry loaded; see component details.';
     setLoading(summary, true);
-    setGeometryStatus('error', `${loaded}/${parts.length} COMPONENT MESHES · ERROR`);
+    setGeometryStatus('error', `${loaded}/${parts.length} COMPONENT MESHES ?? ERROR`);
   } else {
     setLoading('');
-    setGeometryStatus('ready', `${loaded} COMPONENT MESHES · REVISION ${revision}`);
+    setGeometryStatus('ready', `${loaded} COMPONENT MESHES ?? REVISION ${revision}`);
   }
   required('geometry-rev').textContent = `COMMITTED REVISION ${revision}`;
   fitView();
@@ -1032,7 +1033,7 @@ function renderVehicleEditor() {
     input.id=`ev-edit-${name}`;input.name=name;input.type='number';input.min=String(definition.min_exclusive);input.max=String(definition.max);input.step=String(definition.step);input.value=String(definition.value);input.dataset.original=String(definition.value);
     input.disabled=applying;
     label.append(input);
-    const source=textElement('small',`${definition.source} · >${definition.min_exclusive} and ≤${definition.max} ${definition.unit} · updates ${definition.dependencies.join(', ')}`);
+    const source=textElement('small',`${definition.source} ?? >${definition.min_exclusive} and ???${definition.max} ${definition.unit} ?? updates ${definition.dependencies.join(', ')}`);
     label.append(source);
     fields.append(label);
   }
@@ -1062,8 +1063,8 @@ async function applyVehicleEdits() {
   const previousRevision=project.revision;
   const button=required('vehicle-apply');button.disabled=true;
   for (const input of inputs) input.disabled=true;
-  required('vehicle-edit-status').textContent=`Regenerating and validating CAD from revision ${previousRevision}…`;
-  setGeometryStatus('loading',`EV EDIT IN PROGRESS · SHOWING REVISION ${previousRevision}`);
+  required('vehicle-edit-status').textContent=`Regenerating and validating CAD from revision ${previousRevision}???`;
+  setGeometryStatus('loading',`EV EDIT IN PROGRESS ?? SHOWING REVISION ${previousRevision}`);
   try {
     const result=await request('/project/vehicle',{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({...changes,expected_revision:previousRevision})});
     if (disposed) return;
@@ -1162,22 +1163,22 @@ function updateSpecificationCommitState() {
     }
     const evidenceNode = input.parentElement.querySelector('.spec-evidence');
     if (evidenceNode) evidenceNode.textContent = unchanged && parameter.evidence
-      ? `Evidence: “${parameter.evidence}”${parameter.source_span ? ` · prompt characters ${parameter.source_span.start}–${parameter.source_span.end}` : ''}`
+      ? `Evidence: ???${parameter.evidence}???${parameter.source_span ? ` ?? prompt characters ${parameter.source_span.start}???${parameter.source_span.end}` : ''}`
       : unchanged ? '' : 'Original prompt evidence cleared; this value was edited during review.';
     meta.textContent = unchanged
-      ? `${parameter.source.toUpperCase()} · ${parameter.status}`
-      : input.value ? 'USER EDITED · REVIEW REQUIRED' : 'MISSING · REQUIRED';
+      ? `${parameter.source.toUpperCase()} ?? ${parameter.status}`
+      : input.value ? 'USER EDITED ?? REVIEW REQUIRED' : 'MISSING ?? REQUIRED';
   }
   if (activeSpecification.intent === 'SUPPORTED_SPUR_GEAR_PAIR') {
     const pinion = Number(byId('spec-pinion_teeth')?.value);
     const gear = Number(byId('spec-gear_teeth')?.value);
     const ratio = byId('spec-gear_ratio');
     if (ratio && Number.isInteger(pinion) && Number.isInteger(gear) && pinion > 0 && gear > 0) {
-      ratio.textContent = `${(gear / pinion).toFixed(4)} ratio · derived from reviewed tooth counts`;
+      ratio.textContent = `${(gear / pinion).toFixed(4)} ratio ?? derived from reviewed tooth counts`;
     } else if (ratio) ratio.textContent = 'Not available until both tooth counts are supplied';
     for (const connection of activeSpecification.connections) {
       const relation = byId(`spec-connection-${connection.id}`);
-      if (relation) relation.textContent = `${connection.source_component} → ${connection.target_component} · ${connection.relationship} · ${Number.isInteger(pinion) && Number.isInteger(gear) && pinion > 0 && gear > 0 ? 'PROPOSED' : 'NEEDS_INPUT'} · refs: ${connection.parameter_refs.join(', ')}`;
+      if (relation) relation.textContent = `${connection.source_component} ??? ${connection.target_component} ?? ${connection.relationship} ?? ${Number.isInteger(pinion) && Number.isInteger(gear) && pinion > 0 && gear > 0 ? 'PROPOSED' : 'NEEDS_INPUT'} ?? refs: ${connection.parameter_refs.join(', ')}`;
     }
   }
   const button = byId('specification-commit');
@@ -1190,7 +1191,7 @@ function updateSpecificationCommitState() {
     && !specificationCommitted;
   button.disabled = !ready;
   readiness.textContent = ready
-    ? `${activeSpecification.completion_scope === 'PARTIAL_WITH_UNSUPPORTED_REQUESTS' ? 'Supported geometry only; unsupported requirements remain unresolved. ' : ''}Complete proposal · based on project revision ${specificationRevision}. Review the values, then commit explicitly.`
+    ? `${activeSpecification.completion_scope === 'PARTIAL_WITH_UNSUPPORTED_REQUESTS' ? 'Supported geometry only; unsupported requirements remain unresolved. ' : ''}Complete proposal ?? based on project revision ${specificationRevision}. Review the values, then commit explicitly.`
     : !['SUPPORTED_SPUR_GEAR_PAIR','SUPPORTED_ELECTRIC_VEHICLE'].includes(activeSpecification.intent)
       ? 'No supported design can be generated from this request.'
       : activeSpecification.conflicts.length
@@ -1206,10 +1207,10 @@ function renderSpecification(specification) {
   panel.replaceChildren();
   panel.hidden = false;
   panel.append(textElement('h3', 'Reviewable system specification'));
-  panel.append(textElement('p', `Schema ${specification.schema_version} · ${specification.provider} · uncommitted proposal`, 'specification-meta'));
+  panel.append(textElement('p', `Schema ${specification.schema_version} ?? ${specification.provider} ?? uncommitted proposal`, 'specification-meta'));
   panel.append(textElement('p', ['SUPPORTED_SPUR_GEAR_PAIR','SUPPORTED_ELECTRIC_VEHICLE'].includes(specification.intent)
-    ? `Supported family: ${specification.family_id} · schema ${specification.family_schema_version}`
-    : `${specification.system_name} · ${specification.generation_status}`, 'specification-family'));
+    ? `Supported family: ${specification.family_id} ?? schema ${specification.family_schema_version}`
+    : `${specification.system_name} ?? ${specification.generation_status}`, 'specification-family'));
 
   const parameterList = document.createElement('div');
   parameterList.className = 'specification-parameters';
@@ -1224,12 +1225,12 @@ function renderSpecification(specification) {
     row.className = `specification-parameter${parameter.status === 'INVALID' ? ' spec-invalid' : ''}`;
     const header = document.createElement('div');
     header.style.cssText = 'display: flex; align-items: center; justify-content: space-between;';
-    const labelSpan = textElement('span', `${parameter.meaning} · ${parameter.unit}`);
+    const labelSpan = textElement('span', `${parameter.meaning} ?? ${parameter.unit}`);
     const sourceClass = (parameter.status === 'CONTRADICTION' ? 'contradiction' : parameter.status === 'INVALID' ? 'invalid' : parameter.source === 'user-provided' ? 'explicit' : parameter.source === 'derived' ? 'derived' : parameter.source === 'assumed' ? 'assumed' : 'missing').toLowerCase();
     const pill = textElement('span', sourceClass.toUpperCase(), `grounding-pill ${sourceClass}`);
     header.append(labelSpan, pill);
     row.append(header);
-    row.append(textElement('small', `${parameter.source.toUpperCase()} · ${parameter.status}`));
+    row.append(textElement('small', `${parameter.source.toUpperCase()} ?? ${parameter.status}`));
     if (definition && parameter.unit) {
       const input = document.createElement('input');
       input.id = `spec-${parameter.name}`;
@@ -1238,7 +1239,7 @@ function renderSpecification(specification) {
       if (definition.max !== undefined) input.max = String(definition.max);
       input.step = String(definition.step);
       input.value = parameter.value === null ? '' : String(parameter.value);
-      input.placeholder = 'Required · not inferred';
+      input.placeholder = 'Required ?? not inferred';
       input.setAttribute('aria-label', `${parameter.meaning} in ${parameter.unit}`);
       input.addEventListener('input', updateSpecificationCommitState);
       row.append(input);
@@ -1248,7 +1249,7 @@ function renderSpecification(specification) {
       row.append(output);
     }
     if (parameter.evidence || definition) {
-      const evidence = textElement('small', parameter.evidence ? `Evidence: “${parameter.evidence}”${parameter.source_span ? ` · prompt characters ${parameter.source_span.start}–${parameter.source_span.end}` : ''}` : '', 'spec-evidence');
+      const evidence = textElement('small', parameter.evidence ? `Evidence: ???${parameter.evidence}???${parameter.source_span ? ` ?? prompt characters ${parameter.source_span.start}???${parameter.source_span.end}` : ''}` : '', 'spec-evidence');
       row.append(evidence);
     }
     if (parameter.derivation) {
@@ -1273,11 +1274,11 @@ function renderSpecification(specification) {
     panel.append(textElement('h4', 'Proposed component structure'));
     const components = document.createElement('ul');
     for (const component of specification.components) {
-      components.append(textElement('li', `${component.name} (${component.id}) · ${component.kind} · ${component.role} · parent: ${component.parent_id || 'none'} · parameters: ${component.parameter_refs.join(', ') || 'not assigned'} · ${component.status}${component.generator_available ? '' : ' · no geometry generator'}`));
+      components.append(textElement('li', `${component.name} (${component.id}) ?? ${component.kind} ?? ${component.role} ?? parent: ${component.parent_id || 'none'} ?? parameters: ${component.parameter_refs.join(', ') || 'not assigned'} ?? ${component.status}${component.generator_available ? '' : ' ?? no geometry generator'}`));
     }
     panel.append(components);
     for (const connection of specification.connections) {
-      const relation = textElement('p', `${connection.source_component} → ${connection.target_component} · ${connection.relationship} · ${connection.status} · refs: ${connection.parameter_refs.join(', ')}`);
+      const relation = textElement('p', `${connection.source_component} ??? ${connection.target_component} ?? ${connection.relationship} ?? ${connection.status} ?? refs: ${connection.parameter_refs.join(', ')}`);
       relation.id = `spec-connection-${connection.id}`;
       panel.append(relation);
     }
@@ -1323,7 +1324,7 @@ async function interpretSpecification() {
   }
   button.disabled = true;
   const sequence = ++specificationRequestSequence;
-  status.textContent = 'Interpreting locally with deterministic patterns…';
+  status.textContent = 'Interpreting locally with deterministic patterns???';
   try {
     const specification = await request('/specifications/propose', {
       method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }),
@@ -1450,10 +1451,10 @@ function fill() {
   const requirementInput = byId('request-text');
   if (requirementInput) {
     requirementInput.placeholder = project.family === 'electric_vehicle'
-      ? 'Describe an electric vehicle package with seating capacity, overall length and width, and target range…'
+      ? 'Describe an electric vehicle package with seating capacity, overall length and width, and target range???'
       : project.family === 'mechanical_assembly'
-        ? 'Describe a shaft and pillow-block assembly with shaft diameter and length, baseplate size, torque, radial load and speed…'
-        : 'Describe an external spur gear pair with tooth counts, module, face width, input torque and speed…';
+        ? 'Describe a shaft and pillow-block assembly with shaft diameter and length, baseplate size, torque, radial load and speed???'
+        : 'Describe an external spur gear pair with tooth counts, module, face width, input torque and speed???';
   }
   const errEl = byId('error');
   if (errEl) errEl.textContent = '';
@@ -1508,7 +1509,7 @@ function fill() {
         select.type = 'button';
         select.dataset.id = component.id;
         select.setAttribute('aria-pressed', String(selectedId === component.id));
-        const meta = textElement('small', `${component.family} · ${component.dimensions.length_mm.toFixed(0)} × ${component.dimensions.width_mm.toFixed(0)} × ${component.dimensions.height_mm.toFixed(0)} mm · ${component.status}${component.parameter_refs?.length ? ` · inputs: ${component.parameter_refs.join(', ')}` : ''}`);
+        const meta = textElement('small', `${component.family} ?? ${component.dimensions.length_mm.toFixed(0)} ?? ${component.dimensions.width_mm.toFixed(0)} ?? ${component.dimensions.height_mm.toFixed(0)} mm ?? ${component.status}${component.parameter_refs?.length ? ` ?? inputs: ${component.parameter_refs.join(', ')}` : ''}`);
         select.append(meta);
         const isolate = textElement('button', 'Isolate', 'isolate-btn');
         isolate.type = 'button';
@@ -1537,7 +1538,7 @@ function fill() {
         select.type = 'button';
         select.dataset.id = component.id;
         select.setAttribute('aria-pressed', String(selectedId === component.id));
-        const meta = textElement('small', `${component.family} · ${component.status}${component.parameter_refs?.length ? ` · inputs: ${component.parameter_refs.join(', ')}` : ''}`);
+        const meta = textElement('small', `${component.family} ?? ${component.status}${component.parameter_refs?.length ? ` ?? inputs: ${component.parameter_refs.join(', ')}` : ''}`);
         select.append(meta);
         const isolate = textElement('button', 'Isolate', 'isolate-btn');
         isolate.type = 'button';
@@ -1554,9 +1555,9 @@ function fill() {
     }
     for (const id of ['pinion','gear','module','pressure-angle','width','torque','speed','apply']) { const el=byId(id); if (el) {el.hidden=true;if(el.tagName==='INPUT') el.parentElement.hidden=true;} }
     required('intro-title').textContent='Concept EV';
-    required('family-label').textContent='ELECTRIC VEHICLE · SCHEMA 1.0';
+    required('family-label').textContent='ELECTRIC VEHICLE ?? SCHEMA 1.0';
     required('stage-title').textContent='CONCEPT EV ASSEMBLY';
-    required('gear-label').textContent=`${p.occupant_capacity} occupants · ${p.overall_length_mm.value} × ${p.overall_width_mm.value} mm`;
+    required('gear-label').textContent=`${p.occupant_capacity} occupants ?? ${p.overall_length_mm.value} ?? ${p.overall_width_mm.value} mm`;
     required('geometry-note').textContent='Conceptual packaging envelopes in millimetres. No structural, crash, safety, range, or manufacturing validation.';
     required('ratio').textContent=`${p.target_range_km.value} km target`;
     required('center').textContent=`Wheelbase ${p.wheelbase_mm.value.toFixed(0)} mm`;
@@ -1572,7 +1573,7 @@ function fill() {
     for (const [name,item] of Object.entries(project.verification||{})) {
       const row=document.createElement('p');
       row.append(textElement('span','',`status ${String(item.state).toLowerCase()}`));
-      row.append(textElement('span',`${name.replaceAll('_',' ')} · ${item.summary}`));
+      row.append(textElement('span',`${name.replaceAll('_',' ')} ?? ${item.summary}`));
       row.append(textElement('b',item.state));
       if (item.evidence?.length) row.title=item.evidence.join(' ');
       checks.append(row);
@@ -1598,7 +1599,7 @@ function fill() {
     restoreBtn.type = 'button';
     restoreBtn.style.cssText = 'margin-top: 2px; font-size: 12px; margin-bottom: 6px;';
     components.append(restoreBtn);
-    for (const component of [...(project.components || []), ...(project.accessories || []).map((item) => ({ id: item.id, name: `${item.type.replaceAll('_', ' ')} · local catalog part`, role: 'Engineering status UNKNOWN · not mated' }))]) {
+    for (const component of [...(project.components || []), ...(project.accessories || []).map((item) => ({ id: item.id, name: `${item.type.replaceAll('_', ' ')} ?? local catalog part`, role: 'Engineering status UNKNOWN ?? not mated' }))]) {
       const row = document.createElement('div');
       row.className = 'component';
       row.dataset.id = component.id;
@@ -1664,7 +1665,7 @@ function fill() {
     const closureBox = document.createElement('section');
     closureBox.className = 'catalog-insert';
     closureBox.append(textElement('b', 'Relationships and dependent shaft edit'));
-    const relationButton = textElement('button', 'Add shaft ↔ coupling coaxial check', 'text-button');
+    const relationButton = textElement('button', 'Add shaft ??? coupling coaxial check', 'text-button');
     relationButton.type = 'button';
     const previewDiameter = document.createElement('input');
     previewDiameter.type = 'number'; previewDiameter.min = '8'; previewDiameter.max = '120'; previewDiameter.step = '0.1';
@@ -1673,13 +1674,13 @@ function fill() {
     const previewButton = textElement('button', 'Preview dependent edit', 'text-button'); previewButton.type = 'button';
     const approveButton = textElement('button', 'Approve and apply preview', 'text-button'); approveButton.type = 'button'; approveButton.disabled = true;
     const closureStatus = textElement('p', '', 'catalog-status'); closureStatus.setAttribute('role', 'status');
-    const relationStatus = textElement('p', 'Loading saved relationship diagnostics…', 'catalog-status');
+    const relationStatus = textElement('p', 'Loading saved relationship diagnostics???', 'catalog-status');
     let closurePreview = null;
     const refreshRelationships = async () => {
       try {
         const report = await requestJson('/project/relationships', { signal });
         relationStatus.textContent = report.relationships.length
-          ? report.relationships.map((item) => `${item.components.join(' ↔ ')} · ${item.kind} · ${item.state}: ${item.reason}`).join(' | ')
+          ? report.relationships.map((item) => `${item.components.join(' ??? ')} ?? ${item.kind} ?? ${item.state}: ${item.reason}`).join(' | ')
           : 'No persistent relationships are stored. Declared datum references are required for a relationship claim.';
       } catch (error) { relationStatus.textContent = error instanceof Error ? error.message : String(error); }
     };
@@ -1726,12 +1727,12 @@ function fill() {
     ktInput.type = 'number'; ktInput.min = '1'; ktInput.max = '10'; ktInput.step = '0.1'; ktInput.value = '1';
     ktInput.setAttribute('aria-label', 'Shaft stress concentration factor Kt');
     const ktButton = textElement('button', 'Recalculate shaft stress', 'text-button'); ktButton.type = 'button';
-    const shaftCalcDetails = textElement('p', 'Loading combined shaft calculation…', 'catalog-status');
-    const keyDetails = textElement('p', 'Loading key shear and bearing calculation…', 'catalog-status');
+    const shaftCalcDetails = textElement('p', 'Loading combined shaft calculation???', 'catalog-status');
+    const keyDetails = textElement('p', 'Loading key shear and bearing calculation???', 'catalog-status');
     const refreshShaftCalc = async () => {
       try {
         const result = await requestJson(`/project/calculations/combined-shaft?stress_concentration_factor=${encodeURIComponent(ktInput.value)}`, { signal });
-        shaftCalcDetails.textContent = `Combined shaft ${result.status} · Kt ${result.inputs.stress_concentration_factor} · bending ${Number(result.values.bending_stress_MPa).toFixed(2)} MPa · torsion ${Number(result.values.torsional_shear_MPa).toFixed(2)} MPa · von Mises ${Number(result.values.von_mises_MPa).toFixed(2)} MPa. ${result.assumptions.join('; ')}. Material source: ${result.material?.source || 'missing'} · yield-property confidence: ${result.material?.confidence || 'missing'}.`;
+        shaftCalcDetails.textContent = `Combined shaft ${result.status} ?? Kt ${result.inputs.stress_concentration_factor} ?? bending ${Number(result.values.bending_stress_MPa).toFixed(2)} MPa ?? torsion ${Number(result.values.torsional_shear_MPa).toFixed(2)} MPa ?? von Mises ${Number(result.values.von_mises_MPa).toFixed(2)} MPa. ${result.assumptions.join('; ')}. Material source: ${result.material?.source || 'missing'} ?? yield-property confidence: ${result.material?.confidence || 'missing'}.`;
       } catch (error) { shaftCalcDetails.textContent = error instanceof Error ? error.message : String(error); }
     };
     ktButton.addEventListener('click', () => { void refreshShaftCalc(); });
@@ -1743,35 +1744,35 @@ function fill() {
     void requestJson('/project/calculations/key-stress', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ torque_Nm: requirements.transmitted_torque_Nm, shaft_diameter_mm: requirements.shaft_diameter_mm,
         key_width_mm: keyWidth, key_height_mm: keyHeight, engagement_length_mm: keyLength, material_id: project.material_id }), signal })
-      .then((result) => { keyDetails.textContent = `Parallel key ${result.status} · shear ${Number(result.values.key_shear_MPa).toFixed(2)} MPa · bearing ${Number(result.values.key_bearing_MPa).toFixed(2)} MPa. ${result.assumptions.join('; ')}. Material source: ${result.material?.source || 'missing'} · allowable confidence: ${result.material?.confidence?.shear_yield_MPa || 'missing'}.`; })
+      .then((result) => { keyDetails.textContent = `Parallel key ${result.status} ?? shear ${Number(result.values.key_shear_MPa).toFixed(2)} MPa ?? bearing ${Number(result.values.key_bearing_MPa).toFixed(2)} MPa. ${result.assumptions.join('; ')}. Material source: ${result.material?.source || 'missing'} ?? allowable confidence: ${result.material?.confidence?.shear_yield_MPa || 'missing'}.`; })
       .catch((error) => { keyDetails.textContent = error instanceof Error ? error.message : String(error); });
     required('intro-title').textContent = 'Mechanical shaft assembly';
-    required('family-label').textContent = 'MECHANICAL ASSEMBLY · SCHEMA 1.0';
+    required('family-label').textContent = 'MECHANICAL ASSEMBLY ?? SCHEMA 1.0';
     required('stage-title').textContent = 'MECHANICAL ASSEMBLY VIEW';
-    required('gear-label').textContent = `SHAFT Ø${Number(requirements.shaft_diameter_mm).toFixed(0)} mm · ${Number(requirements.transmitted_torque_Nm).toFixed(0)} N·m`;
-    required('geometry-note').textContent = 'PARAMETRIC OCCT SOLIDS · mm';
+    required('gear-label').textContent = `SHAFT ??${Number(requirements.shaft_diameter_mm).toFixed(0)} mm ?? ${Number(requirements.transmitted_torque_Nm).toFixed(0)} N??m`;
+    required('geometry-note').textContent = 'PARAMETRIC OCCT SOLIDS ?? mm';
     required('ratio').textContent = derived.shaft_yield_safety_factor != null ? `${Number(derived.shaft_yield_safety_factor).toFixed(2)} SF` : 'UNKNOWN';
     required('center').textContent = `Span ${Number(derived.bearing_span_mm).toFixed(1)} mm`;
-    required('out-speed').textContent = `${Number(requirements.speed_rpm).toFixed(0)} rpm · ${Number(derived.transmitted_power_kW).toFixed(2)} kW`;
+    required('out-speed').textContent = `${Number(requirements.speed_rpm).toFixed(0)} rpm ?? ${Number(derived.transmitted_power_kW).toFixed(2)} kW`;
     required('out-torque').textContent = `Von Mises ${Number(derived.shaft_von_mises_stress_MPa).toFixed(1)} MPa`;
-    required('bore').textContent = `Shaft Ø ${Number(requirements.shaft_diameter_mm).toFixed(1)} mm`;
+    required('bore').textContent = `Shaft ?? ${Number(requirements.shaft_diameter_mm).toFixed(1)} mm`;
     if (byId('tangential-load')) byId('tangential-load').textContent = `Key shear ${Number(derived.key_shear_stress_MPa).toFixed(1)} MPa`;
     if (byId('pinion-stress')) byId('pinion-stress').textContent = derived.bearing_l10_life_hours != null ? `L10 ${Number(derived.bearing_l10_life_hours).toFixed(0)} hr` : 'L10 N/A';
-    if (byId('gear-stress')) byId('gear-stress').textContent = `Coupling ${Number(derived.coupling_torque_capacity_Nm).toFixed(1)} N·m`;
+    if (byId('gear-stress')) byId('gear-stress').textContent = `Coupling ${Number(derived.coupling_torque_capacity_Nm).toFixed(1)} N??m`;
     required('assumptions').textContent = (project.assumptions || []).join(' ');
 
     const mechDetails = required('calculation-details');
     mechDetails.replaceChildren();
-    mechDetails.append(textElement('p', `Material: ${derived.material_name || derived.material_id || project.material_id} · Est. mass: ${derived.estimated_mass_kg ?? 'N/A'} kg`));
-    mechDetails.append(textElement('p', `Shaft torsion ${Number(derived.shaft_torsional_stress_MPa).toFixed(2)} MPa · Bending ${Number(derived.shaft_bending_stress_MPa).toFixed(2)} MPa · Twist ${Number(derived.shaft_angle_of_twist_deg).toFixed(3)} deg · Deflection ${Number(derived.shaft_midspan_deflection_mm).toFixed(4)} mm`));
-    mechDetails.append(textElement('p', `Fastener combined stress ${Number(derived.fastener_combined_stress_MPa).toFixed(2)} MPa · Bearing reaction ${Number(derived.bearing_reaction_kN).toFixed(3)} kN`));
+    mechDetails.append(textElement('p', `Material: ${derived.material_name || derived.material_id || project.material_id} ?? Est. mass: ${derived.estimated_mass_kg ?? 'N/A'} kg`));
+    mechDetails.append(textElement('p', `Shaft torsion ${Number(derived.shaft_torsional_stress_MPa).toFixed(2)} MPa ?? Bending ${Number(derived.shaft_bending_stress_MPa).toFixed(2)} MPa ?? Twist ${Number(derived.shaft_angle_of_twist_deg).toFixed(3)} deg ?? Deflection ${Number(derived.shaft_midspan_deflection_mm).toFixed(4)} mm`));
+    mechDetails.append(textElement('p', `Fastener combined stress ${Number(derived.fastener_combined_stress_MPa).toFixed(2)} MPa ?? Bearing reaction ${Number(derived.bearing_reaction_kN).toFixed(3)} kN`));
 
     const checks = required('checks');
     checks.replaceChildren();
     for (const [name, item] of Object.entries(project.verification || {})) {
       const row = document.createElement('p');
       row.append(textElement('span', '', `status ${String(item.state).toLowerCase()}`));
-      row.append(textElement('span', `${name.replaceAll('_', ' ')} · ${item.summary}`));
+      row.append(textElement('span', `${name.replaceAll('_', ' ')} ?? ${item.summary}`));
       row.append(textElement('b', item.state));
       if (item.evidence?.length) row.title = item.evidence.join(' ');
       checks.append(row);
@@ -1789,8 +1790,8 @@ function fill() {
     const el = byId(rowId);
     if (el) el.hidden = false;
   }
-  required('intro-title').textContent='Spur gear study';required('family-label').textContent='SPUR GEAR PAIR · SCHEMA 1.0';required('stage-title').textContent='ASSEMBLY VIEW';
-  required('geometry-note').textContent=`SAMPLED INVOLUTE · ${Number(requirements.pressure_angle_deg ?? 20).toFixed(1)}° · mm`;
+  required('intro-title').textContent='Spur gear study';required('family-label').textContent='SPUR GEAR PAIR ?? SCHEMA 1.0';required('stage-title').textContent='ASSEMBLY VIEW';
+  required('geometry-note').textContent=`SAMPLED INVOLUTE ?? ${Number(requirements.pressure_angle_deg ?? 20).toFixed(1)}?? ?? mm`;
   required('pinion').value = project.components[0].teeth;
   required('gear').value = project.components[1].teeth;
   required('module').value = requirements.module_mm;
@@ -1801,28 +1802,28 @@ function fill() {
   required('ratio').textContent = `${derived.gear_ratio.toFixed(2)}:1`;
   required('center').textContent = `${derived.center_distance_mm.toFixed(1)} mm`;
   required('out-speed').textContent = `${derived.output_speed_rpm.toFixed(0)} rpm`;
-  required('out-torque').textContent = `${derived.ideal_output_torque_Nm.toFixed(1)} N·m`;
+  required('out-torque').textContent = `${derived.ideal_output_torque_Nm.toFixed(1)} N??m`;
   required('bore').textContent = `${derived.bore_diameter_mm.toFixed(1)} mm`;
-  if (byId('tangential-load')) byId('tangential-load').textContent = derived.tangential_load_N ? `${derived.tangential_load_N.toFixed(1)} N` : '—';
-  if (byId('pinion-stress')) byId('pinion-stress').textContent = derived.pinion_bending_stress_MPa ? `${derived.pinion_bending_stress_MPa.toFixed(1)} MPa` : '—';
-  if (byId('gear-stress')) byId('gear-stress').textContent = derived.gear_bending_stress_MPa ? `${derived.gear_bending_stress_MPa.toFixed(1)} MPa` : '—';
+  if (byId('tangential-load')) byId('tangential-load').textContent = derived.tangential_load_N ? `${derived.tangential_load_N.toFixed(1)} N` : '???';
+  if (byId('pinion-stress')) byId('pinion-stress').textContent = derived.pinion_bending_stress_MPa ? `${derived.pinion_bending_stress_MPa.toFixed(1)} MPa` : '???';
+  if (byId('gear-stress')) byId('gear-stress').textContent = derived.gear_bending_stress_MPa ? `${derived.gear_bending_stress_MPa.toFixed(1)} MPa` : '???';
   required('pinion-name').textContent = derived.components[0].name;
   required('gear-name').textContent = derived.components[1].name;
-  required('pinion-meta').textContent = `DRIVER · INPUT · ${derived.components[0].teeth} teeth · ${derived.components[0].pitch_diameter_mm.toFixed(1)} mm pitch`;
-  required('gear-meta').textContent = `OUTPUT · ${derived.gear_ratio.toFixed(2)}:1 · ${derived.components[1].teeth} teeth · ${derived.components[1].pitch_diameter_mm.toFixed(1)} mm pitch`;
-  required('gear-label').textContent = `OUTPUT · ${derived.gear_ratio.toFixed(2)}:1`;
+  required('pinion-meta').textContent = `DRIVER ?? INPUT ?? ${derived.components[0].teeth} teeth ?? ${derived.components[0].pitch_diameter_mm.toFixed(1)} mm pitch`;
+  required('gear-meta').textContent = `OUTPUT ?? ${derived.gear_ratio.toFixed(2)}:1 ?? ${derived.components[1].teeth} teeth ?? ${derived.components[1].pitch_diameter_mm.toFixed(1)} mm pitch`;
+  required('gear-label').textContent = `OUTPUT ?? ${derived.gear_ratio.toFixed(2)}:1`;
   required('assumptions').textContent = project.assumptions.join(' ');
   required('error').textContent = '';
   const details = required('calculation-details');
   details.replaceChildren();
   const provenance = project.calculations?.provenance;
-  if (provenance) details.append(textElement('p', `Method ${provenance.method_version} · revision ${provenance.design_revision}`));
+  if (provenance) details.append(textElement('p', `Method ${provenance.method_version} ?? revision ${provenance.design_revision}`));
   for (const item of project.calculations?.results || []) {
     const block = document.createElement('section');
     block.append(textElement('strong', `${item.name}: ${Number(item.value).toPrecision(6)} ${item.unit}`));
     block.append(textElement('p', `${item.formula} = ${item.substitution}`));
     block.append(textElement('p', item.assumptions.join(' ')));
-    block.append(textElement('small', `${item.status} · ${item.method_version} · revision ${item.design_revision}`));
+    block.append(textElement('small', `${item.status} ?? ${item.method_version} ?? revision ${item.design_revision}`));
     details.append(block);
   }
 
@@ -1831,7 +1832,7 @@ function fill() {
   for (const [name, item] of Object.entries(project.verification || {})) {
     const row = document.createElement('p');
     row.append(textElement('span', '', `status ${String(item.state).toLowerCase()}`));
-    row.append(textElement('span', `${name.replaceAll('_', ' ')} · ${item.summary}`));
+    row.append(textElement('span', `${name.replaceAll('_', ' ')} ?? ${item.summary}`));
     row.append(textElement('b', item.state));
     checks.append(row);
   }
@@ -1858,7 +1859,7 @@ async function loadArtifacts(revision) {
     for (const artifact of data.artifacts.slice().reverse()) {
       const link = document.createElement('a');
       link.href = `${api}/artifacts/${encodeURIComponent(artifact.filename)}`;
-      link.textContent = `${artifact.kind.toUpperCase()} · R${artifact.revision}${artifact.stale ? ' · STALE' : ' · CURRENT'}`;
+      link.textContent = `${artifact.kind.toUpperCase()} ?? R${artifact.revision}${artifact.stale ? ' ?? STALE' : ' ?? CURRENT'}`;
       link.className = artifact.stale ? 'artifact-stale' : 'artifact-current';
       container.append(link);
     }
@@ -1890,7 +1891,7 @@ async function applyChanges(proposalValues = null, expectedRevision = null, requ
   applying = true;
   const previousRevision = project.revision;
   buildSequence += 1;
-  setGeometryStatus('loading', `COMMIT IN PROGRESS · SHOWING REVISION ${previousRevision}`);
+  setGeometryStatus('loading', `COMMIT IN PROGRESS ?? SHOWING REVISION ${previousRevision}`);
   required('error').textContent = '';
   for (const input of document.querySelectorAll('.rail input')) input.disabled = true;
   required('apply').disabled = true;
@@ -1944,7 +1945,7 @@ async function restoreDemo() {
   if (applying) return;
   applying = true;
   buildSequence += 1;
-  setGeometryStatus('loading', `RESTORING DEMO · SHOWING REVISION ${project.revision}`);
+  setGeometryStatus('loading', `RESTORING DEMO ?? SHOWING REVISION ${project.revision}`);
   for (const input of document.querySelectorAll('.rail input')) input.disabled = true;
   required('apply').disabled = true;
   try {
@@ -2025,7 +2026,7 @@ async function proposeParameterEdit() {
     status.textContent = 'Enter an engineering parameter edit request (e.g. "Set shaft bore to 15 mm", "Keyway width 4 mm", "Increase pinion to 22 teeth").';
     return;
   }
-  status.textContent = 'Analyzing parameter edit and dependencies…';
+  status.textContent = 'Analyzing parameter edit and dependencies???';
   try {
     const proposal = await request('/project/propose-edit', {
       method: 'POST',
@@ -2054,7 +2055,7 @@ function renderEditProposal(proposal) {
   panel.append(textElement('h3', 'Reviewable parameter edit proposal'));
   const familyName = proposal.family || proposal.family_id || 'spur_gear_pair';
   const label = proposal.parameter_label || proposal.parameter_name || 'Parameter';
-  panel.append(textElement('p', `Target: ${label} (${proposal.parameter_name || 'unassigned'}) · Family: ${familyName}`, 'specification-family'));
+  panel.append(textElement('p', `Target: ${label} (${proposal.parameter_name || 'unassigned'}) ?? Family: ${familyName}`, 'specification-family'));
   panel.append(textElement('p', proposal.explanation));
 
   const table = document.createElement('div');
@@ -2065,7 +2066,7 @@ function renderEditProposal(proposal) {
   const deltaStr = proposal.delta !== undefined && proposal.delta !== null
     ? ` (delta: ${proposal.delta > 0 ? '+' : ''}${proposal.delta} ${proposal.unit || ''})`
     : '';
-  valRow.append(textElement('span', `Change: ${proposal.old_value ?? proposal.current_value ?? '—'} ${proposal.unit || ''} → ${proposal.proposed_value ?? '—'} ${proposal.unit || ''}${deltaStr}`));
+  valRow.append(textElement('span', `Change: ${proposal.old_value ?? proposal.current_value ?? '???'} ${proposal.unit || ''} ??? ${proposal.proposed_value ?? '???'} ${proposal.unit || ''}${deltaStr}`));
   table.append(valRow);
 
   if (proposal.affected_components && proposal.affected_components.length) {
@@ -2132,7 +2133,7 @@ async function commitEditProposal(proposal) {
   if (button) button.disabled = true;
   const previousRevision = project.revision;
   const familyName = proposal.family || proposal.family_id || project.family;
-  required('intake-result').textContent = `Committing ${proposal.parameter_label || proposal.parameter_name} edit from revision ${previousRevision}…`;
+  required('intake-result').textContent = `Committing ${proposal.parameter_label || proposal.parameter_name} edit from revision ${previousRevision}???`;
   try {
     const payload = {
       [proposal.parameter_name]: proposal.proposed_value,
@@ -2169,7 +2170,7 @@ required('component-ask').addEventListener('click', async () => {
   const question = required('component-question').value.trim();
   if (!project || !selectedId) { output.textContent = 'Select a component first.'; return; }
   if (question.length < 3) { output.textContent = 'Enter a question of at least 3 characters.'; return; }
-  output.textContent = 'Checking current component context…';
+  output.textContent = 'Checking current component context???';
   try {
     const result = await request('/components/explain', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ component_id: selectedId, question }) });
     if (disposed) return;
@@ -2186,7 +2187,7 @@ for (const link of document.querySelectorAll('.exports > a')) {
     if (disposed || !project) return;
     event.preventDefault();
     const previousText = link.textContent;
-    link.textContent = 'Generating for current revision…';
+    link.textContent = 'Generating for current revision???';
     try {
       const response = await fetch(link.href);
       if (disposed) return;
@@ -2233,7 +2234,7 @@ required('component-export-download').addEventListener('click', async () => {
   const snapshot = { id: project.id, revision: project.revision };
   const button = required('component-export-download');
   button.disabled = true;
-  status.textContent = `Generating ${componentId}.${format} from revision ${snapshot.revision}…`;
+  status.textContent = `Generating ${componentId}.${format} from revision ${snapshot.revision}???`;
   try {
     const response = await fetch(`${api}/geometry/${encodeURIComponent(componentId)}.${format}?revision=${snapshot.revision}`);
     if (!response.ok) {
@@ -2284,7 +2285,7 @@ required('request-text').addEventListener('input', () => {
 load();
 
 
-// ── Phase 5: Materials selector ───────────────────────────────────────────────
+// ?????? Phase 5: Materials selector ?????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????
 let _pendingAction = null;
 
 (async function initMaterials() {
@@ -2296,11 +2297,11 @@ let _pendingAction = null;
     const body = await request('/materials');
     if (disposed) return;
     const materials = body.materials || body;
-    sel.innerHTML = '<option value="">— choose material —</option>';
+    sel.innerHTML = '<option value="">??? choose material ???</option>';
     for (const m of materials) {
       const opt = document.createElement('option');
       opt.value = m.id;
-      opt.textContent = `${m.name} (ρ ${m.density_kg_m3} kg/m³)`;
+      opt.textContent = `${m.name} (?? ${m.density_kg_m3} kg/m??)`;
       if (project?.material_id && m.id === project.material_id) opt.selected = true;
       sel.appendChild(opt);
     }
@@ -2314,7 +2315,7 @@ let _pendingAction = null;
     const matId = sel.value;
     if (!matId) { if (status) status.textContent = 'Select a material first.'; return; }
     if (!project) { if (status) status.textContent = 'No active project loaded.'; return; }
-    if (status) status.textContent = 'Assigning material…';
+    if (status) status.textContent = 'Assigning material???';
     applyBtn.disabled = true;
     try {
       const result = await request('/project/material', {
@@ -2336,7 +2337,133 @@ let _pendingAction = null;
   }, { signal });
 })();
 
-// ── Phase 5: Project switcher & new project ───────────────────────────────────
+// Local reviewed CAD reconstruction from drawings and engineering documents.
+(function initEngineeringInputWorkflow() {
+  const fileInput = byId('engineering-file');
+  if (!fileInput) return;
+  const evidence = byId('engineering-evidence');
+  const result = byId('engineering-preview-result');
+  const sourcePanel = byId('engineering-source');
+  let draftId = localStorage.getItem('aerolith-engineering-input-draft');
+  let draft = null;
+  let didPreview = false;
+  const show = (element, message) => { element.textContent = message; };
+  async function showSources(files) {
+    sourcePanel.replaceChildren();
+    for (const file of files || []) {
+      const item = document.createElement('details');
+      const heading = document.createElement('summary'); heading.textContent = `${file.name} ?? ${(file.bytes / 1024).toFixed(1)} KiB`; item.append(heading);
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Delete source';
+      remove.addEventListener('click', async () => {
+        try { draft = await request(`/engineering-inputs/drafts/${draftId}/files/${file.id}`, { method: 'DELETE' }); await showSources(draft.files); show(result, 'Source file deleted from this local draft.'); }
+        catch (error) { show(result, error.message); }
+      }); item.append(remove);
+      const url = `/api/v1/engineering-inputs/drafts/${draftId}/files/${file.id}/source`;
+      if (['.png', '.jpg', '.jpeg'].includes(file.suffix)) {
+        const image = document.createElement('img'); image.src = url; image.alt = `Original source ${file.name}`; image.style.maxWidth = '100%'; image.style.maxHeight = '320px'; item.append(image);
+      } else if (file.suffix === '.pdf') {
+        const frame = document.createElement('iframe'); frame.src = url; frame.title = `Original source ${file.name}`; frame.style.width = '100%'; frame.style.height = '360px'; item.append(frame);
+      } else {
+        const pre = document.createElement('pre');
+        try { const response = await fetch(url); if (!response.ok) throw new Error(`HTTP ${response.status}`); pre.textContent = await response.text(); }
+        catch (error) { pre.textContent = `Source unavailable: ${error.message}`; }
+        item.append(pre);
+      }
+      sourcePanel.append(item);
+    }
+  }
+  const fields = () => {
+    evidence.replaceChildren();
+    const type = document.createElement('select');
+    type.id = 'engineering-component-type';
+    for (const [value, label] of [['shaft', 'Shaft'], ['spacer_collar', 'Spacer collar'], ['mounting_plate', 'Mounting plate']]) {
+      const option = document.createElement('option'); option.value = value; option.textContent = label;
+      if (draft.component_type === value) option.selected = true;
+      type.appendChild(option);
+    }
+    evidence.append(type);
+    for (const name of new Set([...Object.keys(draft.parameters || {}), ...(draft.missing || [])])) {
+      const label = document.createElement('label'); label.textContent = `${name} (mm)`;
+      const input = name === 'hole_positions_xy_mm' ? document.createElement('textarea') : document.createElement('input');
+      if (input.tagName === 'INPUT') { input.type = 'number'; input.step = 'any'; }
+      input.dataset.parameter = name;
+      if (draft.parameters?.[name] != null) input.value = name === 'hole_positions_xy_mm' ? JSON.stringify(draft.parameters[name]) : draft.parameters[name];
+      label.append(input); evidence.append(label);
+    }
+    const material = document.createElement('label'); material.textContent = 'Material catalog ID (optional)';
+    const materialInput = document.createElement('input'); materialInput.id = 'engineering-material-id'; materialInput.value = draft.material_id || '';
+    material.append(materialInput); evidence.append(material);
+    const notes = document.createElement('p');
+    notes.textContent = `${draft.fields.length} evidence fields ?? ${draft.conflicts.length} conflicts ?? ${draft.missing.length} missing ?? ${draft.uncertain_fields.length} uncertain ?? unsupported: ${draft.unsupported_features.join(', ') || 'none detected'}`;
+    evidence.append(notes);
+  };
+  async function ensureDraft() {
+    if (!draftId) {
+      draft = await request('/engineering-inputs/drafts', { method: 'POST' });
+      draftId = draft.id; localStorage.setItem('aerolith-engineering-input-draft', draftId);
+    } else if (!draft) { draft = await request(`/engineering-inputs/drafts/${draftId}`); await showSources(draft.files); }
+    return draft;
+  }
+  byId('engineering-upload').addEventListener('click', async () => {
+    try {
+      if (!fileInput.files.length) throw new Error('Choose a PNG, JPEG, PDF, or text file first.');
+      await ensureDraft();
+      const form = new FormData(); form.append('file', fileInput.files[0]);
+      await request(`/engineering-inputs/drafts/${draftId}/files`, { method: 'POST', body: form });
+      draft = await request(`/engineering-inputs/drafts/${draftId}`); await showSources(draft.files);
+      show(evidence, 'Input stored locally.');
+    } catch (error) { show(evidence, error.message); }
+  });
+  byId('engineering-add-text').addEventListener('click', async () => {
+    try {
+      const text = byId('engineering-text').value.trim();
+      if (!text) throw new Error('Enter engineering text first.');
+      await ensureDraft();
+      const form = new FormData(); form.append('file', new Blob([text], { type: 'text/plain' }), 'engineering-notes.txt');
+      await request(`/engineering-inputs/drafts/${draftId}/files`, { method: 'POST', body: form });
+      draft = await request(`/engineering-inputs/drafts/${draftId}`); await showSources(draft.files);
+      show(result, 'Text added to the local draft. Extract it to review dimensions.');
+    } catch (error) { show(result, error.message); }
+  });
+  byId('engineering-process').addEventListener('click', async () => {
+    try { await ensureDraft(); draft = await request(`/engineering-inputs/drafts/${draftId}/process`, { method: 'POST' }); didPreview = false; await showSources(draft.files); fields(); show(result, `Extraction status: ${draft.status}`); }
+    catch (error) { show(result, error.message); }
+  });
+  byId('engineering-preview').addEventListener('click', async () => {
+    try {
+      await ensureDraft();
+      const params = {};
+      for (const input of evidence.querySelectorAll('[data-parameter]')) params[input.dataset.parameter] = input.dataset.parameter === 'hole_positions_xy_mm' ? JSON.parse(input.value) : Number(input.value);
+      const type = evidence.querySelector('#engineering-component-type')?.value || draft.component_type;
+      draft = await request(`/engineering-inputs/drafts/${draftId}/review`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ component_type: type, parameters: { ...draft.parameters, ...params }, material_id: byId('engineering-material-id')?.value || null }) });
+      const preview = await request(`/engineering-inputs/drafts/${draftId}/preview`);
+      didPreview = true;
+      show(result, `${preview.component_type}: ${preview.bounds_mm.x.toFixed(2)} ?? ${preview.bounds_mm.y.toFixed(2)} ?? ${preview.bounds_mm.z.toFixed(2)} mm; volume ${preview.volume_mm3.toFixed(2)} mm??. Preview is read only.`);
+    } catch (error) { show(result, error.message); }
+  });
+  byId('engineering-approve').addEventListener('click', async () => {
+    try {
+      if (!didPreview) throw new Error('Build and review the read-only preview before approving CAD.');
+      if (!project || project.family !== 'mechanical_assembly') throw new Error('Activate a mechanical assembly project first.');
+      const response = await request(`/engineering-inputs/drafts/${draftId}/approve`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ approved: true, project_id: byId('engineering-component-id').value, expected_revision: project.revision }) });
+      project = response.project; fill(); build(); loadArtifacts(project.revision);
+      byId('engineering-modify-parameters').value = JSON.stringify(draft.parameters, null, 2);
+      show(result, `Approved ${response.component_id} into ${project.id}, revision ${project.revision}.`);
+    } catch (error) { show(result, error.message); }
+  });
+  byId('engineering-modify').addEventListener('click', async () => {
+    try {
+      if (!project || project.family !== 'mechanical_assembly') throw new Error('Activate the mechanical assembly that contains this component.');
+      const componentId = byId('engineering-component-id').value.trim();
+      const parameters = JSON.parse(byId('engineering-modify-parameters').value);
+      project = await request(`/project/reconstructed-components/${encodeURIComponent(componentId)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expected_revision: project.revision, parameters }) });
+      fill(); build(); loadArtifacts(project.revision);
+      show(result, `Parametric component edit committed as revision ${project.revision}; regenerate or export from this revision.`);
+    } catch (error) { show(result, error.message); }
+  });
+})();
+
+// ?????? Phase 5: Project switcher & new project ?????????????????????????????????????????????????????????????????????????????????????????????????????????
 (async function initProjectSwitcher() {
   const switcher = byId('project-switcher');
   const newBtn = byId('new-project-btn');
@@ -2350,7 +2477,7 @@ let _pendingAction = null;
       if (disposed) return;
       const projects = body.projects || body;
       const activeId = project?.project_id || project?.id || null;
-      switcher.innerHTML = '<option value="">— projects —</option>';
+      switcher.innerHTML = '<option value="">??? projects ???</option>';
       for (const p of projects) {
         const pid = p.project_id || p.id || p;
         const opt = document.createElement('option');
@@ -2361,7 +2488,7 @@ let _pendingAction = null;
         }
         switcher.appendChild(opt);
       }
-    } catch (_) { /* silent — optional feature */ }
+    } catch (_) { /* silent ??? optional feature */ }
   }
   await refreshProjectList();
   if (disposed) return;
@@ -2378,7 +2505,7 @@ let _pendingAction = null;
     resetWorkspaceSelection();
     geometryAbortController?.abort();
     disposeMeshes();
-    setLoading(`Opening project ${pid}…`);
+    setLoading(`Opening project ${pid}???`);
     setGeometryStatus('loading', `OPENING ${pid.toUpperCase()}`);
     const errBox = byId('error');
     if (errBox) errBox.textContent = '';
@@ -2389,7 +2516,7 @@ let _pendingAction = null;
       fill();
       build();
       loadArtifacts(project.revision);
-      // Clear session on project switch — new project, new conversation context
+      // Clear session on project switch ??? new project, new conversation context
       sessionStorage.removeItem('aerolith_session_id');
       window.dispatchEvent(new CustomEvent('aerolith:project-switched', { detail: { project_id: pid } }));
     } catch (err) {
@@ -2448,7 +2575,7 @@ let _pendingAction = null;
   }
 })();
 
-// ── Phase 5 / Prompt 4: AI Engineering Assistant ──────────────────────────────
+// ?????? Phase 5 / Prompt 4: AI Engineering Assistant ??????????????????????????????????????????????????????????????????????????????????????????
 (function initAIAssistant() {
   const log = byId('ai-chat-log');
   const input = byId('ai-chat-input');
@@ -2502,8 +2629,8 @@ let _pendingAction = null;
         }
       }
       if (sessionBar) {
-        const warn = conv.is_stale ? ' · Context refreshed on next query' : '';
-        sessionBar.textContent = `Rev ${conv.current_revision} · ${conv.family_id} · ${conv.turn_count} turns${warn}`;
+        const warn = conv.is_stale ? ' ?? Context refreshed on next query' : '';
+        sessionBar.textContent = `Rev ${conv.current_revision} ?? ${conv.family_id} ?? ${conv.turn_count} turns${warn}`;
       }
     } catch (_) {
       if (!disposed) {
@@ -2519,7 +2646,7 @@ let _pendingAction = null;
     if (!msg) return;
     input.value = '';
     sendBtn.disabled = true;
-    if (statusEl) statusEl.textContent = 'Thinking…';
+    if (statusEl) statusEl.textContent = 'Thinking???';
     appendMsg('user', msg);
     try {
       const payload = _sessionId ? { message: msg, session_id: _sessionId } : { message: msg };
@@ -2534,14 +2661,14 @@ let _pendingAction = null;
         sessionStorage.setItem('aerolith_session_id', _sessionId);
       }
       if (sessionBar) {
-        const warn = body.stale_context_warning ? ' · Context refreshed for new revision' : '';
-        sessionBar.textContent = `Rev ${body.revision} · ${body.family_id}${warn}`;
+        const warn = body.stale_context_warning ? ' ?? Context refreshed for new revision' : '';
+        sessionBar.textContent = `Rev ${body.revision} ?? ${body.family_id}${warn}`;
       }
       const reply = body.reply || body.message || body.response || JSON.stringify(body);
       const tools = Array.isArray(body.tool_calls) && body.tool_calls.length
         ? body.tool_calls.map((t) => t.tool_name).join(', ')
         : null;
-      const meta = [body.intent, tools].filter(Boolean).join(' · ');
+      const meta = [body.intent, tools].filter(Boolean).join(' ?? ');
       appendMsg('assistant', reply, meta || null);
       if (statusEl) statusEl.textContent = '';
       // Handle pending action requiring confirmation
@@ -2573,14 +2700,14 @@ let _pendingAction = null;
     sessionStorage.removeItem('aerolith_session_id');
     log.replaceChildren();
     if (confirmModal) confirmModal.hidden = true;
-    if (sessionBar) sessionBar.textContent = 'Session cleared — new project loaded';
+    if (sessionBar) sessionBar.textContent = 'Session cleared ??? new project loaded';
   }, { signal });
 
   if (confirmYes) {
     confirmYes.addEventListener('click', async () => {
       if (disposed || !_pendingAction || !project) return;
       confirmModal.hidden = true;
-      if (statusEl) statusEl.textContent = 'Applying confirmed action…';
+      if (statusEl) statusEl.textContent = 'Applying confirmed action???';
       try {
         const confirmPayload = {
           action_type: _pendingAction.action_type,
@@ -2600,7 +2727,7 @@ let _pendingAction = null;
         build();
         loadArtifacts(project.revision);
         if (statusEl) statusEl.textContent = `Action applied. Now at revision ${project.revision}.`;
-        appendMsg('assistant', `Done. Design is now at revision ${project.revision}. ✅ Accepted`);
+        appendMsg('assistant', `Done. Design is now at revision ${project.revision}. ??? Accepted`);
       } catch (err) {
         if (!disposed) {
           appendMsg('assistant', `Confirmation failed: ${err.message}`);
@@ -2615,7 +2742,7 @@ let _pendingAction = null;
     confirmNo.addEventListener('click', async () => {
       if (disposed) return;
       if (confirmModal) confirmModal.hidden = true;
-      appendMsg('assistant', 'Action cancelled. ✕ Rejected');
+      appendMsg('assistant', 'Action cancelled. ??? Rejected');
       // Record rejection in backend if we have an action and revision
       if (_pendingAction && project) {
         try {
@@ -2631,14 +2758,14 @@ let _pendingAction = null;
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(rejectPayload),
           });
-        } catch (_) { /* silent — rejection logging is best-effort */ }
+        } catch (_) { /* silent ??? rejection logging is best-effort */ }
       }
       _pendingAction = null;
     }, { signal });
   }
 })();
 
-// ── Phase 5: Cost estimation panel ────────────────────────────────────────────
+// ?????? Phase 5: Cost estimation panel ????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????????
 (function initCostPanel() {
   const refreshBtn = byId('cost-refresh');
   const summaryEl = byId('cost-summary');
@@ -2647,7 +2774,7 @@ let _pendingAction = null;
   refreshBtn.addEventListener('click', async () => {
     if (disposed) return;
     refreshBtn.disabled = true;
-    summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Loading cost breakdown…</p>';
+    summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Loading cost breakdown???</p>';
     try {
       const data = await request('/project/costing');
       if (disposed) return;
@@ -2656,25 +2783,25 @@ let _pendingAction = null;
       const batch = data.batch_total_inr != null ? data.batch_total_inr : unit;
       html += `<div class="cost-total">${data.estimate_status === 'PARTIAL' ? 'Partial known-cost subtotal' : 'Estimated unit cost'}: ${data.currency || 'INR'} ${unit.toLocaleString('en-IN', {maximumFractionDigits: 0})}</div>`;
       if (data.batch_size > 1) {
-        html += `<div class="cost-item"><span>Batch (×${data.batch_size})</span><span>₹${batch.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Batch (??${data.batch_size})</span><span>???${batch.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (data.material_subtotal_inr != null) {
-        html += `<div class="cost-item"><span>Material</span><span>₹${data.material_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Material</span><span>???${data.material_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (data.machining_subtotal_inr != null) {
-        html += `<div class="cost-item"><span>Machining</span><span>₹${data.machining_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Machining</span><span>???${data.machining_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (data.purchased_subtotal_inr != null) {
-        html += `<div class="cost-item"><span>Purchased parts</span><span>₹${data.purchased_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Purchased parts</span><span>???${data.purchased_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (data.wastage_subtotal_inr > 0) {
-        html += `<div class="cost-item"><span>Wastage</span><span>₹${data.wastage_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Wastage</span><span>???${data.wastage_subtotal_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (data.labour_cost_inr > 0) {
-        html += `<div class="cost-item"><span>Assembly labour</span><span>₹${data.labour_cost_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Assembly labour</span><span>???${data.labour_cost_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (data.overhead_cost_inr > 0) {
-        html += `<div class="cost-item"><span>Overheads</span><span>₹${data.overhead_cost_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        html += `<div class="cost-item"><span>Overheads</span><span>???${data.overhead_cost_inr.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
       }
       if (Array.isArray(data.assumptions) && data.assumptions.length > 0) {
         html += `<p class="cost-disclaimer">${data.assumptions.join(' ')}</p>`;
@@ -2702,18 +2829,18 @@ let _pendingAction = null;
   refreshBtn.addEventListener('click', async () => {
     if (disposed) return;
     refreshBtn.disabled = true;
-    summaryEl.replaceChildren(textElement('p', 'Loading current revision BOM…'));
+    summaryEl.replaceChildren(textElement('p', 'Loading current revision BOM???'));
     try {
       const data = await request('/project/bom');
       if (disposed) return;
-      summaryEl.replaceChildren(textElement('div', `${data.family_id} · Revision ${data.revision} · ${data.items.length} line items`, 'cost-total'));
+      summaryEl.replaceChildren(textElement('div', `${data.family_id} ?? Revision ${data.revision} ?? ${data.items.length} line items`, 'cost-total'));
       const list = document.createElement('div');
       for (const item of data.items) {
-        list.append(textElement('div', `${item.quantity} × ${item.description}`, 'cost-item'));
+        list.append(textElement('div', `${item.quantity} ?? ${item.description}`, 'cost-item'));
         const details = document.createElement('details');
         details.className = 'cost-disclaimer';
         details.append(textElement('summary', 'Part, material and mass details'));
-        details.append(textElement('p', `ID: ${item.component_id} · material: ${item.material_name || 'unknown'} · mass: ${item.mass_kg == null ? 'unknown' : `${item.mass_kg} kg (${item.mass_status})`}`));
+        details.append(textElement('p', `ID: ${item.component_id} ?? material: ${item.material_name || 'unknown'} ?? mass: ${item.mass_kg == null ? 'unknown' : `${item.mass_kg} kg (${item.mass_status})`}`));
         details.append(textElement('small', `Source: ${item.source_reference}`));
         list.append(details);
       }
@@ -2727,7 +2854,7 @@ let _pendingAction = null;
   }, { signal });
 })();
 
-// ── Prompt 3: Unified engineering assessment, calculations & recommendations ──
+// ?????? Prompt 3: Unified engineering assessment, calculations & recommendations ??????
 (function initAssessmentPanel() {
   const refreshBtn = byId('assessment-refresh');
   const summaryEl = byId('assessment-summary');
@@ -2736,7 +2863,7 @@ let _pendingAction = null;
   refreshBtn.addEventListener('click', async () => {
     if (disposed) return;
     refreshBtn.disabled = true;
-    summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Running calculations and assessment…</p>';
+    summaryEl.innerHTML = '<p style="font-size:12px;color:var(--dim)">Running calculations and assessment???</p>';
     try {
       const [assess, calcs] = await Promise.all([
         request('/project/assessment'),
@@ -2754,7 +2881,7 @@ let _pendingAction = null;
         }
       }
       for (const rec of assess.recommendations || []) {
-        html += `<p class="cost-disclaimer"><b>Recommendation (${rec.component_id}):</b> ${rec.reason} Suggested ${rec.parameter}: ${rec.current_value} → ${rec.suggested_value} ${rec.unit}. ${rec.predicted_effect}</p>`;
+        html += `<p class="cost-disclaimer"><b>Recommendation (${rec.component_id}):</b> ${rec.reason} Suggested ${rec.parameter}: ${rec.current_value} ??? ${rec.suggested_value} ${rec.unit}. ${rec.predicted_effect}</p>`;
       }
       summaryEl.innerHTML = html;
     } catch (err) {
@@ -2766,111 +2893,91 @@ let _pendingAction = null;
 })();
 
 (function initLocalCadGeneration() {
-  const promptInput = byId('slm-cad-prompt');
-  const generateButton = byId('slm-cad-generate');
-  const modifyButton = byId('slm-cad-modify');
-  const status = byId('slm-cad-status');
-  const details = byId('slm-cad-details');
-  const parameterList = byId('slm-cad-parameters');
-  const applyParameters = byId('slm-cad-apply-parameters');
+  const promptInput = byId('slm-cad-prompt'), generateButton = byId('slm-cad-generate'), modifyButton = byId('slm-cad-modify');
+  const status = byId('slm-cad-status'), details = byId('slm-cad-details'), parameterList = byId('slm-cad-parameters');
+  const applyParameters = byId('slm-cad-apply-parameters'), componentList = byId('slm-cad-components');
+  const approveButton = byId('slm-cad-approve'), returnButton = byId('slm-cad-return');
   if (!promptInput || !generateButton || !status || !details) return;
+  let pendingProposalId = null;
+  let slmMeshes = [];
   const clearPreview = () => {
-    if (!slmCadPreview) return;
-    scene?.remove(slmCadPreview);
-    slmCadPreview.geometry?.dispose();
-    slmCadPreview.material?.dispose();
-    slmCadPreview = null;
+    buildSequence++; geometryAbortController?.abort(); disposeMeshes();
+    for (const mesh of slmMeshes) { scene?.remove(mesh); mesh.geometry?.dispose(); mesh.material?.dispose(); }
+    slmMeshes = [];
+  };
+  const activate = (active) => {
+    slmCadActive = active;
+    document.body.classList.toggle('slm-cad-mode', active);
+    returnButton.hidden = !active;
+    required('gear-label').hidden = active;
+    document.querySelector('.intro').hidden = active;
+    if (active) required('stage-title').textContent = 'GENERATED CAD ASSEMBLY';
+    else required('stage-title').textContent = 'ASSEMBLY VIEW';
+    if (active) required('rev').textContent = `SLM GENERATED REVISION ${currentRevision}`;
+    else if (project) required('rev').textContent = `REVISION ${String(project.revision).padStart(2, '0')}`;
+    required('geometry-note').textContent = active ? 'OPEN CASCADE VALIDATED - MM' : 'SAMPLED INVOLUTE - 20 DEG - MM';
   };
   const showPreview = async (draft) => {
-    const meshResponse = await fetch(`${api}/cad/drafts/${draft.id}/preview.stl`);
-    if (!meshResponse.ok) throw new Error(await meshResponse.text());
-    const geometry = new STLLoader().parse(await meshResponse.arrayBuffer());
-    geometry.computeVertexNormals();
-    clearPreview();
-    slmCadPreview = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0x2386a3, metalness: 0.48, roughness: 0.34 }));
-    slmCadPreview.name = 'SLM generated CAD preview';
-    scene.add(slmCadPreview);
-    const bounds = new THREE.Box3().setFromObject(slmCadPreview);
-    const center = bounds.getCenter(new THREE.Vector3());
-    const size = bounds.getSize(new THREE.Vector3());
-    const span = Math.max(size.x, size.y, size.z, 1);
-    controls.target.copy(center);
-    camera.position.set(center.x + span * 1.8, center.y - span * 2.3, center.z + span * 1.7);
-    camera.near = Math.max(0.01, span / 1000); camera.far = span * 100; camera.updateProjectionMatrix(); controls.update();
-  };
-  const fillParameterEditors = (params = []) => {
-    parameterList.replaceChildren();
-    for (const param of params) {
-      const label = document.createElement('label'); label.textContent = `${param.name} (${param.unit})`;
-      const input = document.createElement('input'); input.type = 'number'; input.step = 'any'; input.value = String(param.value); input.dataset.parameter = param.name; label.append(input); parameterList.append(label);
-    }
-    applyParameters.disabled = !params.length;
-  };
-  const generate = async (modify = false) => {
-    const prompt = promptInput.value.trim();
-    if (prompt.length < 8) { status.textContent = 'Describe the part and its dimensions or intended features.'; return; }
-    generateButton.disabled = true;
-    modifyButton.disabled = true;
-    status.textContent = 'Local SLM is generating operations; validating the sequence and Open CASCADE geometry…';
-    try {
-      const response = await fetch(`${api}/cad/drafts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ prompt, draft_id: modify ? slmCadDraftId : null }) });
-      const draft = await response.json();
-      if (!response.ok) throw new Error(typeof draft.detail === 'string' ? draft.detail : JSON.stringify(draft.detail || draft));
-      slmCadDraftId = draft.id;
-      localStorage.setItem('aerolith.slmCadDraftId', draft.id);
-      details.textContent = draft.document ? JSON.stringify({ parameters: draft.document.parameters, operations: draft.document.operations, components: draft.document.components, model_notes: draft.document.model_notes, attempts: draft.attempts }, null, 2) : JSON.stringify({ questions: draft.questions, attempts: draft.attempts, error: draft.error }, null, 2);
-      if (draft.status !== 'preview_ready') {
-        status.textContent = draft.status === 'needs_clarification' ? `Please clarify: ${(draft.questions || []).join(' ')}` : `CAD draft ${draft.status}: ${draft.error || 'see operation details.'}`;
-        return;
-      }
-      await showPreview(draft);
-      fillParameterEditors(draft.document.parameters);
-      byId('slm-cad-step').disabled = false;
-      byId('slm-cad-stl').disabled = false;
-      modifyButton.disabled = false;
-      const b = draft.geometry.bounds_mm;
-      status.textContent = `Validated CAD preview: ${draft.geometry.solid_count} solid(s), ${b.x.toFixed(1)} × ${b.y.toFixed(1)} × ${b.z.toFixed(1)} mm; ${draft.attempts.length - 1} correction(s), ${draft.elapsed_seconds}s. Engineering verification not performed.`;
-    } catch (error) {
-      status.textContent = `Local CAD generation failed: ${error.message}`;
-    } finally {
-      generateButton.disabled = false;
-      if (!slmCadDraftId) modifyButton.disabled = true;
-    }
-  };
-  generateButton.addEventListener('click', () => { slmCadDraftId = null; void generate(false); }, { signal });
-  modifyButton.addEventListener('click', () => { void generate(true); }, { signal });
-  const download = async (format) => {
-    if (!slmCadDraftId) return;
-    try {
-      const response = await fetch(`${api}/cad/drafts/${slmCadDraftId}/export.${format}`);
+    clearPreview(); activate(true);
+    const components = draft.document.components || [];
+    for (const component of components) {
+      const response = await fetch(`${api}/cad/drafts/${draft.id}/components/${encodeURIComponent(component.id)}.stl`);
       if (!response.ok) throw new Error(await response.text());
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a'); link.href = url; link.download = `aerolith-cad-${slmCadDraftId}.${format}`; link.click(); URL.revokeObjectURL(url);
-    } catch (error) { status.textContent = `${format.toUpperCase()} export failed: ${error.message}`; }
+      const geometry = new STLLoader().parse(await response.arrayBuffer()); geometry.computeVertexNormals();
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: component.id.toLowerCase().includes('lid') ? 0xd8a340 : 0x2386a3, metalness: 0.48, roughness: 0.34 }));
+      mesh.name = component.name; mesh.userData = { id: component.id, slmCad: true }; scene.add(mesh); slmMeshes.push(mesh);
+    }
+    const box = new THREE.Box3(); for (const mesh of slmMeshes) box.expandByObject(mesh);
+    const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), span = Math.max(size.x,size.y,size.z,1);
+    controls.target.copy(center); camera.position.set(center.x+span*1.8,center.y-span*2.3,center.z+span*1.7);
+    camera.near=Math.max(.01,span/1000);camera.far=span*100;camera.updateProjectionMatrix();controls.update();
   };
-  byId('slm-cad-step').addEventListener('click', () => { void download('step'); }, { signal });
-  byId('slm-cad-stl').addEventListener('click', () => { void download('stl'); }, { signal });
-  applyParameters.addEventListener('click', async () => {
-    if (!slmCadDraftId) return;
-    const values = Object.fromEntries([...parameterList.querySelectorAll('input[data-parameter]')].map((input) => [input.dataset.parameter, Number(input.value)]));
-    applyParameters.disabled = true; status.textContent = 'Validating edited parameters and regenerating CAD…';
+  const fill = (draft) => {
+    const params=draft.document.parameters||[], components=draft.document.components||[];
+    componentList.replaceChildren();
+    const title=document.createElement('p'); title.textContent=`Revision ${draft.revision} - ${draft.approved ? 'approved' : 'validated preview'}`; componentList.append(title);
+    const hierarchy=draft.hierarchy?.nodes||[];
+    const hierarchyById=new Map(hierarchy.map(node=>[node.id,node]));
+    const componentById=new Map(components.map(component=>[component.id,component]));
+    const appendHierarchy=(parentId,target,depth=0)=>{for(const node of hierarchy.filter(item=>(item.parent_id||null)===(parentId||null))){const row=document.createElement('div');row.style.paddingLeft=`${depth*12}px`;const component=componentById.get(node.id);row.textContent=`${node.kind.toUpperCase()}: ${node.name} (${node.id})${component?` - ${component.operation} - placement ${component.translation.map(v=>Number(v).toFixed(2)).join(', ')} mm`:''}`;componentList.append(row);appendHierarchy(node.id,target,depth+1);}};
+    if(hierarchy.length)appendHierarchy(null,componentList);else for (const c of components) { const row=document.createElement('div'); row.textContent=`${c.name} (${c.id}) - ${c.operation} - placement ${c.translation.map(v=>Number(v).toFixed(2)).join(', ')} mm`; componentList.append(row); }
+    parameterList.replaceChildren();
+    for(const p of params){const label=document.createElement('label');label.textContent=`${p.name} (${p.unit})`;const input=document.createElement('input');input.type='number';input.step='any';input.value=String(p.value);input.dataset.parameter=p.name;label.append(input);parameterList.append(label);}
+    applyParameters.disabled=!params.length;
+    const b=draft.geometry.bounds_mm; required('stage-title').textContent=`${components.map(c=>c.name).join(' + ')} - REV ${draft.revision}`;
+    required('rev').textContent=`SLM GENERATED REVISION ${draft.revision}`;
+    required('geometry-rev').textContent=`GENERATED REVISION ${draft.revision}`;
+    setLoading('');
+    setGeometryStatus('ready', `${draft.geometry.solid_count} GENERATED COMPONENTS - REVISION ${draft.revision}`);
+    status.textContent=`${draft.geometry.solid_count} valid solid(s), ${b.x.toFixed(2)} x ${b.y.toFixed(2)} x ${b.z.toFixed(2)} mm; ${draft.geometry.overlap_pairs?.length||0} overlap(s).`;
+    details.textContent=JSON.stringify({revision:draft.revision,requirements:draft.requirements,hierarchy:draft.hierarchy,parameters:params,components,plan:draft.plan,operations:draft.document.operations,model_notes:draft.document.model_notes,stages:draft.stages,planning:draft.planning,attempts:draft.attempts},null,2);
+    byId('slm-cad-step').disabled=false;byId('slm-cad-stl').disabled=false;modifyButton.disabled=false;
+  };
+  const renderDraft=async(draft)=>{await showPreview(draft);fill(draft);};
+  const generate=async(modify=false)=>{
+    const prompt=promptInput.value.trim(); if(prompt.length<8){status.textContent='Describe the part and dimensions.';return;}
+    generateButton.disabled=true;modifyButton.disabled=true;status.textContent='Generating with the local SLM and checking actual CAD geometry?';
     try {
-      const response = await fetch(`${api}/cad/drafts/${slmCadDraftId}/parameters`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parameters: values }) });
-      const draft = await response.json(); if (!response.ok) throw new Error(JSON.stringify(draft.detail || draft));
-      await showPreview(draft); fillParameterEditors(draft.document.parameters);
-      status.textContent = `Saved CAD draft revision ${draft.revision_history?.length || 0 + 1}; geometry regenerated. Engineering verification not performed.`;
-      details.textContent = JSON.stringify({ parameters: draft.document.parameters, operations: draft.document.operations, components: draft.document.components }, null, 2);
-    } catch (error) { status.textContent = `Parameter edit failed: ${error.message}`; applyParameters.disabled = false; }
-  }, { signal });
-  const savedDraftId = new URLSearchParams(location.search).get('cadDraftId') || localStorage.getItem('aerolith.slmCadDraftId');
-  if (savedDraftId) {
-    localStorage.setItem('aerolith.slmCadDraftId', savedDraftId);
-    fetch(`${api}/cad/drafts/${savedDraftId}`).then((response) => response.ok ? response.json() : null).then(async (draft) => {
-      if (!draft || draft.status !== 'preview_ready' || disposed) return;
-      slmCadDraftId = draft.id; details.textContent = JSON.stringify({ parameters: draft.document.parameters, operations: draft.document.operations, components: draft.document.components, model_notes: draft.document.model_notes }, null, 2);
-      fillParameterEditors(draft.document.parameters); await showPreview(draft);
-      byId('slm-cad-step').disabled = false; byId('slm-cad-stl').disabled = false; modifyButton.disabled = false;
-      status.textContent = `Reopened saved CAD draft; ${draft.geometry.solid_count} solid(s). Engineering verification not performed.`;
-    }).catch(() => {});
-  }
+      const body={prompt,parent_draft_id:modify&&slmCadDraftId?slmCadDraftId:null,expected_revision:modify&&slmCadDraftId?currentRevision:null};
+      const response=await fetch(`${api}/cad/drafts/jobs`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const job=await response.json();
+      if(!response.ok)throw new Error(typeof job.detail==='string'?job.detail:JSON.stringify(job.detail||job));
+      let draft;const started=Date.now();
+      while(Date.now()-started<3*60*60*1000){await new Promise(resolve=>setTimeout(resolve,1500));const stateResponse=await fetch(`${api}/cad/drafts/${job.id}`);if(!stateResponse.ok)throw new Error(await stateResponse.text());draft=await stateResponse.json();if(draft.status!=='generating')break;status.textContent=`SLM engineering stage: ${(draft.current_stage||'working').replaceAll('_',' ')} - constraints, hierarchy, geometry and OCCT checks...`;}
+      if(!draft||draft.status==='generating')throw new Error('Generation is still running. The persisted job remains available in this Studio session.');
+      if(draft.status!=='preview_ready'){status.textContent=`CAD ${draft.status}: ${draft.error|| (draft.questions||[]).join(' ')}`;details.textContent=JSON.stringify(draft,null,2);return;}
+      if(modify&&slmCadDraftId){pendingProposalId=draft.id;approveButton.hidden=false;approveButton.disabled=false;status.textContent=`Validated proposal for revision ${draft.revision}; review it, then approve to apply to the same design.`;}
+      else {slmCadDraftId=draft.id;currentRevision=draft.revision;localStorage.setItem('aerolith.slmCadDraftId',draft.id);approveButton.hidden=true;pendingProposalId=null;}
+      activeRenderId=draft.id;await renderDraft(draft);
+    }catch(error){status.textContent=`Local CAD generation failed: ${error.message}`;}finally{generateButton.disabled=false;modifyButton.disabled=!slmCadDraftId;}
+  };
+  let currentRevision=1,activeRenderId=null;
+  generateButton.addEventListener('click',()=>{slmCadDraftId=null;pendingProposalId=null;void generate(false);},{signal});
+  modifyButton.addEventListener('click',()=>void generate(true),{signal});
+  approveButton.addEventListener('click',async()=>{if(!pendingProposalId)return;approveButton.disabled=true;try{const r=await fetch(`${api}/cad/drafts/${slmCadDraftId}/approve`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proposal_id:pendingProposalId,expected_revision:currentRevision})});const d=await r.json();if(!r.ok)throw new Error(JSON.stringify(d.detail||d));pendingProposalId=null;activeRenderId=slmCadDraftId;currentRevision=d.revision;approveButton.hidden=true;await renderDraft(d);status.textContent=`Applied to the same design as revision ${d.revision}. Geometry regenerated and validated.`;}catch(e){status.textContent=`Approval failed: ${e.message}`;approveButton.disabled=false;}},{signal});
+  returnButton.addEventListener('click',()=>{clearPreview();activate(false);build();},{signal});
+  const download=async(format)=>{const id=activeRenderId||slmCadDraftId;if(!id)return;try{const r=await fetch(`${api}/cad/drafts/${id}/export.${format}`);if(!r.ok)throw new Error(await r.text());const u=URL.createObjectURL(await r.blob());const a=document.createElement('a');a.href=u;a.download=`aerolith-cad-${id}.${format}`;a.click();URL.revokeObjectURL(u);}catch(e){status.textContent=`${format.toUpperCase()} export failed: ${e.message}`;}};
+  byId('slm-cad-step').addEventListener('click',()=>void download('step'),{signal});byId('slm-cad-stl').addEventListener('click',()=>void download('stl'),{signal});
+  applyParameters.addEventListener('click',async()=>{const values=Object.fromEntries([...parameterList.querySelectorAll('input[data-parameter]')].map(i=>[i.dataset.parameter,Number(i.value)]));try{const r=await fetch(`${api}/cad/drafts/${slmCadDraftId}/parameters`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({parameters:values})});const d=await r.json();if(!r.ok)throw new Error(JSON.stringify(d.detail||d));activeRenderId=slmCadDraftId;currentRevision=d.revision;await renderDraft(d);}catch(e){status.textContent=`Parameter edit failed: ${e.message}`;}},{signal});
+  const saved=new URLSearchParams(location.search).get('cadDraftId')||localStorage.getItem('aerolith.slmCadDraftId');
+  if(saved){fetch(`${api}/cad/drafts/${saved}`).then(r=>r.ok?r.json():null).then(async d=>{if(!d||d.status!=='preview_ready'||disposed)return;slmCadDraftId=d.id;activeRenderId=d.id;currentRevision=d.revision;await renderDraft(d);}).catch(()=>{});}
 })();

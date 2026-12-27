@@ -1,0 +1,32 @@
+{
+  "task": "same structured enclosure requirements extraction",
+  "runtime": "Ollama 0.40.25, CPU forced, 2048 context, one parallel request",
+  "results": [
+    {
+      "model": "qwen2.5-coder:3b",
+      "status": "valid",
+      "latency_seconds": 86.99,
+      "requirement_count": 5,
+      "required_numeric_values_mm": {
+        "160": true,
+        "100": true,
+        "60": true,
+        "3": true
+      },
+      "raw_output": "{\n  \"status\": \"ready\",\n  \"intended_function\": \"design_aluminum_enclosure\",\n  \"requirements\": [\n    {\n      \"id\": \"length\",\n      \"category\": \"dimension\",\n      \"statement\": \"enclosure length is 160 mm\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"width\",\n      \"category\": \"dimension\",\n      \"statement\": \"enclosure width is 100 mm\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"height\",\n      \"category\": \"dimension\",\n      \"statement\": \"overall enclosure height is 60 mm\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"wall_thickness_mm\",\n      \"category\": \"material\",\n      \"statement\": \"body wall thickness is 3 mm\",\n      \"source\": \"assumed\"\n    },\n    {\n      \"id\": \"lid_thickness_mm\",\n      \"category\": \"material\",\n      \"statement\": \"lid thickness is 3 mm\",\n      \"source\": \"derived\"\n    }\n  ],\n  \"assumptions\": [\n    \"enclosure lid is included in overall height\"\n  ],\n  \"missing_information\": [],\n  \"required_analyses\": []\n}"
+    },
+    {
+      "model": "qwen2.5:0.5b",
+      "status": "valid",
+      "latency_seconds": 29.45,
+      "requirement_count": 4,
+      "required_numeric_values_mm": {
+        "160": true,
+        "100": true,
+        "60": true,
+        "3": true
+      },
+      "raw_output": "{\n  \"status\": \"ready\",\n  \"intended_function\": \"Design an aluminum electronics enclosure\",\n  \"requirements\": [\n    {\n      \"id\": \"length\",\n      \"category\": \"dimension\",\n      \"statement\": \"160 mm long\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"width\",\n      \"category\": \"dimension\",\n      \"statement\": \"100 mm wide\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"height\",\n      \"category\": \"dimension\",\n      \"statement\": \"60 mm overall height\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"wall_thickness_mm\",\n      \"category\": \"dimension\",\n      \"statement\": \"3 mm body wall\",\n      \"source\": \"assumed\"\n    }\n  ],\n  \"assumptions\": [\n    \"length = 160 mm\",\n    \"width = 100 mm\",\n    \"height = 60 mm\",\n    \"wall_thickness_mm = 3 mm\",\n    \"lid_thickness_mm = 3 mm\"\n  ],\n  \"missing_information\": [],\n  \"required_analyses\": []\n}"
+    }
+  ]
+}

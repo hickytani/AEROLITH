@@ -1,0 +1,1368 @@
+{
+  "started_at": "2026-12-26T10:41:24.141782+00:00",
+  "model": "qwen2.5-coder:3b",
+  "runtime": "Ollama local",
+  "cases_completed": 20,
+  "original_cases": 15,
+  "additional_unseen_cases": 5,
+  "cases": [
+    {
+      "case": "l_bracket",
+      "cohort": "original_15",
+      "prompt": "Generate one L-shaped mounting bracket, 80 mm long by 70 mm tall, 12 mm wide legs, 10 mm thick, with two 8 mm mounting holes in the base and two in the upright.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          10,
+          70,
+          80
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "8": 4
+        }
+      },
+      "draft_id": "7dfad2ad-46c6-423c-8dab-ca0ee532d777",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 97.812,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_hole_1\",\n      \"kind\": \"hole\",\n      \"target\": \"create_base_box\",\n      \"diameter\": 8.0,\n      \"depth\": 70.0,\n      \"start\": [40.0, -35.0, 0.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"cut_hole_2\",\n      \"kind\": \"hole\",\n      \"target\": \"create_base_box\",\n      \"diameter\": 8.0,\n      \"depth\": 70.0,\n      \"start\": [-40.0, -35.0, 0.0],\n      \"axis\": [1.0, 0.0, 0.0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80.0,\n        \"height\": 70.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box_extrude.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80.0,\n        \"height\": 70.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box_extrude.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80.0,\n        \"height\": 70.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 12.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box_extrude.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80.0,\n        \"height\": 70.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 12.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box_extrude.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80.0,\n        \"height\": 70.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box_extrude.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Extrude create_base_box_extrude.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 97.816
+    },
+    {
+      "case": "u_bracket",
+      "cohort": "original_15",
+      "prompt": "Generate one U-shaped support bracket, outer width 70 mm, outer height 55 mm, depth 40 mm, 8 mm side walls and a 10 mm bottom, open at the top.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          40,
+          55,
+          70
+        ],
+        "components": 1,
+        "minimum_operations": 3
+      },
+      "draft_id": "af5e1991-718d-4770-aaa0-513ee064f484",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 171.699,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 40,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cut_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_1.id\",\n      \"tool\": \"cutter_profile.id\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70.0,\n        \"height\": 55.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 40.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70.0,\n        \"height\": 55.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 40.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 40,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 55,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 70,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cutout_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_2\",\n      \"tool\": \"sketch_3\"\n    },\n    {\n      \"id\": \"cutout_2\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_1\",\n      \"tool\": \"sketch_3\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle_profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 40,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 55,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 70,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_hole_1\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [35, 0, 40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_hole_2\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [35, 70, 40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_hole_3\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [0, 35, 40],\n      \"axis\": [0, -1, 0]\n    },\n    {\n      \"id\": \"cut_hole_4\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [70, 35, 40],\n      \"axis\": [0, -1, 0]\n    },\n    {\n      \"id\": \"cut_hole_5\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [35, 0, 40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_hole_6\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [35, 70, 40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_hole_7\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [0, 35, 40],\n      \"axis\": [0, -1, 0]\n    },\n    {\n      \"id\": \"cut_hole_8\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [70, 35, 40],\n      \"axis\": [0, -1, 0]\n    },\n    {\n      \"id\": \"cut_hole_9\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [35, 0, 40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_hole_10\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_2\",\n      \"diameter\": 8,\n      \"depth\": 55,\n      \"start\": [3",
+          "validation": "failed",
+          "error": "1 validation error for CADPartOperationResponse\n  Invalid JSON: EOF while parsing a list at line 113 column 17 [type=json_invalid, input_value='{\\n  \"status\": \"ready\",\\... 55,\\n      \"start\": [3', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/json_invalid"
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_bracket\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 40,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_top_hole\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_base\",\n      \"diameter\": 10,\n      \"depth\": 55,\n      \"start\": [35, 27.5, 40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_bottom_hole\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_base\",\n      \"diameter\": 8,\n      \"depth\": 20,\n      \"start\": [35, 27.5, -40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_left_hole\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_base\",\n      \"diameter\": 8,\n      \"depth\": 20,\n      \"start\": [35, -27.5, -40],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_right_hole\",\n      \"kind\": \"hole\",\n      \"target\": \"sketch_base\",\n      \"diameter\": 8,\n      \"depth\": 20,\n      \"start\": [35, -27.5, 40],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_bracket."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Expected component_id base, got base_support_bracket.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 171.702
+    },
+    {
+      "case": "flanged_pipe",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow flanged pipe: tube OD 44 mm, ID 32 mm, tube length 45 mm; circular flange OD 70 mm and thickness 8 mm, with four 7 mm bolt holes on a 54 mm bolt circle.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          53,
+          70,
+          70
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "7": 4
+        }
+      },
+      "draft_id": "c2fdc1d8-3215-46f9-87cb-bf16f47c9fd2",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 144.152,
+      "attempts": [
+        {
+          "component_id": "pipe_body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pipe_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pipe_body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pipe_body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 45.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pipe_body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pipe_body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 45,\n        \"height\": 32\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 45,\n        \"height\": 32\n      },\n      \"origin\": [0, 0, -6]\n    },\n    {\n      \"id\": \"cavity_extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"cavity_sketch_1.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"extrude_1.id\",\n      \"tool\": \"cavity_extrude_1.id\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pipe_body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pipe_body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 45,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 6,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pipe_body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pipe_body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 45.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"pipe_body\"\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pipe_body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pipe_body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 45,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"pipe_body\"\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 6,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component pipe_body failed after 6 SLM operation attempts: Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 144.158
+    },
+    {
+      "case": "enclosure",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow rectangular enclosure 100 x 70 x 35 mm with 3 mm walls and 3 mm floor, open at the top, plus a separate removable flat lid 3 mm thick.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          70,
+          100,
+          38
+        ],
+        "components": 2,
+        "minimum_operations": 4,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "71c4fcf8-50c7-42b6-aeb0-96e04951382f",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 122.97,
+      "attempts": [
+        {
+          "component_id": "body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 35.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 33.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 35,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 41,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 33,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 41.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 35.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 33.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.id\",\n      \"tool\": \"cavity_cutter.id\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 41.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 33.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 41.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 33.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 41.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 33.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component body failed after 6 SLM operation attempts: Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 122.974
+    },
+    {
+      "case": "perforated_plate",
+      "cohort": "original_15",
+      "prompt": "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          80,
+          120
+        ],
+        "components": 1,
+        "minimum_holes": 8,
+        "hole_diameter_counts": {
+          "6": 8
+        }
+      },
+      "draft_id": "da14dcdc-bc83-4f73-8d21-bde0206f497f",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 134.354,
+      "attempts": [
+        {
+          "component_id": "plate",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plate\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 8,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"create_hole_group_1\",\n      \"kind\": \"hole\",\n      \"target\": \"create_outer_box\",\n      \"diameter\": 6,\n      \"depth\": 8,\n      \"start\": [0, 40, 0],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"create_hole_group_2\",\n      \"kind\": \"hole\",\n      \"target\": \"create_outer_box\",\n      \"diameter\": 6,\n      \"depth\": 8,\n      \"start\": [40, 40, 0],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plate",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plate\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_hole_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plate",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plate\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_hole_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plate",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plate\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity_holes\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plate",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plate\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity_hole_group_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plate",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plate\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_hole_group_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    },\n    {\n      \"id\": \"create_hole_1\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [40.0, 20.0, 4.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_2\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [40.0, 60.0, 4.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_3\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [80.0, 20.0, 4.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_4\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [80.0, 60.0, 4.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_5\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [40.0, 20.0, 4.0],\n      \"axis\": [1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_6\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [40.0, 60.0, 4.0],\n      \"axis\": [1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_7\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [80.0, 20.0, 4.0],\n      \"axis\": [1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"create_hole_8\",\n      \"kind\": \"hole\",\n      \"target\": \"subtract_hole_group_1\",\n      \"diameter\": 6.0,\n      \"depth\": 8.0,\n      \"start\": [80.0, 60.0, 4.0],\n      \"axis\": [1.0, 0.0, 0.0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component plate failed after 6 SLM operation attempts: Extrude create_outer_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 134.357
+    },
+    {
+      "case": "stepped_shaft",
+      "cohort": "original_15",
+      "prompt": "Generate a stepped shaft 140 mm long: central diameter 20 mm for 80 mm, and diameter 14 mm for 30 mm at each end, with a 5 mm keyway on one end.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          14,
+          20,
+          140
+        ],
+        "components": 1,
+        "minimum_operations": 3
+      },
+      "draft_id": "10952989-db3d-4fec-89cb-0f784de9e052",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 163.024,
+      "attempts": [
+        {
+          "component_id": "shaft_base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"shaft_base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 80.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_union_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_1\",\n      \"tool\": \"sketch_2\"\n    },\n    {\n      \"id\": \"hole_op_1\",\n      \"kind\": \"hole\",\n      \"target\": \"boolean_union_1\",\n      \"diameter\": 5.0,\n      \"depth\": 30.0,\n      \"start\": [0, 0, 80],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "shaft_base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"shaft_base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 20.0,\n        \"height\": 5.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 80.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 14.0,\n        \"height\": 5.0\n      },\n      \"origin\": [0, 0, 80]\n    },\n    {\n      \"id\": \"extrude_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"hole_group_1\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_1.id\",\n      \"diameter\": 5.0,\n      \"depth\": 5.0,\n      \"start\": [0, 0, 85],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"hole_group_2\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_2.id\",\n      \"diameter\": 5.0,\n      \"depth\": 5.0,\n      \"start\": [0, 0, 110],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "shaft_base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"shaft_base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 20,\n        \"height\": 5\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 80,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 14,\n        \"height\": 5\n      },\n      \"origin\": [0, 0, 80]\n    },\n    {\n      \"id\": \"extrude_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 30,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"hole_group_1\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_1\",\n      \"diameter\": 5,\n      \"depth\": 5,\n      \"start\": [0, 0, 85],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "shaft_base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"shaft_base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 20.0,\n        \"height\": 5.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 80.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 14.0,\n        \"height\": 5.0\n      },\n      \"origin\": [0, 0, 80.0]\n    },\n    {\n      \"id\": \"extrude_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"hole_group_1\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_2\",\n      \"diameter\": 5.0,\n      \"depth\": 5.0,\n      \"start\": [0, 0, 85.0],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "shaft_base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"shaft_base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 20.0,\n        \"height\": 5.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 80.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 14.0,\n        \"height\": 5.0\n      },\n      \"origin\": [0, 0, 80.0]\n    },\n    {\n      \"id\": \"extrude_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"hole_op_1\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_1\",\n      \"diameter\": 5.0,\n      \"depth\": 5.0,\n      \"start\": [0, 0, 85.0],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"hole_op_2\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_2\",\n      \"diameter\": 5.0,\n      \"depth\": 5.0,\n      \"start\": [0, 0, 110.0],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "shaft_base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"shaft_base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 5.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 80.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"extrude_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 140.0,\n      \"symmetric\": true\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle_profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component shaft_base failed after 6 SLM operation attempts: Extrude sketch_1.profile='rectangle_profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 163.027
+    },
+    {
+      "case": "ribbed_pedestal",
+      "cohort": "original_15",
+      "prompt": "Generate a ribbed support pedestal with a 65 x 60 x 8 mm base, a centered 25 mm diameter column 50 mm tall, and four 6 mm thick reinforcing ribs around the column.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          58,
+          65
+        ],
+        "components": 1,
+        "minimum_operations": 6
+      },
+      "draft_id": "6da005d3-41d8-44c2-8110-2861642ad77f",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 135.22,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 50,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"create_column_centered\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:cylinder\",\n      \"distance\": 50,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_column_from_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base_box\",\n      \"tool\": \"create_column_centered\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 50.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_column\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:circle\",\n      \"distance\": 50.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"create_reinforcing_ribs\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base_box.profile\",\n      \"tool\": \"create_column.id\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 65,\n        \"height\": 60\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 65, \"height\": 60},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 50.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_column\",\n      \"kind\": \"extrude\",\n      \"profile\": \"circle.profile\",\n      \"distance\": 50.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"subtract_column_from_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base\",\n      \"tool\": \"create_column\"\n    },\n    {\n      \"id\": \"create_rib1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_rib2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_rib3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_rib4\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_ribs_from_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base\",\n      \"tool\": \"create_rib1\"\n    },\n    {\n      \"id\": \"subtract_ribs_from_base2\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base\",\n      \"tool\": \"create_rib2\"\n    },\n    {\n      \"id\": \"subtract_ribs_from_base3\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base\",\n      \"tool\": \"create_rib3\"\n    },\n    {\n      \"id\": \"subtract_ribs_from_base4\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base\",\n      \"tool\": \"create_rib4\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 50.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_column_centered\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_2\",\n      \"distance\": 50.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_column_from_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base_box\",\n      \"tool\": \"create_column_centered\"\n    },\n    {\n      \"id\": \"create_reinforcing_rib_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_3\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_reinforcing_rib_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_4\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_reinforcing_rib_3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_5\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_reinforcing_rib_4\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_6\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Expected component_id base, got base_support_pedestal.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 135.223
+    },
+    {
+      "case": "pulley",
+      "cohort": "original_15",
+      "prompt": "Generate a pulley 80 mm outside diameter and 25 mm wide with a 16 mm through bore, two V belt grooves, and a 5 mm keyway.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          25,
+          80,
+          80
+        ],
+        "components": 1,
+        "minimum_holes": 1,
+        "hole_diameter_counts": {
+          "16": 1
+        }
+      },
+      "draft_id": "d3f4800b-e286-4369-ba86-3cafac435568",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 88.802,
+      "attempts": [
+        {
+          "component_id": "pulley_body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pulley_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 16.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": -8.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pulley_body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pulley_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 16.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": -8.0,\n      \"symmetric\": true\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pulley_body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pulley_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 16.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": -8.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pulley_body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pulley_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 16.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": -14.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pulley_body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pulley_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 16.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": -8.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "pulley_body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"pulley_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 16.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": -14.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component pulley_body failed after 6 SLM operation attempts: Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 88.807
+    },
+    {
+      "case": "pipe_reducer",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow concentric pipe reducer 60 mm long, inlet outside diameter 48 mm, outlet outside diameter 32 mm, 3 mm wall thickness, with both ends open.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          48,
+          48,
+          60
+        ],
+        "components": 1,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "91b2e7b4-4589-4071-86e0-162b7417559f",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 113.625,
+      "attempts": [
+        {
+          "component_id": "body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 32.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": 29.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 60,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 32,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 54,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 32.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 29.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 32.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 29.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 32.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 29.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 32.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 29.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component body failed after 6 SLM operation attempts: Extrude box_outer.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 113.63
+    },
+    {
+      "case": "motor_frame",
+      "cohort": "original_15",
+      "prompt": "Generate a rectangular motor mounting frame 120 x 90 mm with 8 mm thick rails, 35 mm height, open center, and four 9 mm mounting holes.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          35,
+          90,
+          120
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "9": 4
+        }
+      },
+      "draft_id": "cf229572-e8e1-4635-9741-d35230d6c992",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 80.216,
+      "attempts": [
+        {
+          "component_id": "body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 35.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_center\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 35.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 35.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_holes\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 35.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_holes\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 35.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_holes\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 35.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component body failed after 6 SLM operation attempts: Extrude create_outer_box.profile='ExtrudeProfile_1' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 80.221
+    },
+    {
+      "case": "robot_arm",
+      "cohort": "original_15",
+      "prompt": "Generate a simple three-component robotic arm assembly: 70 mm diameter base disk 12 mm high, 120 mm long 25 mm diameter first link, and 90 mm long 20 mm diameter second link, placed end to end with revolute-axis holes.",
+      "acceptance_expectations": {
+        "components": 3,
+        "minimum_holes": 2
+      },
+      "draft_id": "a08f9b21-3935-42f8-a578-c0ffc5ce20e1",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 98.752,
+      "attempts": [
+        {
+          "component_id": "base_disk",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_disk\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_disk_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 70.0, \"height\": 12.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_disk\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_disk_sketch.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base_disk",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_disk\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_disk_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70,\n        \"height\": 12\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_disk\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_disk_sketch.profile\",\n      \"distance\": 6,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base_disk",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_disk\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_disk_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70.0,\n        \"height\": 12.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_disk\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_disk_sketch.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base_disk",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_disk\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_disk_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70.0,\n        \"height\": 12.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_disk\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_disk_sketch.profile\",\n      \"distance\": 6.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base_disk",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_disk\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_disk_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70,\n        \"height\": 12\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_disk\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_disk_sketch.profile\",\n      \"distance\": 6,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base_disk",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_disk\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_disk_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 70,\n        \"height\": 12\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_disk\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_disk_sketch.profile\",\n      \"distance\": 6,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component base_disk failed after 6 SLM operation attempts: Extrude extrude_base_disk.profile='create_base_disk_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 98.756
+    },
+    {
+      "case": "bearing_housing",
+      "cohort": "original_15",
+      "prompt": "Generate a bearing support housing with 70 x 45 x 10 mm foot, 38 mm wide upright block 45 mm high, 25 mm through bore centered 25 mm above the foot, and two 8 mm mounting holes.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          45,
+          55,
+          70
+        ],
+        "components": 1,
+        "minimum_holes": 3,
+        "hole_diameter_counts": {
+          "8": 2,
+          "25": 1
+        }
+      },
+      "draft_id": "c08e776f-2434-4de5-95fb-d653149d14c0",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 102.001,
+      "attempts": [
+        {
+          "component_id": "foot",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"foot\",\n  \"operations\": [\n    {\n      \"id\": \"create_foot_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 38.0, \"height\": 45.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_foot_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_foot_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_foot_sketch.profile='create_foot_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "foot",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"foot_support_housing\",\n  \"operations\": [\n    {\n      \"id\": \"create_foot_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 38.0,\n        \"height\": 45.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_foot_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_foot_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id foot, got foot_support_housing."
+        },
+        {
+          "component_id": "foot",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"foot_support_housing\",\n  \"operations\": [\n    {\n      \"id\": \"create_foot_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"foot.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_upright_block\",\n      \"kind\": \"extrude\",\n      \"profile\": \"upright_block_profile\",\n      \"distance\": 45.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"subtract_hole_from_foot_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_foot_base\",\n      \"tool\": \"foot_hole_cutter\"\n    },\n    {\n      \"id\": \"subtract_hole_from_upright_block\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_upright_block\",\n      \"tool\": \"upright_block_hole_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id foot, got foot_support_housing."
+        },
+        {
+          "component_id": "foot",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"foot_support_housing\",\n  \"operations\": [\n    {\n      \"id\": \"create_foot_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"foot.profile\",\n      \"distance\": 10,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_upright_block\",\n      \"kind\": \"extrude\",\n      \"profile\": \"upright_block_profile\",\n      \"distance\": 45,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id foot, got foot_support_housing."
+        },
+        {
+          "component_id": "foot",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"foot_support_housing\",\n  \"operations\": [\n    {\n      \"id\": \"create_foot_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"foot.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_upright_block\",\n      \"kind\": \"extrude\",\n      \"profile\": \"upright_block_profile\",\n      \"distance\": 45.0,\n      \"symmetric\": true\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id foot, got foot_support_housing."
+        },
+        {
+          "component_id": "foot",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"foot_support_housing\",\n  \"operations\": [\n    {\n      \"id\": \"create_foot_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_1\",\n      \"distance\": 45.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"create_upright_block\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile_2\",\n      \"distance\": 45.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_hole_from_foot_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_foot_base\",\n      \"tool\": \"HoleOp_1\"\n    },\n    {\n      \"id\": \"subtract_hole_from_upright_block\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_upright_block\",\n      \"tool\": \"HoleOp_2\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id foot, got foot_support_housing."
+        }
+      ],
+      "error": "Component foot failed after 6 SLM operation attempts: Expected component_id foot, got foot_support_housing.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 102.003
+    },
+    {
+      "case": "heat_sink",
+      "cohort": "original_15",
+      "prompt": "Generate a heat sink with an 80 x 60 x 6 mm base and twelve evenly spaced parallel fins, each 2 mm thick, 25 mm tall and 55 mm long.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          31,
+          60,
+          80
+        ],
+        "components": 1,
+        "minimum_operations": 13
+      },
+      "draft_id": "cc290601-d46e-4d41-b2e0-25d3bcb5fd1e",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 88.604,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 55.0, \"height\": 25.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 2.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 55.0,\n        \"height\": 25.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 2.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 55.0,\n        \"height\": 25.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 2.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 55.0,\n        \"height\": 25.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 2.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 55,\n        \"height\": 25\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 2.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 55.0,\n        \"height\": 25.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 2.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 88.606
+    },
+    {
+      "case": "container_lid",
+      "cohort": "original_15",
+      "prompt": "Generate a cylindrical container 50 mm outside diameter and 80 mm tall with 3 mm wall and floor, plus a separate removable lid 8 mm tall with matching fit.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          50,
+          50,
+          88
+        ],
+        "components": 2,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "fdc706b8-9b2f-48da-8e3b-e7ce20144b9c",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 68.595,
+      "attempts": [],
+      "error": "Plan disagrees with explicit request constraints: Lid thickness assumption must remain 3 mm; planned lid height is None. With lid included in total height, body external height must be 77 mm. Open body interior length must be -6 mm for 3 mm wall/floor; got None. Open body interior width must be -6 mm for 3 mm wall/floor; got 6.0. Plan assumptions must explicitly document the 3 mm lid thickness and that the lid is included in overall height.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 68.596
+    },
+    {
+      "case": "multi_component",
+      "cohort": "original_15",
+      "prompt": "Generate a four-component mechanical clamp assembly: 60 x 40 x 10 mm base, 45 x 10 x 35 mm upright jaw, 12 mm diameter by 70 mm long screw, and 20 mm diameter hand knob; place them as a clamp.",
+      "acceptance_expectations": {
+        "components": 4
+      },
+      "draft_id": "831d2a38-e4aa-4ef1-b033-144d154b6255",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 85.775,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='ExtrudeProfile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 60.0,\n        \"height\": 40.0\n      }\n    },\n    {\n      \"id\": \"extrude_create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10.0\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_create_base_box.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 60,\n        \"height\": 40\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_box.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Extrude extrude_base_box.profile='create_base_box_profile.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 85.779
+    },
+    {
+      "case": "cable_gland_plate_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make one cable-gland mounting plate, 90 mm long, 55 mm wide and 8 mm thick, with a centered 22 mm through opening and four 6 mm mounting holes, one near each corner.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          55,
+          90
+        ],
+        "components": 1,
+        "minimum_holes": 5,
+        "hole_diameter_counts": {
+          "6": 4,
+          "22": 1
+        }
+      },
+      "draft_id": "301b20d2-3b38-4a4f-97e0-53d6c1f78c5d",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 99.962,
+      "attempts": [
+        {
+          "component_id": "body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:circle\",\n      \"distance\": 55.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 90.0,\n        \"height\": 55.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 90,\n        \"height\": 55\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_body\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"cutter_center\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle_profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 90,\n        \"height\": 55\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 90.0,\n        \"height\": 55.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 8.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component body failed after 6 SLM operation attempts: Extrude extrude_1.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 99.964
+    },
+    {
+      "case": "spacer_sleeve_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create one hollow cylindrical spacer sleeve, 48 mm long, 36 mm outside diameter and 24 mm inside diameter, with both ends open.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          36,
+          36,
+          48
+        ],
+        "components": 1,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "c9af50ad-fab7-4e0a-a0b5-e2686a375338",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 110.475,
+      "attempts": [
+        {
+          "component_id": "body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 24.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2.profile\",\n      \"distance\": -6.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude box_outer.profile='sketch_1.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 48.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1.profile\",\n      \"distance\": 24.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 12.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer.profile\",\n      \"tool\": \"cavity_cutter.profile\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 48,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"sketch_2.profile\"\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 36,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_cavity_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_2.profile\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 48.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 48.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"cavity_cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"body\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 48.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_1.profile\",\n      \"tool\": \"cavity_cutter\"\n    },\n    {\n      \"id\": \"cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle profile\",\n      \"distance\": 24.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component body failed after 6 SLM operation attempts: Extrude sketch_1.profile='rectangle profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 110.478
+    },
+    {
+      "case": "column_pedestal_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a single support pedestal with a 42 x 42 x 10 mm square base and a centered 18 x 18 mm column rising 40 mm above the base.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          42,
+          42,
+          50
+        ],
+        "components": 1,
+        "minimum_operations": 2
+      },
+      "draft_id": "ad952833-546b-4f5a-9176-0886074acc51",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 89.828,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 42.0, \"height\": 42.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_base_sketch.profile='create_base_sketch.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 42.0,\n        \"height\": 42.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 42.0, \"height\": 42.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 42.0, \"height\": 42.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 42.0, \"height\": 42.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base_support_pedestal\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 42.0, \"height\": 42.0},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_sketch.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Expected component_id base, got base_support_pedestal."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Expected component_id base, got base_support_pedestal.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 89.83
+    },
+    {
+      "case": "sensor_cover_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a two-component sensor enclosure with a 72 x 48 x 24 mm hollow open-top body, 2 mm walls and floor, plus a separate 2 mm flat lid included in the 26 mm assembled height.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          48,
+          72,
+          26
+        ],
+        "components": 2,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "addfa5a1-dce5-415e-994a-b88bcf1c1322",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 107.345,
+      "attempts": [
+        {
+          "component_id": "sensor_enclosure_body",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"sensor_enclosure_body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 24.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "sensor_enclosure_body",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"sensor_enclosure_body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 24.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "sensor_enclosure_body",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"sensor_enclosure_body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 72.0,\n        \"height\": 48.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_outer_box.profile\",\n      \"distance\": 24.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_floor_hole\",\n      \"kind\": \"hole\",\n      \"target\": \"extrude_outer_box.id\",\n      \"diameter\": 2.0,\n      \"depth\": 24.0,\n      \"start\": [36, 24, 12],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_outer_box.profile='create_outer_box.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "sensor_enclosure_body",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"sensor_enclosure_body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_outer_box.profile\",\n      \"distance\": 12.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"subtract_cavity\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter_center\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='create_outer_box.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "sensor_enclosure_body",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"sensor_enclosure_body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 72.0,\n        \"height\": 48.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_outer_box.profile\",\n      \"distance\": 24.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_outer_box.profile='create_outer_box.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "sensor_enclosure_body",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"sensor_enclosure_body\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 72.0,\n        \"height\": 48.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_outer_box.profile\",\n      \"distance\": 24.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude extrude_outer_box.profile='create_outer_box.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component sensor_enclosure_body failed after 6 SLM operation attempts: Extrude extrude_outer_box.profile='create_outer_box.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 107.348
+    },
+    {
+      "case": "cylindrical_coupler_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make a two-part coaxial coupler assembly: a 28 mm diameter by 30 mm long plug and a separate 42 mm diameter by 8 mm long collar, placed end to end without overlap.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          38,
+          42,
+          42
+        ],
+        "components": 2
+      },
+      "draft_id": "e324ed4c-6c77-4491-a10c-295b74aaf9ee",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 86.189,
+      "attempts": [
+        {
+          "component_id": "plug",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plug\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"cut_hole\",\n      \"kind\": \"hole\",\n      \"target\": \"create_outer_box\",\n      \"diameter\": 28.0,\n      \"depth\": 30.0,\n      \"start\": [14.0, 0.0, 0.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plug",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plug\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_all_features\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plug",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plug\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_all_features\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plug",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plug\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_all_features\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plug",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plug\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_all_features\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "plug",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"plug\",\n  \"operations\": [\n    {\n      \"id\": \"create_outer_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_all_features\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_outer_box\",\n      \"tool\": \"cutter\"\n    }\n  ]\n}",
+          "validation": "failed",
+          "error": "Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        }
+      ],
+      "error": "Component plug failed after 6 SLM operation attempts: Extrude create_outer_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 86.191
+    }
+  ],
+  "system_memory_bytes": {
+    "total": 16849256448,
+    "available_after_benchmark": 2758467584
+  },
+  "completed_at": "2026-12-26T11:17:53.707605+00:00",
+  "preview_ready_count": 0,
+  "geometrically_correct_count": 0,
+  "unresolved_count": 20,
+  "geometrically_incorrect_preview_count": 0
+}

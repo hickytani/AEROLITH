@@ -1,0 +1,65 @@
+﻿# AEROLITH SLM system-generation acceptance report
+
+Date: 2026-12-27  
+Baseline commit: `584b873`  
+Scope: the new staged general-purpose engineering-system generator requested after the baseline enclosure demo.
+
+## Acceptance result
+
+**Not accepted.** The new staged pipeline does not reliably complete an end-to-end generation. It timed out during requirements inference in the actual Studio workflow. The requested all-system generation, modification, and benchmark targets are not met. Do not treat valid preview solids as geometrically correct cases.
+
+The preceding implementation did demonstrate one mandatory enclosure request in Studio and an approved same-design follow-up; that is a separate, earlier workflow and does not validate the newly added hierarchy/requirements stages. Its independent STEP evidence remains at `docs/evidence/slm-acceptance/`.
+
+## Measured model/runtime evidence
+
+A same-task structured requirements comparison was run locally on CPU with Ollama 0.40.25, 2048-token context, and one parallel request:
+
+| Model | Result | Latency | Structured result |
+|---|---|---:|---|
+| `qwen2.5-coder:3b` | Valid JSON | 86.99 s | Five requirements; explicit 160, 100, 60, and 3 mm values; lid 3 mm and overall-height assumption represented |
+| `qwen2.5:0.5b` | Valid JSON | 29.45 s | Four requirements; numeric dimensions present, but lid thickness only appeared in free-text assumptions |
+
+The 0.5B model is faster for this single small extraction, but omits a required value from structured requirements and has not demonstrated CAD operation reliability. It is not a qualified replacement. The 3B model's latency is too high for the current multi-stage request under this host's observed load. A CUDA attempt failed in PTX JIT with a memory-allocation error; forced CPU execution avoided that failure but did not make the staged workflow reliably finish.
+
+The actual Studio job `ebed2148-cab2-4058-a367-46f7f8d1afa1` ended `inference_failed` at the requirements stage after a local model timeout (~242 s); no raw SLM output was returned for that attempt. Other preserved stage attempts show truncated requirements JSON, hierarchy/plan disagreement, and a lid plan that failed the explicit assumption/geometry checks. This means the bottleneck is not solely the CAD kernel: requirement extraction latency/truncation and stage-to-stage model reasoning are upstream blockers.
+
+## CAD and benchmark diagnosis
+
+The full 20-case reference-label-fix benchmark completed: **0/15 original and 0/5 unseen geometrically correct**. No case passed geometric acceptance. The later rerun completed only four cases: one reached preview readiness but failed OCCT geometry checks; three ended in inference or planning failures. It cannot be reported as a successful benchmark rerun.
+
+Raw operation failures in the complete run included unresolved sketch/profile references (for example, `rectangle.profile` where an earlier Sketch operation ID is required), component ID mismatch/retry loops, and operation sequences that passed schema repair but produced geometrically incorrect solids. The per-component reference normalization and hierarchy/plan validation added in this turn address some representation errors, but they do not establish correct operation reasoning or robust whole-system generation.
+
+Root-cause status:
+
+- **Model reasoning:** still fails to preserve constraints and generate reliable per-component operations; hierarchy/plans may disagree.
+- **Operation schemas/references:** invalid symbolic profile labels and component IDs were observed; a limited normalizer now resolves local prior-sketch references and tests cover it.
+- **Coordinate conventions:** explicit local-component coordinates followed by one assembly translation are described in the pipeline, but geometric benchmark failures remain.
+- **Missing operations:** no evidence that the present operation vocabulary can cover the requested general range of mechanisms and complete systems.
+- **Execution/feedback:** OCCT validation rejects invalid or incorrect results; it is functioning as a gate, but the model does not yet reliably correct from feedback.
+- **Frontend integration:** the prior Studio enclosure flow rendered correctly. The new staged UI job path was exercised, but its live generation failed before preview because backend inference timed out. Do not claim the new UI path passed.
+
+## Scope explicitly not demonstrated
+
+- Six complete multi-component system requests: not run to acceptance; 0 accepted.
+- Same-project system revisions and verified downstream change impact: not demonstrated.
+- Aircraft or automotive system generation and verification: not demonstrated.
+- 12/15 geometric benchmark target: failed at 0/15 on the complete recorded run.
+- End-to-end system STEP, component tree, review, revision, and browser acceptance for the new staged pipeline: not achieved.
+
+## Code changes in this turn
+
+The implementation adds structured requirements and hierarchy stages, per-component planning, parent/relationship data, stage raw-output persistence, limited operation-reference normalization, background draft jobs and stage polling in Studio, plus focused tests. These changes are partial and are not an acceptance pass.
+
+Focused tests: `services/api/tests/test_cad_system_generation.py` passed 4/4 during this turn. Syntax checks also passed earlier in the turn. The full repository suite was not rerun after these changes.
+
+## Reproduction and evidence
+
+- `model-comparison-structured-requirements.json`: raw outputs and latency for both local models.
+- `failed-ui-requirements-timeout.json`: actual Studio job record for the timeout.
+- `failed-requirements-truncation.json`: raw stage attempts ending in invalid/truncated requirements output.
+- `failed-hierarchy-component-planning.json`: preserved staged planning outputs and validation failure.
+- `benchmark-20-complete-baseline.json`: complete 20-case benchmark, 0 geometric passes.
+- `benchmark-20-partial-rerun.json`: four-case incomplete rerun.
+- `prior-studio-enclosure-occt-validation.json`: independent validation from the separate preceding enclosure demonstration.
+
+The app was previously served at `http://127.0.0.1:3000/`. Open Studio and use “Local prompt to editable CAD.” The newly staged route currently cannot be recommended as a successful generator because the live inference attempt timed out.

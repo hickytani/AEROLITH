@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Literal
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.responses import JSONResponse, Response
@@ -39,6 +39,8 @@ from . import domain_calcs as _domain_calcs  # registers calculation providers
 from . import materials as materials_lib
 from . import mechanical as mech_domain
 from . import mechanical_closure as mech_closure
+from . import engineering_inputs as input_engine
+from . import cad_generation as cad_generation_engine
 from . import component_library
 from . import orchestration as orch_engine
 from .assemblies import build_assembly_evidence
@@ -71,7 +73,7 @@ from .model_platform import (
 from .verification import VerificationState, summarize
 
 app = FastAPI(title="AeroPKmech API", version="0.2.0", description="Versioned educational spur gear design workflow")
-app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"], allow_methods=["GET", "POST", "PATCH", "DELETE"], allow_headers=["*"])
+app.add_middleware(CORSMiddleware, allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"], allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["*"])
 ROOT = Path(__file__).resolve().parents[3]
 ARTIFACTS = Path(os.environ.get("AEROPKMECH_ARTIFACTS_DIR", ROOT / "artifacts"))
 PUBLIC = ROOT / "public"
@@ -144,6 +146,7 @@ def _project_component_ids(design) -> list[str]:
     ids = [component.id for component in design.components]
     if design.family == "mechanical_assembly":
         ids.extend(component.id for component in design.accessories)
+        ids.extend(component["id"] for component in getattr(design, "reconstructed_components", []))
     return ids
 
 
@@ -1841,6 +1844,8 @@ def assign_project_material(body: MaterialAssignRequest):
         target = next((component for component in data.get("components", []) if component.get("id") == body.component_id), None)
         if target is None and design.family == "mechanical_assembly":
             target = next((component for component in data.get("accessories", []) if component.get("id") == body.component_id), None)
+            if target is None:
+                target = next((component for component in data.get("reconstructed_components", []) if component.get("id") == body.component_id), None)
         if target is None:
             raise HTTPException(status_code=422, detail=f"Unknown component '{body.component_id}' for family '{design.family}'.")
         target["material_id"] = mat.id
@@ -1866,6 +1871,157 @@ def orchestrate_interpret_endpoint(body: OrchestrateRequest):
 @app.get("/api/v1/projects")
 def list_projects_endpoint():
     return {"projects": orch_engine.list_saved_projects()}
+
+
+@app.post("/api/v1/engineering-inputs/drafts", status_code=201)
+def create_engineering_input_draft():
+    return input_engine.new_draft()
+
+
+@app.get("/api/v1/engineering-inputs/drafts/{draft_id}")
+def get_engineering_input_draft(draft_id: str):
+    try: return input_engine.get_draft(draft_id)
+    except (ValueError, OSError, json.JSONDecodeError, ValidationError) as exc: raise HTTPException(status_code=404, detail="Draft not found or unreadable.") from exc
+
+
+@app.post("/api/v1/engineering-inputs/drafts/{draft_id}/files", status_code=201)
+async def upload_engineering_input(draft_id: str, file: UploadFile = File(...)):
+    try:
+        draft = input_engine.get_draft(draft_id)
+        payload = await file.read(input_engine.MAX_FILE_BYTES + 1)
+        item = input_engine.store_upload(draft, file.filename or "input", payload)
+        return item
+    except (ValueError, UnicodeDecodeError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except (OSError, json.JSONDecodeError, ValidationError) as exc: raise HTTPException(status_code=404, detail="Draft not found or unreadable.") from exc
+
+
+@app.delete("/api/v1/engineering-inputs/drafts/{draft_id}/files/{file_id}")
+def delete_engineering_input_file(draft_id: str, file_id: str):
+    try:
+        draft = input_engine.get_draft(draft_id)
+        item = next((entry for entry in draft["files"] if entry["id"] == file_id), None)
+        if item is None: raise HTTPException(status_code=404, detail="File not found.")
+        (input_engine._draft_path(draft_id).parent / item["path"]).unlink(missing_ok=True)
+        draft["files"].remove(item); input_engine.save_draft(draft)
+        return draft
+    except (ValueError, OSError, json.JSONDecodeError, ValidationError) as exc: raise HTTPException(status_code=404, detail="Draft not found or unreadable.") from exc
+
+
+@app.get("/api/v1/engineering-inputs/drafts/{draft_id}/files/{file_id}/source")
+def get_engineering_input_source(draft_id: str, file_id: str):
+    try:
+        draft = input_engine.get_draft(draft_id)
+        item = next((entry for entry in draft["files"] if entry["id"] == file_id), None)
+        if item is None: raise HTTPException(status_code=404, detail="File not found.")
+        root = input_engine._draft_path(draft_id).parent.resolve()
+        path = (root / item["path"]).resolve()
+        if path.parent != root or not path.is_file(): raise HTTPException(status_code=404, detail="File not found.")
+        media = {".txt": "text/plain; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".pdf": "application/pdf"}[item["suffix"]]
+        return FileResponse(path, media_type=media)
+    except HTTPException: raise
+    except (ValueError, OSError, json.JSONDecodeError, ValidationError) as exc: raise HTTPException(status_code=404, detail="Draft not found or unreadable.") from exc
+
+
+@app.post("/api/v1/engineering-inputs/drafts/{draft_id}/process")
+def process_engineering_input(draft_id: str):
+    try:
+        draft = input_engine.get_draft(draft_id)
+        if not draft["files"]: raise HTTPException(status_code=422, detail="Upload at least one input file.")
+        sources = {}; joined = []
+        for item in draft["files"]:
+            content, rows = input_engine.extract_file(draft_id, item); sources[item["id"]] = (content, rows); joined.append(content)
+        return input_engine.review_extraction(draft, "\n".join(joined), sources)
+    except HTTPException: raise
+    except (ValueError, OSError, RuntimeError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+class EngineeringInputReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    component_type: Literal["shaft", "spacer_collar", "mounting_plate"]
+    parameters: dict[str, object]
+    corrections: dict[str, str] = Field(default_factory=dict)
+    material_id: str | None = Field(default=None, max_length=80)
+
+
+@app.put("/api/v1/engineering-inputs/drafts/{draft_id}/review")
+def review_engineering_input(draft_id: str, body: EngineeringInputReview):
+    try:
+        draft = input_engine.get_draft(draft_id)
+        parameters = input_engine.validate_parameters(body.component_type, body.parameters)
+        if body.material_id is not None:
+            try: materials_lib.get_material(body.material_id)
+            except KeyError as exc: raise ValueError(f"Unknown material '{body.material_id}'.") from exc
+        if "material_name" in draft.get("uncertain_fields", []) and body.material_id is None:
+            raise ValueError("Map the extracted material name to a local catalog ID before approving the reviewed specification.")
+        for name, value in parameters.items():
+            if value is not None and name not in {"hole_positions_xy_mm"} and float(value) <= 0: raise ValueError(f"{name} must be positive.")
+        draft.update(component_type=body.component_type, parameters=parameters, material_id=body.material_id, missing=[], conflicts=[], uncertain_fields=[], status="ready_for_preview", corrections=body.corrections)
+        draft["fields"] += [input_engine.EvidenceField(parameter=k, raw_value=json.dumps(v), normalized_value=float(v) if isinstance(v, (int, float)) else v if isinstance(v, list) else None, input_id="manual-review", original_unit="mm" if isinstance(v, (int, float, list)) else None, normalized_unit="mm", method="manual", source_kind="manual").model_dump(mode="json") for k, v in parameters.items() if isinstance(v, (int, float, list))]
+        if body.material_id is not None:
+            draft["fields"].append(input_engine.EvidenceField(parameter="material_id", raw_value=body.material_id, normalized_value=body.material_id, normalized_unit=None, unit=None, input_id="manual-review", method="manual", source_kind="manual").model_dump(mode="json"))
+        input_engine.save_draft(draft); return draft
+    except (ValueError, KeyError, OSError, json.JSONDecodeError, ValidationError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/engineering-inputs/drafts/{draft_id}/preview")
+def preview_engineering_input(draft_id: str):
+    try: return input_engine.preview(input_engine.get_draft(draft_id))
+    except (ValueError, OSError, KeyError, TypeError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+class EngineeringInputApprove(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    approved: Literal[True]
+    project_id: str = Field(min_length=1, max_length=80)
+    expected_revision: int = Field(ge=1)
+
+
+class EngineeringInputModify(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: int = Field(ge=1)
+    parameters: dict[str, object]
+
+
+@app.post("/api/v1/engineering-inputs/drafts/{draft_id}/approve", status_code=201)
+def approve_engineering_input(draft_id: str, body: EngineeringInputApprove):
+    try:
+        draft = input_engine.get_draft(draft_id)
+        preview = input_engine.preview(draft)
+        try: design = store.load()
+        except Exception as exc: raise HTTPException(status_code=500, detail="Active project cannot be loaded.") from exc
+        if design.family != "mechanical_assembly": raise HTTPException(status_code=422, detail="Activate a mechanical assembly project before approval.")
+        if body.expected_revision != design.revision: raise HTTPException(status_code=409, detail=f"Revision conflict: expected {body.expected_revision}, current {design.revision}.", headers={"X-Design-Revision": str(design.revision)})
+        if any(c["id"] == body.project_id for c in design.reconstructed_components): raise HTTPException(status_code=409, detail="Component ID already exists.")
+        component_id = re.sub(r"[^a-zA-Z0-9_-]", "-", body.project_id).strip("-")
+        if not component_id: raise HTTPException(status_code=422, detail="Component ID must contain letters or digits.")
+        data = design.model_dump(mode="json"); data["reconstructed_components"].append({"id": component_id, "name": component_id, "component_type": draft["component_type"], "parameters": draft["parameters"], "material_id": draft.get("material_id"), "draft_id": draft_id, "source_fields": draft["fields"], "unsupported_features": draft["unsupported_features"], "reconstruction_completeness": "PARTIAL" if draft["unsupported_features"] else "BOUNDED_SUPPORTED_CLASS"})
+        data["revision"] += 1; data["updated_at"] = datetime.now(timezone.utc).isoformat()
+        candidate = type(design).model_validate(data); save_candidate_at_revision(candidate, design.revision)
+        draft.update(status="approved", approved_project=design.id, approved_revision=candidate.revision, approved_component_id=component_id); input_engine.save_draft(draft)
+        return {"project": response(candidate), "component_id": component_id, "preview": preview}
+    except HTTPException: raise
+    except (ValueError, OSError, KeyError, TypeError, ValidationError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.put("/api/v1/project/reconstructed-components/{component_id}")
+def modify_reconstructed_component(component_id: str, body: EngineeringInputModify):
+    design = store.load()
+    if design.family != "mechanical_assembly": raise HTTPException(status_code=422, detail="Active project is not a mechanical assembly.")
+    if body.expected_revision != design.revision: raise HTTPException(status_code=409, detail=f"Revision conflict: expected {body.expected_revision}, current {design.revision}.", headers={"X-Design-Revision": str(design.revision)})
+    current = next((component for component in design.reconstructed_components if component["id"] == component_id), None)
+    if current is None: raise HTTPException(status_code=404, detail="Reconstructed component not found.")
+    try: parameters = input_engine.validate_parameters(current["component_type"], body.parameters)
+    except (ValueError, KeyError, TypeError, ValidationError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+    data = design.model_dump(mode="json")
+    target = next(component for component in data["reconstructed_components"] if component["id"] == component_id)
+    before = target["parameters"]
+    target["parameters"] = parameters
+    data["history"].append({"action": "reviewed_cad_parametric_edit", "component_id": component_id, "from_revision": design.revision, "parameters_before": before, "parameters_after": parameters, "updated_at": datetime.now(timezone.utc).isoformat()})
+    data["revision"] += 1; data["updated_at"] = datetime.now(timezone.utc).isoformat()
+    try:
+        candidate = type(design).model_validate(data); save_candidate_at_revision(candidate, design.revision)
+    except (ValueError, ValidationError) as exc: raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return response(candidate)
 
 
 @app.post("/api/v1/projects", status_code=201)
@@ -2346,12 +2502,52 @@ def cad_draft_create_endpoint(body: cad_generation_engine.CADPromptRequest):
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
+@app.post("/api/v1/cad/drafts/jobs", status_code=202)
+def cad_draft_create_job_endpoint(body: cad_generation_engine.CADGenerationJobRequest, background_tasks: BackgroundTasks):
+    if body.parent_draft_id:
+        try:
+            parent = cad_generation_engine.get_draft(body.parent_draft_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        if parent.get("status") != "preview_ready":
+            raise HTTPException(status_code=409, detail="The source design is not a validated preview.")
+        current_revision = parent.get("revision", 1)
+        if body.expected_revision != current_revision:
+            raise HTTPException(status_code=409, detail=f"Revision conflict: expected {body.expected_revision}, current revision is {current_revision}.")
+    job_id = str(uuid.uuid4())
+    background_tasks.add_task(cad_generation_engine.run_draft_job, body.prompt, job_id, body.parent_draft_id)
+    return {"id": job_id, "status": "generating", "current_stage": "requirements", "parent_draft_id": body.parent_draft_id}
+
+
 @app.get("/api/v1/cad/drafts/{draft_id}")
 def cad_draft_get_endpoint(draft_id: str):
     try:
         return cad_generation_engine.get_draft(draft_id)
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/cad/drafts/{draft_id}/modifications")
+def cad_draft_modification_endpoint(draft_id: str, body: cad_generation_engine.CADModificationRequest):
+    try:
+        current = cad_generation_engine.get_draft(draft_id)
+        if current.get("revision") != body.expected_revision:
+            raise HTTPException(status_code=409, detail=f"Expected revision {body.expected_revision}, current revision is {current.get('revision')}.")
+        return cad_generation_engine.create_draft(body.prompt, draft_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/api/v1/cad/drafts/{draft_id}/approve")
+def cad_draft_approve_endpoint(draft_id: str, body: cad_generation_engine.CADApprovalRequest):
+    try:
+        return cad_generation_engine.approve_modification(draft_id, body.proposal_id, body.expected_revision)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
 
 
 @app.patch("/api/v1/cad/drafts/{draft_id}/parameters")
@@ -2369,6 +2565,16 @@ def cad_draft_preview_endpoint(draft_id: str):
     try:
         return Response(cad_generation_engine.export_stl(draft_id), media_type="model/stl", headers={"Content-Disposition": f'inline; filename="cad-draft-{draft_id}.stl"'})
     except (KeyError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/cad/drafts/{draft_id}/components/{component_id}.stl")
+def cad_draft_component_preview_endpoint(draft_id: str, component_id: str):
+    try:
+        return Response(cad_generation_engine.export_component_stl(draft_id, component_id), media_type="model/stl")
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 

@@ -1,0 +1,241 @@
+{
+  "original": {
+    "file": "studio-enclosure-original.step",
+    "sha256": "8840cb730aa34639b8ada32bd93e02f9f29e707304fc9a92c8421879cda808f3",
+    "bytes": 46482,
+    "reimported_by": "CadQuery with OpenCascade",
+    "iso_10303_21": true,
+    "solid_count": 2,
+    "all_solids_valid": true,
+    "overall_dimensions_mm": [
+      160.0,
+      100.0,
+      60.0
+    ],
+    "body_dimensions_mm": [
+      160.0,
+      100.0,
+      57.0
+    ],
+    "lid_dimensions_mm": [
+      160.0,
+      100.0,
+      3.0
+    ],
+    "expected_overall_dimensions_mm": [
+      160.0,
+      100.0,
+      60.0
+    ],
+    "expected_body_dimensions_mm": [
+      160.0,
+      100.0,
+      57.0
+    ],
+    "expected_lid_dimensions_mm": [
+      160.0,
+      100.0,
+      3.0
+    ],
+    "expected_hollow_interior_mm": [
+      154.0,
+      94.0,
+      54.0
+    ],
+    "wall_and_floor_thickness_mm": 3.0,
+    "overlap_volume_mm3": 0.0,
+    "interior_wall_and_floor_probe_checks": [
+      {
+        "point_mm": [
+          0,
+          0,
+          30
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          76.5,
+          0,
+          30
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          77.5,
+          0,
+          30
+        ],
+        "expected_material": true,
+        "material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          45.5,
+          30
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          47.5,
+          30
+        ],
+        "expected_material": true,
+        "material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          0,
+          1.5
+        ],
+        "expected_material": true,
+        "material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          0,
+          3.5
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "modified": {
+    "file": "studio-enclosure-modified.step",
+    "sha256": "5f19c1ec588d04d9dd2d62a250249a90fee89f9b30be7964e7d4de1cf51aecc7",
+    "bytes": 46482,
+    "reimported_by": "CadQuery with OpenCascade",
+    "iso_10303_21": true,
+    "solid_count": 2,
+    "all_solids_valid": true,
+    "overall_dimensions_mm": [
+      180.0,
+      100.0,
+      60.0
+    ],
+    "body_dimensions_mm": [
+      180.0,
+      100.0,
+      57.0
+    ],
+    "lid_dimensions_mm": [
+      180.0,
+      100.0,
+      3.0
+    ],
+    "expected_overall_dimensions_mm": [
+      180.0,
+      100.0,
+      60.0
+    ],
+    "expected_body_dimensions_mm": [
+      180.0,
+      100.0,
+      57.0
+    ],
+    "expected_lid_dimensions_mm": [
+      180.0,
+      100.0,
+      3.0
+    ],
+    "expected_hollow_interior_mm": [
+      172.0,
+      92.0,
+      53.0
+    ],
+    "wall_and_floor_thickness_mm": 4.0,
+    "overlap_volume_mm3": 0.0,
+    "interior_wall_and_floor_probe_checks": [
+      {
+        "point_mm": [
+          0,
+          0,
+          30
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          85.5,
+          0,
+          30
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          86.5,
+          0,
+          30
+        ],
+        "expected_material": true,
+        "material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          45.5,
+          30
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          47.5,
+          30
+        ],
+        "expected_material": true,
+        "material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          0,
+          3.5
+        ],
+        "expected_material": true,
+        "material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          0,
+          0,
+          4.5
+        ],
+        "expected_material": false,
+        "material": false,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "passed": true
+}

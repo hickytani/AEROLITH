@@ -1,0 +1,359 @@
+{
+  "started_at": "2026-12-26T11:20:12.323539+00:00",
+  "model": "qwen2.5-coder:3b",
+  "runtime": "Ollama local",
+  "cases_completed": 4,
+  "original_cases": 15,
+  "additional_unseen_cases": 5,
+  "cases": [
+    {
+      "case": "l_bracket",
+      "cohort": "original_15",
+      "prompt": "Generate one L-shaped mounting bracket, 80 mm long by 70 mm tall, 12 mm wide legs, 10 mm thick, with two 8 mm mounting holes in the base and two in the upright.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          10,
+          70,
+          80
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "8": 4
+        }
+      },
+      "draft_id": "6f0fecb8-3f04-4ee8-b289-352174ab5c4e",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 105.209,
+      "attempts": [
+        {
+          "component_id": "base",
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"hole_1\",\n      \"kind\": \"hole\",\n      \"target\": \"base\",\n      \"diameter\": 8.0,\n      \"depth\": 70.0,\n      \"start\": [40.0, -35.0, 0.0],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"hole_2\",\n      \"kind\": \"hole\",\n      \"target\": \"base\",\n      \"diameter\": 8.0,\n      \"depth\": 70.0,\n      \"start\": [40.0, -35.0, 10.0],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+          "normalized_response": {
+            "status": "ready",
+            "component_id": "base",
+            "operations": [
+              {
+                "id": "sketch_base",
+                "kind": "extrude",
+                "profile": "rectangle.profile",
+                "distance": 10.0,
+                "symmetric": true
+              },
+              {
+                "id": "hole_1",
+                "kind": "hole",
+                "target": "base",
+                "diameter": 8.0,
+                "depth": 70.0,
+                "start": [
+                  40.0,
+                  -35.0,
+                  0.0
+                ],
+                "axis": [
+                  -1,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "hole_2",
+                "kind": "hole",
+                "target": "base",
+                "diameter": 8.0,
+                "depth": 70.0,
+                "start": [
+                  40.0,
+                  -35.0,
+                  10.0
+                ],
+                "axis": [
+                  -1,
+                  0,
+                  0
+                ]
+              }
+            ]
+          },
+          "validation": "failed",
+          "error": "Extrude sketch_base.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_base\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80,\n        \"height\": 12\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_base\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_base.profile\",\n      \"distance\": 70,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "normalized_response": {
+            "status": "ready",
+            "component_id": "base",
+            "operations": [
+              {
+                "id": "sketch_base",
+                "kind": "sketch",
+                "profile": {
+                  "kind": "rectangle",
+                  "width": 80,
+                  "height": 12
+                },
+                "origin": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "extrude_base",
+                "kind": "extrude",
+                "profile": "sketch_base",
+                "distance": 70,
+                "symmetric": false
+              }
+            ]
+          },
+          "validation": "failed",
+          "error": "Component OCCT checks failed: Component base external width is 12.000 mm; plan requires 10.000 mm.; Assembled external width is 12.000 mm; plan requires 10.000 mm."
+        },
+        {
+          "component_id": "base",
+          "index": 2,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_holes_in_base\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"create_base_box\",\n      \"tool\": \"mounting_hole_cutter\"\n    }\n  ]\n}",
+          "normalized_response": {
+            "status": "ready",
+            "component_id": "base",
+            "operations": [
+              {
+                "id": "create_base_box",
+                "kind": "extrude",
+                "profile": "rectangle.profile",
+                "distance": 10.0,
+                "symmetric": false
+              },
+              {
+                "id": "cut_holes_in_base",
+                "kind": "boolean",
+                "operation": "subtract",
+                "target": "create_base_box",
+                "tool": "mounting_hole_cutter"
+              }
+            ]
+          },
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 3,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80.0,\n        \"height\": 70.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "normalized_response": {
+            "status": "ready",
+            "component_id": "base",
+            "operations": [
+              {
+                "id": "create_base_box_profile",
+                "kind": "sketch",
+                "profile": {
+                  "kind": "rectangle",
+                  "width": 80.0,
+                  "height": 70.0
+                },
+                "origin": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "create_base_box",
+                "kind": "extrude",
+                "profile": "create_base_box_profile",
+                "distance": 10.0,
+                "symmetric": false
+              }
+            ]
+          },
+          "validation": "failed",
+          "error": "Component OCCT checks failed: Component base external height is 10.000 mm; plan requires 70.000 mm.; Component base external width is 70.000 mm; plan requires 10.000 mm.; Assembled external height is 10.000 mm; plan requires 70.000 mm.; Assembled external width is 70.000 mm; plan requires 10.000 mm."
+        },
+        {
+          "component_id": "base",
+          "index": 4,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_hole_1\",\n      \"kind\": \"hole\",\n      \"target\": \"base.create_base_box\",\n      \"diameter\": 8.0,\n      \"depth\": 70.0,\n      \"start\": [40.0, -35.0, 0.0],\n      \"axis\": [-1.0, 0.0, 0.0]\n    },\n    {\n      \"id\": \"cut_hole_2\",\n      \"kind\": \"hole\",\n      \"target\": \"base.create_base_box\",\n      \"diameter\": 8.0,\n      \"depth\": 70.0,\n      \"start\": [-40.0, -35.0, 0.0],\n      \"axis\": [1.0, 0.0, 0.0]\n    }\n  ]\n}",
+          "normalized_response": {
+            "status": "ready",
+            "component_id": "base",
+            "operations": [
+              {
+                "id": "create_base_box",
+                "kind": "extrude",
+                "profile": "rectangle.profile",
+                "distance": 10.0,
+                "symmetric": false
+              },
+              {
+                "id": "cut_hole_1",
+                "kind": "hole",
+                "target": "base.create_base_box",
+                "diameter": 8.0,
+                "depth": 70.0,
+                "start": [
+                  40.0,
+                  -35.0,
+                  0.0
+                ],
+                "axis": [
+                  -1.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "cut_hole_2",
+                "kind": "hole",
+                "target": "base.create_base_box",
+                "diameter": 8.0,
+                "depth": 70.0,
+                "start": [
+                  -40.0,
+                  -35.0,
+                  0.0
+                ],
+                "axis": [
+                  1.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ]
+          },
+          "validation": "failed",
+          "error": "Extrude create_base_box.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes."
+        },
+        {
+          "component_id": "base",
+          "index": 5,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"component_id\": \"base\",\n  \"operations\": [\n    {\n      \"id\": \"create_base_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 80,\n        \"height\": 70\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_base_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_base_box_profile.profile\",\n      \"distance\": 10,\n      \"symmetric\": false\n    }\n  ]\n}",
+          "normalized_response": {
+            "status": "ready",
+            "component_id": "base",
+            "operations": [
+              {
+                "id": "create_base_box_profile",
+                "kind": "sketch",
+                "profile": {
+                  "kind": "rectangle",
+                  "width": 80,
+                  "height": 70
+                },
+                "origin": [
+                  0,
+                  0,
+                  0
+                ]
+              },
+              {
+                "id": "create_base_box_extrude",
+                "kind": "extrude",
+                "profile": "create_base_box_profile",
+                "distance": 10,
+                "symmetric": false
+              }
+            ]
+          },
+          "validation": "failed",
+          "error": "Component OCCT checks failed: Component base external height is 10.000 mm; plan requires 70.000 mm.; Component base external width is 70.000 mm; plan requires 10.000 mm.; Assembled external height is 10.000 mm; plan requires 70.000 mm.; Assembled external width is 70.000 mm; plan requires 10.000 mm."
+        }
+      ],
+      "error": "Component base failed after 6 SLM operation attempts: Component OCCT checks failed: Component base external height is 10.000 mm; plan requires 70.000 mm.; Component base external width is 70.000 mm; plan requires 10.000 mm.; Assembled external height is 10.000 mm; plan requires 70.000 mm.; Assembled external width is 70.000 mm; plan requires 10.000 mm.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 105.211
+    },
+    {
+      "case": "u_bracket",
+      "cohort": "original_15",
+      "prompt": "Generate one U-shaped support bracket, outer width 70 mm, outer height 55 mm, depth 40 mm, 8 mm side walls and a 10 mm bottom, open at the top.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          40,
+          55,
+          70
+        ],
+        "components": 1,
+        "minimum_operations": 3
+      },
+      "draft_id": "7abed0f6-01c2-444c-853f-d6ef7989b9c5",
+      "status": "inference_failed",
+      "elapsed_seconds": 263.756,
+      "attempts": [],
+      "error": "Local model inference timed out.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 263.905
+    },
+    {
+      "case": "flanged_pipe",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow flanged pipe: tube OD 44 mm, ID 32 mm, tube length 45 mm; circular flange OD 70 mm and thickness 8 mm, with four 7 mm bolt holes on a 54 mm bolt circle.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          53,
+          70,
+          70
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "7": 4
+        }
+      },
+      "draft_id": "854cdda6-d033-4083-b374-ff7517050cec",
+      "status": "inference_failed",
+      "elapsed_seconds": 191.262,
+      "attempts": [],
+      "error": "Local model inference failed.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 191.589
+    },
+    {
+      "case": "enclosure",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow rectangular enclosure 100 x 70 x 35 mm with 3 mm walls and 3 mm floor, open at the top, plus a separate removable flat lid 3 mm thick.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          70,
+          100,
+          38
+        ],
+        "components": 2,
+        "minimum_operations": 4,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "e43a5c29-17b6-4521-bbaf-3c8dc7cdd094",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 21.843,
+      "attempts": [],
+      "error": "Plan schema/validation error: Local model inference failed.. Return a complete corrected plan matching the schema.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 21.865
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "id": "ebed2148-cab2-4058-a367-46f7f8d1afa1",
+  "created_at": "2026-12-27T05:22:58.720431+00:00",
+  "prompt": "Design a compact aluminium electronics enclosure measuring 160 mm long, 100 mm wide and 60 mm high, with 3 mm wall thickness and a separate removable lid. Generate the enclosure and lid as separate editable 3D components, correctly positioned relative to each other. Allow me to modify their dimensions and export the complete assembly as a STEP file. Use a documented 3 mm lid thickness assumption, with the lid included in the overall height.",
+  "attempts": [],
+  "status": "inference_failed",
+  "current_stage": "requirements",
+  "engineering_verification": "not_performed",
+  "stages": {
+    "requirements": {
+      "raw_outputs": [],
+      "correction_errors": []
+    }
+  },
+  "error": "Local model inference timed out.",
+  "elapsed_seconds": 241.889
+}
