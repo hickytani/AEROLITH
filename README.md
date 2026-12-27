@@ -75,10 +75,10 @@ The fixed unseen-input matrix and its independent gear/shaft references are in `
 
 ```powershell
 $env:PYTHONPATH = 'services/api'
-uv run --group dev python -m benchmarks.run_benchmark --out docs/evidence/prompt1-of-5/runs/manual
+uv run --group dev python -m benchmarks.run_benchmark --out docs/evidence/benchmarks/manual
 ```
 
-The runner exits nonzero if any scenario or numeric reference fails. It writes machine-readable `benchmark_results.json`, a compact `benchmark_report.md`, and representative CAD exports. See [the Phase 1 generalization report](docs/prompt1-of-5-phase1-generalization-report.md) for the current measured results and limits.
+The runner exits nonzero if any scenario or numeric reference fails. It writes machine-readable `benchmark_results.json`, a compact `benchmark_report.md`, and representative CAD exports. Store local runs under `docs/evidence/benchmarks/`; generated benchmark output is not checked into the source tree.
 
 ## Demonstration
 
@@ -90,7 +90,7 @@ The local assistant can interpret deterministic requests and explain project met
 
 Studio includes an experimental **Local prompt to editable CAD** workflow backed by a staged requirements, assembly, and CAD-operation pipeline. It records model outputs and validates generated solids with the CAD kernel. This workflow is not generally reliable yet: the latest complete 20-design benchmark produced **0/15 original and 0/5 unseen geometrically correct designs**, and the newer staged live run timed out during requirements inference. A separate enclosure demonstration and approved revision passed independent STEP/OCCT checks, but that single result is not a generalization result. Do not use SLM-generated output as verified engineering without independent review.
 
-See the [SLM system-generation acceptance report](docs/slm-system-generation-acceptance-report.md), [failure and model evidence](docs/evidence/slm-system-generation/), and [prior enclosure validation evidence](docs/evidence/slm-acceptance/).
+See the [SLM system-generation acceptance report](docs/slm-system-generation-acceptance-report.md) and its [failure, model, and prior enclosure validation evidence](docs/evidence/slm-system-generation/).
 
 ## Current API
 
@@ -145,4 +145,4 @@ PATCH errors use HTTP 422 with validation messages. Each accepted PATCH incremen
 
 ## Verification and release notes
 
-See [docs/release-notes-v0.3.0-beta.1.md](docs/release-notes-v0.3.0-beta.1.md), [docs/api.md](docs/api.md), [docs/engineering-methods.md](docs/engineering-methods.md), [docs/engineering-reference-validation.md](docs/engineering-reference-validation.md), and [docs/architecture.md](docs/architecture.md). Final release acceptance evidence is recorded in [docs/prompt7-of-7-final-acceptance-report.md](docs/prompt7-of-7-final-acceptance-report.md).
+See [docs/api.md](docs/api.md), [docs/engineering-methods.md](docs/engineering-methods.md), [docs/engineering-reference-validation.md](docs/engineering-reference-validation.md), [docs/architecture.md](docs/architecture.md), and [the current SLM system-generation acceptance report](docs/slm-system-generation-acceptance-report.md). The report links to the current raw model and benchmark evidence.

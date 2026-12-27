@@ -10,7 +10,7 @@ The mandatory enclosure request was entered in the running Studio UI and generat
 
 - Revision 1: assembled 160 x 100 x 60 mm; body 160 x 100 x 57 mm; 3 mm wall and floor; cavity 154 x 94 x 54 mm; separate 160 x 100 x 3 mm lid at z=58.5 mm; two valid solids; zero overlap.
 - Revision 2: same design, approved from revision 1; assembled 180 x 100 x 60 mm; body cavity 172 x 92 x 53 mm; 4 mm wall and floor; separate 180 x 100 x 3 mm lid at z=58.5 mm; two valid solids; zero overlap.
-- Studio exports, screenshots, browser interaction record, raw operation sequences, and independent CadQuery/OpenCascade validation are under `docs/evidence/slm-acceptance/`.
+- The retained independent CadQuery/OpenCascade validation summary is `docs/evidence/slm-system-generation/prior-studio-enclosure-occt-validation.json`. Historical screenshots, operation traces, and STEP binaries were removed from the repository during cleanup.
 
 This result applies to the preceding workflow. It does not validate the newer staged requirements/hierarchy pipeline documented in `docs/slm-system-generation-acceptance-report.md`.
 

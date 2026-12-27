@@ -8,7 +8,7 @@ Scope: the new staged general-purpose engineering-system generator requested aft
 
 **Not accepted.** The new staged pipeline does not reliably complete an end-to-end generation. It timed out during requirements inference in the actual Studio workflow. The requested all-system generation, modification, and benchmark targets are not met. Do not treat valid preview solids as geometrically correct cases.
 
-The preceding implementation did demonstrate one mandatory enclosure request in Studio and an approved same-design follow-up; that is a separate, earlier workflow and does not validate the newly added hierarchy/requirements stages. Its independent STEP evidence remains at `docs/evidence/slm-acceptance/`.
+The preceding implementation did demonstrate one mandatory enclosure request in Studio and an approved same-design follow-up; that is a separate, earlier workflow and does not validate the newly added hierarchy/requirements stages. The retained independent validation summary is `docs/evidence/slm-system-generation/prior-studio-enclosure-occt-validation.json`; older screenshots, traces, and STEP binaries were trimmed from this repository.
 
 ## Measured model/runtime evidence
 

@@ -14,7 +14,7 @@ Release identifier: `aerolith-local-beta-2026-12`
 
 ## Verification basis
 
-This beta was exercised on the current Windows development environment with CPython 3.12, local CadQuery/Open CASCADE, Node.js, and Chromium. It has not been certified on a pristine Windows machine. See [the final acceptance report](./prompt7-of-7-final-acceptance-report.md) and its machine-readable evidence for measured runs and limitations.
+This beta was exercised on the current Windows development environment with CPython 3.12, local CadQuery/Open CASCADE, Node.js, and Chromium. It has not been certified on a pristine Windows machine. Historical prompt-by-prompt artifacts were removed from the repository; current local SLM generation results and limitations are in the [SLM system-generation acceptance report](./slm-system-generation-acceptance-report.md).
 
 ## Important limitations
 
