@@ -1,0 +1,87 @@
+{
+  "captured_at": "2026-12-29",
+  "dataset_validation": {
+    "gear_requirements_v1": {
+      "version": "gear-requirements-synthetic-1.0",
+      "counts": {
+        "train": 3,
+        "validation": 1,
+        "test": 2
+      },
+      "examples": 6
+    },
+    "engineering_v2": {
+      "version": "engineering-v2.1.0",
+      "counts": {
+        "train": 30,
+        "validation": 10,
+        "test": 10
+      },
+      "examples": 50
+    },
+    "engineering_v2_2": {
+      "version": "engineering-v2.2.0",
+      "counts": {
+        "train": 51,
+        "validation": 19,
+        "test": 19
+      },
+      "examples": 89
+    },
+    "engineering_v3": {
+      "version": "engineering-v3.0.0",
+      "counts": {
+        "train": 28,
+        "validation": 12,
+        "test": 14
+      },
+      "examples": 54,
+      "categories": [
+        "bom_costing_request",
+        "engineering_explanation",
+        "intent_classification",
+        "material_selection",
+        "parameter_modification",
+        "requirement_extraction",
+        "tool_selection",
+        "verification_interpretation"
+      ]
+    }
+  },
+  "prior_lora_held_out": {
+    "model": "Qwen2.5-0.5B-Instruct",
+    "task": "engineering requirement extraction, not CAD geometry/tool planning",
+    "test_examples": 19,
+    "base": {
+      "exact_match_rate": 0.0,
+      "mean_field_accuracy": 0.019,
+      "schema_valid_rate": 0.947,
+      "mean_latency_ms": 9676.4
+    },
+    "lora": {
+      "exact_match_rate": 0.0,
+      "mean_field_accuracy": 0.03,
+      "schema_valid_rate": 0.789,
+      "mean_latency_ms": 10422.8
+    },
+    "source": "artifacts/finetuned_eval_report.json"
+  },
+  "current_qlora_preflight": {
+    "ready": true,
+    "training_started": false,
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "driver": "581.95",
+    "total_vram_mib": 6144,
+    "free_vram_mib": 5869,
+    "total_ram_gib": 15.69,
+    "available_ram_gib": 2.49,
+    "free_disk_gib": 336.28,
+    "thresholds": {
+      "vram_mib": 4096,
+      "ram_gib": 12,
+      "available_ram_gib": 1.0,
+      "free_disk_gib": 30
+    }
+  },
+  "decision": "No new QLoRA run: existing adapters target requirement extraction and performed poorly; validated datasets contain no independently checked compositional CAD operation targets, and training the available tiny corpus would not test the observed geometry failure."
+}

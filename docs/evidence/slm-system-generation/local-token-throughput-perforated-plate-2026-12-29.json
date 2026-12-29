@@ -1,0 +1,66 @@
+{
+  "runtime": "Ollama local /api/generate",
+  "model": "qwen2.5-coder:3b",
+  "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+  "prompt": "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge.",
+  "result_metrics": {
+    "total_duration": 28015248300,
+    "load_duration": 14738445700,
+    "prompt_eval_count": 605,
+    "prompt_eval_duration": 1362187000,
+    "eval_count": 224,
+    "eval_duration": 11606142000,
+    "wall_seconds": 28.825,
+    "prompt_tokens_per_second": 444.139,
+    "generation_tokens_per_second": 19.3
+  },
+  "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"120x80x8mm Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"count_x\": 4,\n            \"count_y\": 2,\n            \"edge_margin_mm\": 10\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+  "validation": {
+    "schema_valid": true,
+    "actual_cad_valid": true,
+    "bounds_mm": {
+      "x": 120.0,
+      "y": 80.0,
+      "z": 8.0
+    },
+    "solid_count": 1,
+    "hole_ops": 8,
+    "plan": {
+      "name": "Plate with Holes",
+      "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+      "components": [
+        {
+          "id": "plate",
+          "name": "120x80x8mm Plate",
+          "shape": {
+            "kind": "box",
+            "length_mm": 120.0,
+            "width_mm": 80.0,
+            "height_mm": 8.0
+          },
+          "holes": [],
+          "face_holes": [],
+          "hole_patterns": [
+            {
+              "pattern": "rectangular_grid",
+              "face": "z_min",
+              "diameter_mm": 6.0,
+              "depth_mm": 8.0,
+              "count_x": 4,
+              "count_y": 2,
+              "edge_margin_mm": 10.0
+            }
+          ],
+          "translation_mm": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "assumptions": [
+        "lid_thickness_mm is not specified"
+      ]
+    }
+  }
+}
