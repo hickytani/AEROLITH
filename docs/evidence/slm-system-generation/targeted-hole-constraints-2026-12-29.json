@@ -1,0 +1,334 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "runtime": "local Ollama, typed tool-plan path",
+  "purpose": "targeted regression after generic hole-count and global-dimension prompt improvements",
+  "results": [
+    {
+      "case": "l_bracket",
+      "prompt": "Generate one L-shaped mounting bracket, 80 mm long by 70 mm tall, 12 mm wide legs, 10 mm thick, with two 8 mm mounting holes in the base and two in the upright.",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 80.798,
+      "draft_id": "d2049e70-9f6f-4455-8308-ce0a93bb7481",
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"L-shaped Mounting Bracket\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"mounting_bracket\",\n        \"name\": \"Mounting Bracket\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80,\n          \"width_mm\": 70,\n          \"height_mm\": 12,\n          \"wall_thickness_mm\": 10\n        },\n        \"holes\": [\n          {\"diameter_mm\": 8, \"depth_mm\": 12, \"start_mm\": [40, 35, 0], \"axis\": [-1, 0, 0]},\n          {\"diameter_mm\": 8, \"depth_mm\": 12, \"start_mm\": [40, 35, 12], \"axis\": [-1, 0, 0]}\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified; assume lid thickness of 0 mm.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "L-shaped Mounting Bracket",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "mounting_bracket",
+                "name": "Mounting Bracket",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 70.0,
+                  "height_mm": 12.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 8.0,
+                    "depth_mm": 12.0,
+                    "start_mm": [
+                      40.0,
+                      35.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 8.0,
+                    "depth_mm": 12.0,
+                    "start_mm": [
+                      40.0,
+                      35.0,
+                      12.0
+                    ],
+                    "axis": [
+                      -1.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified; assume lid thickness of 0 mm."
+            ]
+          },
+          "validation": "failed",
+          "error": "Requested approximately 4 holes, but operation sequence contains only 2 hole feature(s) and no sufficient pattern."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"L-shaped Mounting Bracket\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"mounting_bracket\",\n        \"name\": \"Mounting Bracket\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80,\n          \"width_mm\": 70,\n          \"height_mm\": 12,\n          \"wall_thickness_mm\": 10\n        },\n        \"holes\": [\n          {\"diameter_mm\": 8, \"depth_mm\": 6, \"start_mm\": [40, 35, 0], \"axis\": [0, 0, -1]},\n          {\"diameter_mm\": 8, \"depth_mm\": 6, \"start_mm\": [40, 35, 12], \"axis\": [0, 0, -1]}\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"L-shaped bracket has two legs of equal width and height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "L-shaped Mounting Bracket",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "mounting_bracket",
+                "name": "Mounting Bracket",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 70.0,
+                  "height_mm": 12.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 8.0,
+                    "depth_mm": 6.0,
+                    "start_mm": [
+                      40.0,
+                      35.0,
+                      0.0
+                    ],
+                    "axis": [
+                      0.0,
+                      0.0,
+                      -1.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 8.0,
+                    "depth_mm": 6.0,
+                    "start_mm": [
+                      40.0,
+                      35.0,
+                      12.0
+                    ],
+                    "axis": [
+                      0.0,
+                      0.0,
+                      -1.0
+                    ]
+                  }
+                ],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "L-shaped bracket has two legs of equal width and height."
+            ]
+          },
+          "validation": "failed",
+          "error": "Requested approximately 4 holes, but operation sequence contains only 2 hole feature(s) and no sufficient pattern."
+        }
+      ],
+      "geometry": null,
+      "error": "Requested approximately 4 holes, but operation sequence contains only 2 hole feature(s) and no sufficient pattern."
+    },
+    {
+      "case": "perforated_plate",
+      "prompt": "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge.",
+      "status": "preview_ready",
+      "elapsed_seconds": 91.59,
+      "draft_id": "4c67d3eb-81bf-4e0e-904a-463352bf0325",
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"Flat Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"translation_mm\": [0, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not specified; assume it does not affect the height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Plate with Holes",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "plate",
+                "name": "Flat Plate",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 120.0,
+                  "width_mm": 80.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not specified; assume it does not affect the height."
+            ]
+          },
+          "validation": "failed",
+          "error": "Requested holes are missing: operation sequence contains no hole feature or patterned hole feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"Flat Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"holes\": [\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [40, 35, 0], \"axis\": [1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [40, 25, 0], \"axis\": [1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [30, 35, 0], \"axis\": [1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [30, 25, 0], \"axis\": [1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [40, 35, 0], \"axis\": [-1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [40, 25, 0], \"axis\": [-1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [30, 35, 0], \"axis\": [-1, 0, 0]\n          },\n          {\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"start_mm\": [30, 25, 0], \"axis\": [-1, 0, 0]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Plate with Holes",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "plate",
+                "name": "Flat Plate",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 120.0,
+                  "width_mm": 80.0,
+                  "height_mm": 8.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      40.0,
+                      35.0,
+                      0.0
+                    ],
+                    "axis": [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      40.0,
+                      25.0,
+                      0.0
+                    ],
+                    "axis": [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      30.0,
+                      35.0,
+                      0.0
+                    ],
+                    "axis": [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      30.0,
+                      25.0,
+                      0.0
+                    ],
+                    "axis": [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      40.0,
+                      35.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      40.0,
+                      25.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      30.0,
+                      35.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -1.0,
+                      0.0,
+                      0.0
+                    ]
+                  },
+                  {
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "start_mm": [
+                      30.0,
+                      25.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -1.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "geometry": {
+        "bounds_mm": {
+          "x": 120.0,
+          "y": 80.0,
+          "z": 8.0
+        },
+        "volume_mm3": 76064.86731906002,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "error": null
+    }
+  ]
+}

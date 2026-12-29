@@ -1,0 +1,223 @@
+{
+  "case": "perforated_plate",
+  "prompt": "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge.",
+  "status": "unresolved_failure",
+  "elapsed_seconds": 139.885,
+  "draft_id": "6c364ef0-5e59-430f-9e62-24d102707093",
+  "attempts": [
+    {
+      "index": 0,
+      "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"Flat Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [10, 70]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [110, 70]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [50, 10]\n          },\n          {\n            \"face\": \"y_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [70, 10]\n          },\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [50, 40]\n          },\n          {\n            \"face\": \"z_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [70, 40]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [10, 20]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [110, 20]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+      "tool_plan": {
+        "name": "Plate with Holes",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "plate",
+            "name": "Flat Plate",
+            "shape": {
+              "kind": "box",
+              "length_mm": 120.0,
+              "width_mm": 80.0,
+              "height_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [
+              {
+                "face": "x_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  10.0,
+                  70.0
+                ]
+              },
+              {
+                "face": "x_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  110.0,
+                  70.0
+                ]
+              },
+              {
+                "face": "y_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  50.0,
+                  10.0
+                ]
+              },
+              {
+                "face": "y_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  70.0,
+                  10.0
+                ]
+              },
+              {
+                "face": "z_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  50.0,
+                  40.0
+                ]
+              },
+              {
+                "face": "z_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  70.0,
+                  40.0
+                ]
+              },
+              {
+                "face": "x_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  10.0,
+                  20.0
+                ]
+              },
+              {
+                "face": "x_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  110.0,
+                  20.0
+                ]
+              }
+            ],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "lid_thickness_mm is not specified"
+        ]
+      },
+      "validation": "failed",
+      "error": "Hole operation 'plate_face_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+    },
+    {
+      "index": 1,
+      "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"Flat Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [10, 40]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [110, 40]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [50, 10]\n          },\n          {\n            \"face\": \"y_max\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [50, 70]\n          },\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [10, 40]\n          },\n          {\n            \"face\": \"z_max\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [110, 40]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [50, 10]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 6,\n            \"depth_mm\": 8,\n            \"position_uv_mm\": [50, 70]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not included in total height\"\n    ]\n  }\n}",
+      "tool_plan": {
+        "name": "Plate with Holes",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "plate",
+            "name": "Flat Plate",
+            "shape": {
+              "kind": "box",
+              "length_mm": 120.0,
+              "width_mm": 80.0,
+              "height_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [
+              {
+                "face": "x_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  10.0,
+                  40.0
+                ]
+              },
+              {
+                "face": "x_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  110.0,
+                  40.0
+                ]
+              },
+              {
+                "face": "y_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  50.0,
+                  10.0
+                ]
+              },
+              {
+                "face": "y_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  50.0,
+                  70.0
+                ]
+              },
+              {
+                "face": "z_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  10.0,
+                  40.0
+                ]
+              },
+              {
+                "face": "z_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  110.0,
+                  40.0
+                ]
+              },
+              {
+                "face": "x_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  50.0,
+                  10.0
+                ]
+              },
+              {
+                "face": "x_max",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "position_uv_mm": [
+                  50.0,
+                  70.0
+                ]
+              }
+            ],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "lid_thickness_mm is not included in total height"
+        ]
+      },
+      "validation": "failed",
+      "error": "Hole operation 'plate_face_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+    }
+  ],
+  "geometry": null,
+  "error": "Hole operation 'plate_face_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+}
