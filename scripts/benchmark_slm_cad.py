@@ -135,6 +135,10 @@ def evaluate_geometry(draft, expected):
 ALL_CASES = CASES + UNSEEN_CASES
 EVIDENCE = ROOT / "docs" / "evidence" / "slm-system-generation"
 EVIDENCE.mkdir(parents=True, exist_ok=True)
+OUTPUT_PATH = Path(os.environ.get(
+    "AEROLITH_BENCHMARK_OUTPUT",
+    str(EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json"),
+))
 stamp = datetime.now(timezone.utc).isoformat()
 results = []
 
@@ -167,7 +171,7 @@ for index, case in enumerate(ALL_CASES, 1):
     row["wall_seconds"] = round(time.perf_counter() - started, 3)
     results.append(row)
     output = {"started_at": stamp, "model": os.environ.get("AEROPKMECH_CAD_MODEL", "qwen2.5-coder:3b"), "runtime": "Ollama local; constrained typed tool-plan Studio path", "cases_completed": len(results), "original_cases": len(CASES), "additional_unseen_cases": len(UNSEEN_CASES), "cases": results}
-    (EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
+    OUTPUT_PATH.write_text(json.dumps(output, indent=2), encoding="utf-8")
     print(json.dumps({"completed": index, "case": case["id"], "cohort": row["cohort"], "status": row["status"], "geometrically_correct": row["geometric_acceptance"]["geometrically_correct"], "seconds": row["wall_seconds"], "feature_evidence": row.get("feature_evidence")}, ensure_ascii=False), flush=True)
 
 class MEMORYSTATUSEX(ctypes.Structure):
@@ -181,5 +185,5 @@ output["preview_ready_count"] = sum(row["status"] == "preview_ready" for row in 
 output["geometrically_correct_count"] = sum(row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results)
 output["unresolved_count"] = sum(row["status"] != "preview_ready" for row in results)
 output["geometrically_incorrect_preview_count"] = sum(row["status"] == "preview_ready" and not row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results)
-(EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
+OUTPUT_PATH.write_text(json.dumps(output, indent=2), encoding="utf-8")
 print(json.dumps({"benchmark_complete": True, "original_15_geometrically_correct": sum(row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results if row["cohort"] == "original_15"), "additional_5_geometrically_correct": sum(row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results if row["cohort"] == "additional_unseen_5"), "preview_ready": output["preview_ready_count"], "geometrically_incorrect_previews_not_counted": output["geometrically_incorrect_preview_count"], "report_data": str(EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json")}), flush=True)

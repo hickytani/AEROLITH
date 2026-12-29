@@ -1,0 +1,4673 @@
+{
+  "started_at": "2026-12-29T16:41:31.510291+00:00",
+  "model": "qwen2.5-coder:3b",
+  "runtime": "Ollama local; constrained typed tool-plan Studio path",
+  "cases_completed": 20,
+  "original_cases": 15,
+  "additional_unseen_cases": 5,
+  "cases": [
+    {
+      "case": "l_bracket",
+      "cohort": "original_15",
+      "prompt": "Generate one L-shaped mounting bracket, 80 mm long by 70 mm tall, 12 mm wide legs, 10 mm thick, with two 8 mm mounting holes in the base and two in the upright.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          10,
+          70,
+          80
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "8": 4
+        }
+      },
+      "draft_id": "c3f30e17-61b3-473a-9905-cc7af52f782b",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 18.872,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"L-Shaped Mounting Bracket\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"mounting_bracket\",\n        \"name\": \"Mounting Bracket\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80,\n          \"width_mm\": 70,\n          \"height_mm\": 12,\n          \"wall_thickness_mm\": 10\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 12,\n            \"position_uv_mm\": [40, 35]\n          },\n          {\n            \"face\": \"y_max\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 12,\n            \"position_uv_mm\": [60, 35]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 12,\n            \"position_uv_mm\": [40, 35]\n          },\n          {\n            \"face\": \"y_max\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 12,\n            \"position_uv_mm\": [60, 35]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "L-Shaped Mounting Bracket",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "mounting_bracket",
+                "name": "Mounting Bracket",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 70.0,
+                  "height_mm": 12.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 12.0,
+                    "position_uv_mm": [
+                      40.0,
+                      35.0
+                    ]
+                  },
+                  {
+                    "face": "y_max",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 12.0,
+                    "position_uv_mm": [
+                      60.0,
+                      35.0
+                    ]
+                  },
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 12.0,
+                    "position_uv_mm": [
+                      40.0,
+                      35.0
+                    ]
+                  },
+                  {
+                    "face": "y_max",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 12.0,
+                    "position_uv_mm": [
+                      60.0,
+                      35.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'mounting_bracket_face_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"Is there a lid thickness specified for the mounting bracket? If so, what is it?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 18.875
+    },
+    {
+      "case": "u_bracket",
+      "cohort": "original_15",
+      "prompt": "Generate one U-shaped support bracket, outer width 70 mm, outer height 55 mm, depth 40 mm, 8 mm side walls and a 10 mm bottom, open at the top.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          40,
+          55,
+          70
+        ],
+        "components": 1,
+        "minimum_operations": 3
+      },
+      "draft_id": "bf53c62c-ed4c-4290-a484-59bf99e1673c",
+      "status": "preview_ready",
+      "elapsed_seconds": 3.705,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"U-shaped Support Bracket\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"support_bracket\",\n        \"name\": \"Support Bracket\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 70,\n          \"width_mm\": 55,\n          \"height_mm\": 40,\n          \"wall_thickness_mm\": 8\n        },\n        \"translation_mm\": [0, 0, 0]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "U-shaped Support Bracket",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "support_bracket",
+                "name": "Support Bracket",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 70.0,
+                  "width_mm": 55.0,
+                  "height_mm": 40.0,
+                  "wall_thickness_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "U-shaped Support Bracket",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "support_bracket_length",
+            "value": 70.0,
+            "unit": "mm",
+            "description": "Support Bracket external length"
+          },
+          {
+            "name": "support_bracket_width",
+            "value": 55.0,
+            "unit": "mm",
+            "description": "Support Bracket external width"
+          },
+          {
+            "name": "support_bracket_height",
+            "value": 40.0,
+            "unit": "mm",
+            "description": "Support Bracket external height"
+          },
+          {
+            "name": "support_bracket_wall_thickness",
+            "value": 8.0,
+            "unit": "mm",
+            "description": "Support Bracket wall and floor thickness"
+          },
+          {
+            "name": "support_bracket_interior_length",
+            "value": 54.0,
+            "unit": "mm",
+            "description": "Support Bracket interior length"
+          },
+          {
+            "name": "support_bracket_interior_width",
+            "value": 39.0,
+            "unit": "mm",
+            "description": "Support Bracket interior width"
+          },
+          {
+            "name": "support_bracket_interior_height",
+            "value": 32.0,
+            "unit": "mm",
+            "description": "Support Bracket open cavity height"
+          },
+          {
+            "name": "support_bracket_cutter_height",
+            "value": 32.001,
+            "unit": "mm",
+            "description": "Support Bracket cavity cutter height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "support_bracket_outer",
+            "kind": "box",
+            "length": {
+              "parameter": "support_bracket_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "support_bracket_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "support_bracket_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "support_bracket_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "support_bracket_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "support_bracket_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "support_bracket_cavity_tool",
+            "kind": "box",
+            "length": {
+              "parameter": "support_bracket_interior_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "support_bracket_interior_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "support_bracket_cutter_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "support_bracket_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "support_bracket_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "support_bracket_wall_thickness",
+                "scale": 0.5,
+                "offset": 20.0005
+              }
+            ]
+          },
+          {
+            "id": "support_bracket_shell",
+            "kind": "boolean",
+            "operation": "subtract",
+            "target": "support_bracket_outer",
+            "tool": "support_bracket_cavity_tool"
+          }
+        ],
+        "components": [
+          {
+            "id": "support_bracket",
+            "name": "Support Bracket",
+            "operation": "support_bracket_shell",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": []
+      },
+      "tool_plan": {
+        "name": "U-shaped Support Bracket",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "support_bracket",
+            "name": "Support Bracket",
+            "shape": {
+              "kind": "open_box",
+              "length_mm": 70.0,
+              "width_mm": 55.0,
+              "height_mm": 40.0,
+              "wall_thickness_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": []
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 70.0,
+          "y": 55.0,
+          "z": 40.0
+        },
+        "volume_mm3": 86608.0,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 29037,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 29037,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            70.0,
+            55.0,
+            40.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "box",
+          "boolean"
+        ],
+        "operation_count": 3,
+        "components": 1,
+        "editable_parameters": 8,
+        "volume_mm3": 86608.0,
+        "bounds_mm": {
+          "x": 70.0,
+          "y": 55.0,
+          "z": 40.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              40.0,
+              55.0,
+              70.0
+            ],
+            "observed_sorted_mm": [
+              40.0,
+              55.0,
+              70.0
+            ],
+            "passed": true
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "operation_count": {
+            "minimum": 3,
+            "observed": 3,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": true
+      },
+      "wall_seconds": 3.973
+    },
+    {
+      "case": "flanged_pipe",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow flanged pipe: tube OD 44 mm, ID 32 mm, tube length 45 mm; circular flange OD 70 mm and thickness 8 mm, with four 7 mm bolt holes on a 54 mm bolt circle.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          53,
+          70,
+          70
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "7": 4
+        }
+      },
+      "draft_id": "182a13e2-84ca-4d5d-b21b-080e145fa212",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 15.964,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Hollow Flanged Pipe\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"pipe\",\n        \"name\": \"Pipe\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 45.0,\n          \"width_mm\": 32.0,\n          \"height_mm\": 7.0,\n          \"wall_thickness_mm\": 1.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 44.0,\n            \"depth_mm\": 7.0,\n            \"position_uv_mm\": [22.0, 32.0]\n          },\n          {\n            \"face\": \"z_max\",\n            \"diameter_mm\": 44.0,\n            \"depth_mm\": 7.0,\n            \"position_uv_mm\": [22.0, 32.0]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 32.0,\n            \"depth_mm\": 7.0,\n            \"position_uv_mm\": [16.0, 32.0]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 32.0,\n            \"depth_mm\": 7.0,\n            \"position_uv_mm\": [48.0, 32.0]\n          }\n        ]\n      },\n      {\n        \"id\": \"flange\",\n        \"name\": \"Flange\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 70.0,\n          \"height_mm\": 8.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 7.0,\n            \"depth_mm\": 1.0,\n            \"position_uv_mm\": [35.0, 32.0]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 7.0,\n            \"depth_mm\": 1.0,\n            \"position_uv_mm\": [16.0, 32.0]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 7.0,\n            \"depth_mm\": 1.0,\n            \"position_uv_mm\": [48.0, 32.0]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 7.0,\n            \"depth_mm\": 1.0,\n            \"position_uv_mm\": [35.0, 24.0]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Hollow Flanged Pipe",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "pipe",
+                "name": "Pipe",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 45.0,
+                  "width_mm": 32.0,
+                  "height_mm": 7.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 44.0,
+                    "depth_mm": 7.0,
+                    "position_uv_mm": [
+                      22.0,
+                      32.0
+                    ]
+                  },
+                  {
+                    "face": "z_max",
+                    "diameter_mm": 44.0,
+                    "depth_mm": 7.0,
+                    "position_uv_mm": [
+                      22.0,
+                      32.0
+                    ]
+                  },
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 32.0,
+                    "depth_mm": 7.0,
+                    "position_uv_mm": [
+                      16.0,
+                      32.0
+                    ]
+                  },
+                  {
+                    "face": "x_max",
+                    "diameter_mm": 32.0,
+                    "depth_mm": 7.0,
+                    "position_uv_mm": [
+                      48.0,
+                      32.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "flange",
+                "name": "Flange",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 70.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 7.0,
+                    "depth_mm": 1.0,
+                    "position_uv_mm": [
+                      35.0,
+                      32.0
+                    ]
+                  },
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 7.0,
+                    "depth_mm": 1.0,
+                    "position_uv_mm": [
+                      16.0,
+                      32.0
+                    ]
+                  },
+                  {
+                    "face": "x_max",
+                    "diameter_mm": 7.0,
+                    "depth_mm": 1.0,
+                    "position_uv_mm": [
+                      48.0,
+                      32.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 7.0,
+                    "depth_mm": 1.0,
+                    "position_uv_mm": [
+                      35.0,
+                      24.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "failed",
+          "error": "Cylindrical component 'flange' only supports face-anchored axial holes on z_min or z_max."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"The actual CAD error indicates that the cylindrical component 'flange' only supports face-anchored axial holes on z_min or z_max. How should I modify the plan to address this issue?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 15.967
+    },
+    {
+      "case": "enclosure",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow rectangular enclosure 100 x 70 x 35 mm with 3 mm walls and 3 mm floor, open at the top, plus a separate removable flat lid 3 mm thick.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          70,
+          100,
+          38
+        ],
+        "components": 2,
+        "minimum_operations": 4,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "94401357-8289-45d2-b104-d489674d98ce",
+      "status": "preview_ready",
+      "elapsed_seconds": 5.238,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Hollow Rectangular Enclosure with Lid\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"enclosure\",\n        \"name\": \"Enclosure\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 100,\n          \"width_mm\": 70,\n          \"height_mm\": 35,\n          \"wall_thickness_mm\": 3\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"lid\",\n        \"name\": \"Lid\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 100,\n          \"width_mm\": 70,\n          \"height_mm\": 3\n        },\n        \"translation_mm\": [0, 0, 32]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Hollow Rectangular Enclosure with Lid",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "enclosure",
+                "name": "Enclosure",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 100.0,
+                  "width_mm": 70.0,
+                  "height_mm": 35.0,
+                  "wall_thickness_mm": 3.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "lid",
+                "name": "Lid",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 100.0,
+                  "width_mm": 70.0,
+                  "height_mm": 3.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  32.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Hollow Rectangular Enclosure with Lid",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "enclosure_length",
+            "value": 100.0,
+            "unit": "mm",
+            "description": "Enclosure external length"
+          },
+          {
+            "name": "enclosure_width",
+            "value": 70.0,
+            "unit": "mm",
+            "description": "Enclosure external width"
+          },
+          {
+            "name": "enclosure_height",
+            "value": 35.0,
+            "unit": "mm",
+            "description": "Enclosure external height"
+          },
+          {
+            "name": "enclosure_wall_thickness",
+            "value": 3.0,
+            "unit": "mm",
+            "description": "Enclosure wall and floor thickness"
+          },
+          {
+            "name": "enclosure_interior_length",
+            "value": 94.0,
+            "unit": "mm",
+            "description": "Enclosure interior length"
+          },
+          {
+            "name": "enclosure_interior_width",
+            "value": 64.0,
+            "unit": "mm",
+            "description": "Enclosure interior width"
+          },
+          {
+            "name": "enclosure_interior_height",
+            "value": 32.0,
+            "unit": "mm",
+            "description": "Enclosure open cavity height"
+          },
+          {
+            "name": "enclosure_cutter_height",
+            "value": 32.001,
+            "unit": "mm",
+            "description": "Enclosure cavity cutter height"
+          },
+          {
+            "name": "lid_length",
+            "value": 100.0,
+            "unit": "mm",
+            "description": "Lid length"
+          },
+          {
+            "name": "lid_width",
+            "value": 70.0,
+            "unit": "mm",
+            "description": "Lid width"
+          },
+          {
+            "name": "lid_height",
+            "value": 3.0,
+            "unit": "mm",
+            "description": "Lid height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "enclosure_outer",
+            "kind": "box",
+            "length": {
+              "parameter": "enclosure_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "enclosure_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "enclosure_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "enclosure_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "enclosure_cavity_tool",
+            "kind": "box",
+            "length": {
+              "parameter": "enclosure_interior_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "enclosure_interior_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "enclosure_cutter_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "enclosure_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_wall_thickness",
+                "scale": 0.5,
+                "offset": 17.5005
+              }
+            ]
+          },
+          {
+            "id": "enclosure_shell",
+            "kind": "boolean",
+            "operation": "subtract",
+            "target": "enclosure_outer",
+            "tool": "enclosure_cavity_tool"
+          },
+          {
+            "id": "lid_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "lid_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "lid_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "lid_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "lid_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "lid_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "lid_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "enclosure",
+            "name": "Enclosure",
+            "operation": "enclosure_shell",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "lid",
+            "name": "Lid",
+            "operation": "lid_solid",
+            "translation": [
+              0.0,
+              0.0,
+              32.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": []
+      },
+      "tool_plan": {
+        "name": "Hollow Rectangular Enclosure with Lid",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "enclosure",
+            "name": "Enclosure",
+            "shape": {
+              "kind": "open_box",
+              "length_mm": 100.0,
+              "width_mm": 70.0,
+              "height_mm": 35.0,
+              "wall_thickness_mm": 3.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "lid",
+            "name": "Lid",
+            "shape": {
+              "kind": "box",
+              "length_mm": 100.0,
+              "width_mm": 70.0,
+              "height_mm": 3.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              32.0
+            ]
+          }
+        ],
+        "assumptions": []
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 100.0,
+          "y": 70.0,
+          "z": 35.0
+        },
+        "volume_mm3": 73488.00000000007,
+        "solid_count": 2,
+        "overlap_pairs": [
+          {
+            "component_a": "enclosure",
+            "component_b": "lid",
+            "volume_mm3": 2952.0
+          }
+        ]
+      },
+      "exports": {
+        "step_bytes": 46308,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 46308,
+          "geometry_count": 2,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 2,
+          "dimensions_mm": [
+            100.0,
+            70.0,
+            35.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "box",
+          "boolean",
+          "box"
+        ],
+        "operation_count": 4,
+        "components": 2,
+        "editable_parameters": 11,
+        "volume_mm3": 73488.00000000007,
+        "bounds_mm": {
+          "x": 100.0,
+          "y": 70.0,
+          "z": 35.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              38.0,
+              70.0,
+              100.0
+            ],
+            "observed_sorted_mm": [
+              35.0,
+              70.0,
+              100.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 2,
+            "observed": 2,
+            "passed": true
+          },
+          "operation_count": {
+            "minimum": 4,
+            "observed": 4,
+            "passed": true
+          },
+          "hollow_component_count": {
+            "minimum": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 2,
+            "overlap_pairs": [
+              {
+                "component_a": "enclosure",
+                "component_b": "lid",
+                "volume_mm3": 2952.0
+              }
+            ],
+            "passed": false
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 5.521
+    },
+    {
+      "case": "perforated_plate",
+      "cohort": "original_15",
+      "prompt": "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          80,
+          120
+        ],
+        "components": 1,
+        "minimum_holes": 8,
+        "hole_diameter_counts": {
+          "6": 8
+        },
+        "hole_grid_counts": {
+          "columns": 4,
+          "rows": 2
+        },
+        "hole_grid_edge_margin_mm": 10
+      },
+      "draft_id": "80be15ea-eb57-45a6-9337-e35fbde79d93",
+      "status": "preview_ready",
+      "elapsed_seconds": 7.361,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\", \"diameter_mm\": 6.0, \"depth_mm\": 8, \"count_x\": 4, \"count_y\": 2,\n            \"edge_margin_mm\": 10\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Plate with Holes",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "plate",
+                "name": "Plate",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 120.0,
+                  "width_mm": 80.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [
+                  {
+                    "pattern": "rectangular_grid",
+                    "face": "z_min",
+                    "diameter_mm": 6.0,
+                    "depth_mm": 8.0,
+                    "count_x": 4,
+                    "count_y": 2,
+                    "edge_margin_mm": 10.0
+                  }
+                ],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Plate with Holes",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "plate_length",
+            "value": 120.0,
+            "unit": "mm",
+            "description": "Plate length"
+          },
+          {
+            "name": "plate_width",
+            "value": 80.0,
+            "unit": "mm",
+            "description": "Plate width"
+          },
+          {
+            "name": "plate_height",
+            "value": 8.0,
+            "unit": "mm",
+            "description": "Plate height"
+          },
+          {
+            "name": "plate_grid_1_diameter",
+            "value": 6.0,
+            "unit": "mm",
+            "description": "Plate grid hole diameter"
+          },
+          {
+            "name": "plate_grid_1_depth",
+            "value": 8.0,
+            "unit": "mm",
+            "description": "Plate grid hole depth"
+          }
+        ],
+        "operations": [
+          {
+            "id": "plate_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "plate_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "plate_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "plate_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "plate_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "plate_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "plate_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "plate_grid_01_001",
+            "kind": "hole",
+            "target": "plate_solid",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              10.0,
+              10.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_002",
+            "kind": "hole",
+            "target": "plate_grid_01_001",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              43.333333333333336,
+              10.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_003",
+            "kind": "hole",
+            "target": "plate_grid_01_002",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              76.66666666666667,
+              10.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_004",
+            "kind": "hole",
+            "target": "plate_grid_01_003",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              110.0,
+              10.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_005",
+            "kind": "hole",
+            "target": "plate_grid_01_004",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              10.0,
+              70.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_006",
+            "kind": "hole",
+            "target": "plate_grid_01_005",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              43.333333333333336,
+              70.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_007",
+            "kind": "hole",
+            "target": "plate_grid_01_006",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              76.66666666666667,
+              70.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "plate_grid_01_008",
+            "kind": "hole",
+            "target": "plate_grid_01_007",
+            "diameter": {
+              "parameter": "plate_grid_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "plate_grid_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              110.0,
+              70.0,
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "plate",
+            "name": "Plate",
+            "operation": "plate_grid_01_008",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "lid_thickness_mm is not specified"
+        ]
+      },
+      "tool_plan": {
+        "name": "Plate with Holes",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "plate",
+            "name": "Plate",
+            "shape": {
+              "kind": "box",
+              "length_mm": 120.0,
+              "width_mm": 80.0,
+              "height_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [
+              {
+                "pattern": "rectangular_grid",
+                "face": "z_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "count_x": 4,
+                "count_y": 2,
+                "edge_margin_mm": 10.0
+              }
+            ],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "lid_thickness_mm is not specified"
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 120.0,
+          "y": 80.0,
+          "z": 8.0
+        },
+        "volume_mm3": 74990.44263153226,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 44729,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 44729,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            120.0,
+            80.0,
+            8.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "hole",
+          "hole",
+          "hole",
+          "hole",
+          "hole",
+          "hole",
+          "hole",
+          "hole"
+        ],
+        "operation_count": 9,
+        "components": 1,
+        "editable_parameters": 5,
+        "volume_mm3": 74990.44263153226,
+        "bounds_mm": {
+          "x": 120.0,
+          "y": 80.0,
+          "z": 8.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              8.0,
+              80.0,
+              120.0
+            ],
+            "observed_sorted_mm": [
+              8.0,
+              80.0,
+              120.0
+            ],
+            "passed": true
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "hole_count": {
+            "minimum": 8,
+            "observed": 8,
+            "passed": true
+          },
+          "hole_diameters": {
+            "minimum_counts": {
+              "6": 8
+            },
+            "observed_counts": {
+              "6": 8
+            },
+            "passed": true
+          },
+          "hole_grid_layout": {
+            "expected_columns": 4,
+            "expected_rows": 2,
+            "observed_columns": 4,
+            "observed_rows": 2,
+            "observed_centers": [
+              [
+                10.0,
+                10.0,
+                0.0
+              ],
+              [
+                43.333333333333336,
+                10.0,
+                0.0
+              ],
+              [
+                76.66666666666667,
+                10.0,
+                0.0
+              ],
+              [
+                110.0,
+                10.0,
+                0.0
+              ],
+              [
+                10.0,
+                70.0,
+                0.0
+              ],
+              [
+                43.333333333333336,
+                70.0,
+                0.0
+              ],
+              [
+                76.66666666666667,
+                70.0,
+                0.0
+              ],
+              [
+                110.0,
+                70.0,
+                0.0
+              ]
+            ],
+            "edge_margins_mm": [
+              10.0,
+              10.0,
+              10.0,
+              10.0
+            ],
+            "expected_edge_margin_mm": 10,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": true
+      },
+      "wall_seconds": 7.893
+    },
+    {
+      "case": "stepped_shaft",
+      "cohort": "original_15",
+      "prompt": "Generate a stepped shaft 140 mm long: central diameter 20 mm for 80 mm, and diameter 14 mm for 30 mm at each end, with a 5 mm keyway on one end.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          14,
+          20,
+          140
+        ],
+        "components": 1,
+        "minimum_operations": 3
+      },
+      "draft_id": "2f402b2c-6ff9-439e-b4eb-d0904559c6d1",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 11.347,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Stepped Shaft\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"shaft\",\n        \"name\": \"Shaft Component\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 140,\n          \"width_mm\": 20,\n          \"height_mm\": 80,\n          \"wall_thickness_mm\": 5\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 14,\n            \"depth_mm\": 30,\n            \"position_uv_mm\": [7, 7]\n          }\n        ],\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"keyway\",\n        \"name\": \"Keyway Component\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 14,\n          \"width_mm\": 5,\n          \"height_mm\": 30,\n          \"wall_thickness_mm\": 2\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 5,\n            \"depth_mm\": 30,\n            \"position_uv_mm\": [7, 14]\n          }\n        ],\n        \"translation_mm\": [0, 0, 80]\n      },\n      {\n        \"id\": \"lid\",\n        \"name\": \"Lid Component\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 14,\n          \"width_mm\": 20,\n          \"height_mm\": 5\n        },\n        \"translation_mm\": [0, 0, 85]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Stepped Shaft",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "shaft",
+                "name": "Shaft Component",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 140.0,
+                  "width_mm": 20.0,
+                  "height_mm": 80.0,
+                  "wall_thickness_mm": 5.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 14.0,
+                    "depth_mm": 30.0,
+                    "position_uv_mm": [
+                      7.0,
+                      7.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "keyway",
+                "name": "Keyway Component",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 14.0,
+                  "width_mm": 5.0,
+                  "height_mm": 30.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 5.0,
+                    "depth_mm": 30.0,
+                    "position_uv_mm": [
+                      7.0,
+                      14.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  80.0
+                ]
+              },
+              {
+                "id": "lid",
+                "name": "Lid Component",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 14.0,
+                  "width_mm": 20.0,
+                  "height_mm": 5.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  85.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "This request describes one integrated part; return exactly one component for its final operation, not one component per feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"The request specifies a stepped shaft with a keyway. However, the current plan includes separate components for the shaft and keyway. Can you clarify if these should be combined into one component or if there's an error in the plan?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 11.354
+    },
+    {
+      "case": "ribbed_pedestal",
+      "cohort": "original_15",
+      "prompt": "Generate a ribbed support pedestal with a 65 x 60 x 8 mm base, a centered 25 mm diameter column 50 mm tall, and four 6 mm thick reinforcing ribs around the column.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          58,
+          65
+        ],
+        "components": 1,
+        "minimum_operations": 6
+      },
+      "draft_id": "048b944b-9788-4742-a92e-70428b1f39a6",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 6.673,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"ribbed_support_pedestal\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"base\",\n        \"name\": \"Base\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 65,\n          \"width_mm\": 60,\n          \"height_mm\": 8\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"column\",\n        \"name\": \"Column\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 25,\n          \"height_mm\": 50\n        },\n        \"translation_mm\": [32.5, 30, 4]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "ribbed_support_pedestal",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "base",
+                "name": "Base",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 65.0,
+                  "width_mm": 60.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "column",
+                "name": "Column",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 25.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  32.5,
+                  30.0,
+                  4.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "failed",
+          "error": "This request describes one integrated part; return exactly one component for its final operation, not one component per feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"The request describes one integrated part; return exactly one component for its final operation, not one component per feature.\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 6.677
+    },
+    {
+      "case": "pulley",
+      "cohort": "original_15",
+      "prompt": "Generate a pulley 80 mm outside diameter and 25 mm wide with a 16 mm through bore, two V belt grooves, and a 5 mm keyway.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          25,
+          80,
+          80
+        ],
+        "components": 1,
+        "minimum_holes": 1,
+        "hole_diameter_counts": {
+          "16": 1
+        }
+      },
+      "draft_id": "f593832b-5f13-49c1-a32d-5346e19c504a",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 17.296,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Pulley\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"pulley\",\n        \"name\": \"Pulley\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 80.0,\n          \"height_mm\": 25.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 16.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 40.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"keyway\",\n        \"name\": \"Keyway\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 25.0,\n          \"width_mm\": 16.0,\n          \"height_mm\": 5.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 5.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [12.5, 8.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [-12.5, -8.0, 0.0]\n      },\n      {\n        \"id\": \"v_belt_groove_1\",\n        \"name\": \"V Belt Groove 1\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 25.0,\n          \"width_mm\": 8.0,\n          \"height_mm\": 3.0,\n          \"wall_thickness_mm\": 1.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 1.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [12.5, 4.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [-12.5, -4.0, 0.0]\n      },\n      {\n        \"id\": \"v_belt_groove_2\",\n        \"name\": \"V Belt Groove 2\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 25.0,\n          \"width_mm\": 8.0,\n          \"height_mm\": 3.0,\n          \"wall_thickness_mm\": 1.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 1.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [12.5, 4.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [-12.5, -4.0, 3.0]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Pulley",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "pulley",
+                "name": "Pulley",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 80.0,
+                  "height_mm": 25.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 16.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      40.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "keyway",
+                "name": "Keyway",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 25.0,
+                  "width_mm": 16.0,
+                  "height_mm": 5.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 5.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      12.5,
+                      8.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  -12.5,
+                  -8.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "v_belt_groove_1",
+                "name": "V Belt Groove 1",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 25.0,
+                  "width_mm": 8.0,
+                  "height_mm": 3.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 1.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      12.5,
+                      4.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  -12.5,
+                  -4.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "v_belt_groove_2",
+                "name": "V Belt Groove 2",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 25.0,
+                  "width_mm": 8.0,
+                  "height_mm": 3.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 1.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      12.5,
+                      4.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  -12.5,
+                  -4.0,
+                  3.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "This request describes one integrated part; return exactly one component for its final operation, not one component per feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"The request describes one integrated part. However, the plan includes multiple components: pulley, keyway, and V belt grooves. Can you clarify if these are separate physical parts or should they be combined into a single component?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 17.305
+    },
+    {
+      "case": "pipe_reducer",
+      "cohort": "original_15",
+      "prompt": "Generate a hollow concentric pipe reducer 60 mm long, inlet outside diameter 48 mm, outlet outside diameter 32 mm, 3 mm wall thickness, with both ends open.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          48,
+          48,
+          60
+        ],
+        "components": 1,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "ab30496f-0f45-456b-a818-462b2f72e2e5",
+      "status": "preview_ready",
+      "elapsed_seconds": 3.875,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Hollow Concentric Pipe Reducer\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"pipe_reducer\",\n        \"name\": \"Pipe Reducer\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 60.0,\n          \"width_mm\": 48.0,\n          \"height_mm\": 32.0,\n          \"wall_thickness_mm\": 3.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Hollow Concentric Pipe Reducer",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "pipe_reducer",
+                "name": "Pipe Reducer",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 60.0,
+                  "width_mm": 48.0,
+                  "height_mm": 32.0,
+                  "wall_thickness_mm": 3.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Hollow Concentric Pipe Reducer",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "pipe_reducer_length",
+            "value": 60.0,
+            "unit": "mm",
+            "description": "Pipe Reducer external length"
+          },
+          {
+            "name": "pipe_reducer_width",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "Pipe Reducer external width"
+          },
+          {
+            "name": "pipe_reducer_height",
+            "value": 32.0,
+            "unit": "mm",
+            "description": "Pipe Reducer external height"
+          },
+          {
+            "name": "pipe_reducer_wall_thickness",
+            "value": 3.0,
+            "unit": "mm",
+            "description": "Pipe Reducer wall and floor thickness"
+          },
+          {
+            "name": "pipe_reducer_interior_length",
+            "value": 54.0,
+            "unit": "mm",
+            "description": "Pipe Reducer interior length"
+          },
+          {
+            "name": "pipe_reducer_interior_width",
+            "value": 42.0,
+            "unit": "mm",
+            "description": "Pipe Reducer interior width"
+          },
+          {
+            "name": "pipe_reducer_interior_height",
+            "value": 29.0,
+            "unit": "mm",
+            "description": "Pipe Reducer open cavity height"
+          },
+          {
+            "name": "pipe_reducer_cutter_height",
+            "value": 29.001,
+            "unit": "mm",
+            "description": "Pipe Reducer cavity cutter height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "pipe_reducer_outer",
+            "kind": "box",
+            "length": {
+              "parameter": "pipe_reducer_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "pipe_reducer_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "pipe_reducer_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "pipe_reducer_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "pipe_reducer_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "pipe_reducer_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "pipe_reducer_cavity_tool",
+            "kind": "box",
+            "length": {
+              "parameter": "pipe_reducer_interior_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "pipe_reducer_interior_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "pipe_reducer_cutter_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "pipe_reducer_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "pipe_reducer_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "pipe_reducer_wall_thickness",
+                "scale": 0.5,
+                "offset": 16.0005
+              }
+            ]
+          },
+          {
+            "id": "pipe_reducer_shell",
+            "kind": "boolean",
+            "operation": "subtract",
+            "target": "pipe_reducer_outer",
+            "tool": "pipe_reducer_cavity_tool"
+          }
+        ],
+        "components": [
+          {
+            "id": "pipe_reducer",
+            "name": "Pipe Reducer",
+            "operation": "pipe_reducer_shell",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": []
+      },
+      "tool_plan": {
+        "name": "Hollow Concentric Pipe Reducer",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "pipe_reducer",
+            "name": "Pipe Reducer",
+            "shape": {
+              "kind": "open_box",
+              "length_mm": 60.0,
+              "width_mm": 48.0,
+              "height_mm": 32.0,
+              "wall_thickness_mm": 3.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": []
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 60.0,
+          "y": 48.0,
+          "z": 32.0
+        },
+        "volume_mm3": 26388.0,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 29049,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 29049,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            60.0,
+            48.0,
+            32.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "box",
+          "boolean"
+        ],
+        "operation_count": 3,
+        "components": 1,
+        "editable_parameters": 8,
+        "volume_mm3": 26388.0,
+        "bounds_mm": {
+          "x": 60.0,
+          "y": 48.0,
+          "z": 32.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              48.0,
+              48.0,
+              60.0
+            ],
+            "observed_sorted_mm": [
+              32.0,
+              48.0,
+              60.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "hollow_component_count": {
+            "minimum": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 4.065
+    },
+    {
+      "case": "motor_frame",
+      "cohort": "original_15",
+      "prompt": "Generate a rectangular motor mounting frame 120 x 90 mm with 8 mm thick rails, 35 mm height, open center, and four 9 mm mounting holes.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          35,
+          90,
+          120
+        ],
+        "components": 1,
+        "minimum_holes": 4,
+        "hole_diameter_counts": {
+          "9": 4
+        }
+      },
+      "draft_id": "bac3f598-4c7d-420c-a674-e711021a20dc",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 9.543,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Motor Mounting Frame\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"motor_mounting_frame\",\n        \"name\": \"Motor Mounting Frame\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 120,\n          \"width_mm\": 90,\n          \"height_mm\": 35,\n          \"wall_thickness_mm\": 8\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 9.0,\n            \"depth_mm\": 17, \"position_uv_mm\": [45, 45]\n          },\n          {\n            \"face\": \"z_max\",\n            \"diameter_mm\": 9.0,\n            \"depth_mm\": 17, \"position_uv_mm\": [45, 45]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 9.0,\n            \"depth_mm\": 17, \"position_uv_mm\": [22.5, 45]\n          },\n          {\n            \"face\": \"x_max\",\n            \"diameter_mm\": 9.0,\n            \"depth_mm\": 17, \"position_uv_mm\": [67.5, 45]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Motor Mounting Frame",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "motor_mounting_frame",
+                "name": "Motor Mounting Frame",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 120.0,
+                  "width_mm": 90.0,
+                  "height_mm": 35.0,
+                  "wall_thickness_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 9.0,
+                    "depth_mm": 17.0,
+                    "position_uv_mm": [
+                      45.0,
+                      45.0
+                    ]
+                  },
+                  {
+                    "face": "z_max",
+                    "diameter_mm": 9.0,
+                    "depth_mm": 17.0,
+                    "position_uv_mm": [
+                      45.0,
+                      45.0
+                    ]
+                  },
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 9.0,
+                    "depth_mm": 17.0,
+                    "position_uv_mm": [
+                      22.5,
+                      45.0
+                    ]
+                  },
+                  {
+                    "face": "x_max",
+                    "diameter_mm": 9.0,
+                    "depth_mm": 17.0,
+                    "position_uv_mm": [
+                      67.5,
+                      45.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'motor_mounting_frame_face_hole_002' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"Is there a lid thickness specified for the motor mounting frame?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 9.546
+    },
+    {
+      "case": "robot_arm",
+      "cohort": "original_15",
+      "prompt": "Generate a simple three-component robotic arm assembly: 70 mm diameter base disk 12 mm high, 120 mm long 25 mm diameter first link, and 90 mm long 20 mm diameter second link, placed end to end with revolute-axis holes.",
+      "acceptance_expectations": {
+        "components": 3,
+        "minimum_holes": 2
+      },
+      "draft_id": "024ef413-4e26-49e8-b6e4-195dc3f6bf49",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 8.546,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Robotic Arm Assembly\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"base_disk\",\n        \"name\": \"Base Disk\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 70,\n          \"height_mm\": 12\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"first_link\",\n        \"name\": \"First Link\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 120,\n          \"width_mm\": 25,\n          \"height_mm\": 90,\n          \"wall_thickness_mm\": 3\n        },\n        \"translation_mm\": [70, 0, 0]\n      },\n      {\n        \"id\": \"second_link\",\n        \"name\": \"Second Link\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 90,\n          \"width_mm\": 20,\n          \"height_mm\": 150,\n          \"wall_thickness_mm\": 3\n        },\n        \"translation_mm\": [190, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Robotic Arm Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "base_disk",
+                "name": "Base Disk",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 70.0,
+                  "height_mm": 12.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "first_link",
+                "name": "First Link",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 120.0,
+                  "width_mm": 25.0,
+                  "height_mm": 90.0,
+                  "wall_thickness_mm": 3.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  70.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "second_link",
+                "name": "Second Link",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 90.0,
+                  "width_mm": 20.0,
+                  "height_mm": 150.0,
+                  "wall_thickness_mm": 3.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  190.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "failed",
+          "error": "Requested holes are missing: operation sequence contains no hole feature or patterned hole feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"Are there any specific requirements for the revolute-axis holes in the robotic arm assembly?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 8.551
+    },
+    {
+      "case": "bearing_housing",
+      "cohort": "original_15",
+      "prompt": "Generate a bearing support housing with 70 x 45 x 10 mm foot, 38 mm wide upright block 45 mm high, 25 mm through bore centered 25 mm above the foot, and two 8 mm mounting holes.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          45,
+          55,
+          70
+        ],
+        "components": 1,
+        "minimum_holes": 3,
+        "hole_diameter_counts": {
+          "8": 2,
+          "25": 1
+        }
+      },
+      "draft_id": "c0e29234-56e4-478e-ba9d-cbb214212412",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 8.507,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Bearing Support Housing\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"housing\",\n        \"name\": \"Housing\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 70,\n          \"width_mm\": 45,\n          \"height_mm\": 10,\n          \"wall_thickness_mm\": 2\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 70,\n            \"position_uv_mm\": [35, 22.5]\n          },\n          {\n            \"face\": \"z_max\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 10,\n            \"position_uv_mm\": [35, 22.5]\n          },\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 25.0,\n            \"depth_mm\": 70,\n            \"position_uv_mm\": [25, 42.5]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Bearing Support Housing",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "housing",
+                "name": "Housing",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 70.0,
+                  "width_mm": 45.0,
+                  "height_mm": 10.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 70.0,
+                    "position_uv_mm": [
+                      35.0,
+                      22.5
+                    ]
+                  },
+                  {
+                    "face": "z_max",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 10.0,
+                    "position_uv_mm": [
+                      35.0,
+                      22.5
+                    ]
+                  },
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 25.0,
+                    "depth_mm": 70.0,
+                    "position_uv_mm": [
+                      25.0,
+                      42.5
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm is not specified"
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'housing_face_hole_002' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"Is there a lid thickness specified for the housing?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 8.51
+    },
+    {
+      "case": "heat_sink",
+      "cohort": "original_15",
+      "prompt": "Generate a heat sink with an 80 x 60 x 6 mm base and twelve evenly spaced parallel fins, each 2 mm thick, 25 mm tall and 55 mm long.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          31,
+          60,
+          80
+        ],
+        "components": 1,
+        "minimum_operations": 13
+      },
+      "draft_id": "dec1e659-11ce-4413-bfdf-a0cbe3fb0fb4",
+      "status": "preview_ready",
+      "elapsed_seconds": 3.619,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Heat Sink\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"heat_sink_base\",\n        \"name\": \"Base\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 80,\n          \"width_mm\": 60,\n          \"height_mm\": 6\n        },\n        \"translation_mm\": [0, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not specified.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Heat Sink",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "heat_sink_base",
+                "name": "Base",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 80.0,
+                  "width_mm": 60.0,
+                  "height_mm": 6.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not specified."
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Heat Sink",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "heat_sink_base_length",
+            "value": 80.0,
+            "unit": "mm",
+            "description": "Base length"
+          },
+          {
+            "name": "heat_sink_base_width",
+            "value": 60.0,
+            "unit": "mm",
+            "description": "Base width"
+          },
+          {
+            "name": "heat_sink_base_height",
+            "value": 6.0,
+            "unit": "mm",
+            "description": "Base height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "heat_sink_base_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "heat_sink_base_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "heat_sink_base_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "heat_sink_base_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "heat_sink_base_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "heat_sink_base_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "heat_sink_base_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "heat_sink_base",
+            "name": "Base",
+            "operation": "heat_sink_base_solid",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "Lid thickness is not specified."
+        ]
+      },
+      "tool_plan": {
+        "name": "Heat Sink",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "heat_sink_base",
+            "name": "Base",
+            "shape": {
+              "kind": "box",
+              "length_mm": 80.0,
+              "width_mm": 60.0,
+              "height_mm": 6.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "Lid thickness is not specified."
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 80.0,
+          "y": 60.0,
+          "z": 6.0
+        },
+        "volume_mm3": 28800.0,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 15389,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 15389,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            80.0,
+            60.0,
+            6.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box"
+        ],
+        "operation_count": 1,
+        "components": 1,
+        "editable_parameters": 3,
+        "volume_mm3": 28800.0,
+        "bounds_mm": {
+          "x": 80.0,
+          "y": 60.0,
+          "z": 6.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              31.0,
+              60.0,
+              80.0
+            ],
+            "observed_sorted_mm": [
+              6.0,
+              60.0,
+              80.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "operation_count": {
+            "minimum": 13,
+            "observed": 1,
+            "passed": false
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 3.748
+    },
+    {
+      "case": "container_lid",
+      "cohort": "original_15",
+      "prompt": "Generate a cylindrical container 50 mm outside diameter and 80 mm tall with 3 mm wall and floor, plus a separate removable lid 8 mm tall with matching fit.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          50,
+          50,
+          88
+        ],
+        "components": 2,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "ec2250cf-8546-4006-940b-90eb8f069bd3",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 6.442,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Cylindrical Container with Lid\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"container\",\n        \"name\": \"Container\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 50,\n          \"height_mm\": 80\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"lid\",\n        \"name\": \"Lid\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 50,\n          \"width_mm\": 50,\n          \"height_mm\": 8\n        },\n        \"translation_mm\": [0, 0, 72]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Cylindrical Container with Lid",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "container",
+                "name": "Container",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 50.0,
+                  "height_mm": 80.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "lid",
+                "name": "Lid",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 50.0,
+                  "width_mm": 50.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  72.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "CAD tool plan does not satisfy explicit prompt constraints: the requested hollow body with a wall thickness requires an open_box component"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"The requested hollow body with a wall thickness requires an open_box component. Can you clarify the dimensions and shape of the container to ensure it can be represented by the available tools?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ],
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 6.447
+    },
+    {
+      "case": "multi_component",
+      "cohort": "original_15",
+      "prompt": "Generate a four-component mechanical clamp assembly: 60 x 40 x 10 mm base, 45 x 10 x 35 mm upright jaw, 12 mm diameter by 70 mm long screw, and 20 mm diameter hand knob; place them as a clamp.",
+      "acceptance_expectations": {
+        "components": 4
+      },
+      "draft_id": "2eddb245-44e9-49d2-9718-fc992f095bf1",
+      "status": "preview_ready",
+      "elapsed_seconds": 8.504,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n    \"status\": \"ready\",\n    \"plan\": {\n        \"name\": \"Mechanical Clamp Assembly\",\n        \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n        \"components\": [\n            {\n                \"id\": \"base\",\n                \"name\": \"Base\",\n                \"shape\": {\n                    \"kind\": \"box\",\n                    \"length_mm\": 60,\n                    \"width_mm\": 40,\n                    \"height_mm\": 10\n                },\n                \"translation_mm\": [0, 0, 0]\n            },\n            {\n                \"id\": \"jaw\",\n                \"name\": \"Upright Jaw\",\n                \"shape\": {\n                    \"kind\": \"box\",\n                    \"length_mm\": 45,\n                    \"width_mm\": 10,\n                    \"height_mm\": 35\n                },\n                \"translation_mm\": [60, 0, 0]\n            },\n            {\n                \"id\": \"screw\",\n                \"name\": \"Screw\",\n                \"shape\": {\n                    \"kind\": \"cylinder\",\n                    \"diameter_mm\": 12,\n                    \"height_mm\": 70\n                },\n                \"translation_mm\": [60, 40, 35]\n            },\n            {\n                \"id\": \"hand_knob\",\n                \"name\": \"Hand Knob\",\n                \"shape\": {\n                    \"kind\": \"box\",\n                    \"length_mm\": 20,\n                    \"width_mm\": 10,\n                    \"height_mm\": 10\n                },\n                \"translation_mm\": [60, 40, 5]\n            }\n        ],\n        \"assumptions\": [\n            \"Lid thickness is not included in total height.\"\n        ]\n    }\n}",
+          "tool_plan": {
+            "name": "Mechanical Clamp Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "base",
+                "name": "Base",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 60.0,
+                  "width_mm": 40.0,
+                  "height_mm": 10.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "jaw",
+                "name": "Upright Jaw",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 45.0,
+                  "width_mm": 10.0,
+                  "height_mm": 35.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  60.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "screw",
+                "name": "Screw",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 12.0,
+                  "height_mm": 70.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  60.0,
+                  40.0,
+                  35.0
+                ]
+              },
+              {
+                "id": "hand_knob",
+                "name": "Hand Knob",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 20.0,
+                  "width_mm": 10.0,
+                  "height_mm": 10.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  60.0,
+                  40.0,
+                  5.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Mechanical Clamp Assembly",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "base_length",
+            "value": 60.0,
+            "unit": "mm",
+            "description": "Base length"
+          },
+          {
+            "name": "base_width",
+            "value": 40.0,
+            "unit": "mm",
+            "description": "Base width"
+          },
+          {
+            "name": "base_height",
+            "value": 10.0,
+            "unit": "mm",
+            "description": "Base height"
+          },
+          {
+            "name": "jaw_length",
+            "value": 45.0,
+            "unit": "mm",
+            "description": "Upright Jaw length"
+          },
+          {
+            "name": "jaw_width",
+            "value": 10.0,
+            "unit": "mm",
+            "description": "Upright Jaw width"
+          },
+          {
+            "name": "jaw_height",
+            "value": 35.0,
+            "unit": "mm",
+            "description": "Upright Jaw height"
+          },
+          {
+            "name": "screw_diameter",
+            "value": 12.0,
+            "unit": "mm",
+            "description": "Screw diameter"
+          },
+          {
+            "name": "screw_height",
+            "value": 70.0,
+            "unit": "mm",
+            "description": "Screw height"
+          },
+          {
+            "name": "hand_knob_length",
+            "value": 20.0,
+            "unit": "mm",
+            "description": "Hand Knob length"
+          },
+          {
+            "name": "hand_knob_width",
+            "value": 10.0,
+            "unit": "mm",
+            "description": "Hand Knob width"
+          },
+          {
+            "name": "hand_knob_height",
+            "value": 10.0,
+            "unit": "mm",
+            "description": "Hand Knob height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "base_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "base_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "base_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "base_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "base_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "base_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "base_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "jaw_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "jaw_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "jaw_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "jaw_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "jaw_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "jaw_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "jaw_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "screw_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "screw_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "screw_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "screw_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "screw_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "hand_knob_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "hand_knob_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "hand_knob_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "hand_knob_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "hand_knob_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "hand_knob_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "hand_knob_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "base",
+            "name": "Base",
+            "operation": "base_solid",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "jaw",
+            "name": "Upright Jaw",
+            "operation": "jaw_solid",
+            "translation": [
+              60.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "screw",
+            "name": "Screw",
+            "operation": "screw_solid",
+            "translation": [
+              60.0,
+              40.0,
+              35.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "hand_knob",
+            "name": "Hand Knob",
+            "operation": "hand_knob_solid",
+            "translation": [
+              60.0,
+              40.0,
+              5.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "Lid thickness is not included in total height."
+        ]
+      },
+      "tool_plan": {
+        "name": "Mechanical Clamp Assembly",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "base",
+            "name": "Base",
+            "shape": {
+              "kind": "box",
+              "length_mm": 60.0,
+              "width_mm": 40.0,
+              "height_mm": 10.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "jaw",
+            "name": "Upright Jaw",
+            "shape": {
+              "kind": "box",
+              "length_mm": 45.0,
+              "width_mm": 10.0,
+              "height_mm": 35.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              60.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "screw",
+            "name": "Screw",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 12.0,
+              "height_mm": 70.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              60.0,
+              40.0,
+              35.0
+            ]
+          },
+          {
+            "id": "hand_knob",
+            "name": "Hand Knob",
+            "shape": {
+              "kind": "box",
+              "length_mm": 20.0,
+              "width_mm": 10.0,
+              "height_mm": 10.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              60.0,
+              40.0,
+              5.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "Lid thickness is not included in total height."
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 105.0,
+          "y": 52.0,
+          "z": 105.0
+        },
+        "volume_mm3": 49666.813487046275,
+        "solid_count": 4,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 54261,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 54261,
+          "geometry_count": 4,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 4,
+          "dimensions_mm": [
+            105.0,
+            52.0,
+            105.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "box",
+          "cylinder",
+          "box"
+        ],
+        "operation_count": 4,
+        "components": 4,
+        "editable_parameters": 11,
+        "volume_mm3": 49666.813487046275,
+        "bounds_mm": {
+          "x": 105.0,
+          "y": 52.0,
+          "z": 105.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "component_count": {
+            "expected": 4,
+            "observed": 4,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 4,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": true
+      },
+      "wall_seconds": 8.754
+    },
+    {
+      "case": "cable_gland_plate_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make one cable-gland mounting plate, 90 mm long, 55 mm wide and 8 mm thick, with a centered 22 mm through opening and four 6 mm mounting holes, one near each corner.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          55,
+          90
+        ],
+        "components": 1,
+        "minimum_holes": 5,
+        "hole_diameter_counts": {
+          "6": 4,
+          "22": 1
+        }
+      },
+      "draft_id": "ceeff4bc-a8fb-4700-97cd-aebff124b02b",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 23.021,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Cable-Gland Mounting Plate\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"mounting_plate\",\n        \"name\": \"Mounting Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 90.0,\n          \"width_mm\": 55.0,\n          \"height_mm\": 8.0\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 2,\n            \"count_y\": 2,\n            \"edge_margin_mm\": 1.0\n          },\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 2,\n            \"count_y\": 2,\n            \"edge_margin_mm\": 1.0\n          }\n        ],\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"through_hole\",\n        \"name\": \"Through Hole\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 22.0,\n          \"height_mm\": 8.0\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 22.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 1,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 1.0\n          }\n        ],\n        \"translation_mm\": [45, 27.5, 0]\n      }\n    ]\n  }\n}",
+          "validation": "failed",
+          "error": "1 validation error for CADToolPlanResponse\nplan.components.1.hole_patterns.0\n  Value error, A rectangular hole grid must contain at least two holes. [type=value_error, input_value={'pattern': 'rectangular_..., 'edge_margin_mm': 1.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"plan\": {\n    \"name\": \"Cable-Gland Mounting Plate\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"mounting_plate\",\n        \"name\": \"Mounting Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 90.0,\n          \"width_mm\": 55.0,\n          \"height_mm\": 8.0\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"x_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 2,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 1.0\n          },\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"x_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 2,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 1.0\n          },\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"y_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 2,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 1.0\n          },\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"y_max\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 2,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 1.0\n          }\n        ],\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"through_hole\",\n        \"name\": \"Through Hole\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 22.0,\n          \"height_mm\": 8.0\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 22.0,\n            \"depth_mm\": 8.0,\n            \"count_x\": 1,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 1.0\n          }\n        ],\n        \"translation_mm\": [45, 27.5, 0]\n      }\n    ]\n  }\n}",
+          "validation": "failed",
+          "error": "1 validation error for CADToolPlanResponse\nplan.components.1.hole_patterns.0\n  Value error, A rectangular hole grid must contain at least two holes. [type=value_error, input_value={'pattern': 'rectangular_..., 'edge_margin_mm': 1.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+        }
+      ],
+      "error": "1 validation error for CADToolPlanResponse\nplan.components.1.hole_patterns.0\n  Value error, A rectangular hole grid must contain at least two holes. [type=value_error, input_value={'pattern': 'rectangular_..., 'edge_margin_mm': 1.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 23.025
+    },
+    {
+      "case": "spacer_sleeve_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create one hollow cylindrical spacer sleeve, 48 mm long, 36 mm outside diameter and 24 mm inside diameter, with both ends open.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          36,
+          36,
+          48
+        ],
+        "components": 1,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "5d53512c-a38d-4dea-af0e-72f31ee522cf",
+      "status": "preview_ready",
+      "elapsed_seconds": 3.426,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"cylindrical_spacer_sleeve\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"spacer_sleeve\",\n        \"name\": \"Cylinder Spacer Sleeve\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 36,\n          \"height_mm\": 48\n        },\n        \"translation_mm\": [0, 0, 24]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "cylindrical_spacer_sleeve",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "spacer_sleeve",
+                "name": "Cylinder Spacer Sleeve",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 36.0,
+                  "height_mm": 48.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  24.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "cylindrical_spacer_sleeve",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "spacer_sleeve_diameter",
+            "value": 36.0,
+            "unit": "mm",
+            "description": "Cylinder Spacer Sleeve diameter"
+          },
+          {
+            "name": "spacer_sleeve_height",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "Cylinder Spacer Sleeve height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "spacer_sleeve_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "spacer_sleeve_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "spacer_sleeve_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "spacer_sleeve_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "spacer_sleeve_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "spacer_sleeve",
+            "name": "Cylinder Spacer Sleeve",
+            "operation": "spacer_sleeve_solid",
+            "translation": [
+              0.0,
+              0.0,
+              24.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": []
+      },
+      "tool_plan": {
+        "name": "cylindrical_spacer_sleeve",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "spacer_sleeve",
+            "name": "Cylinder Spacer Sleeve",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 36.0,
+              "height_mm": 48.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              24.0
+            ]
+          }
+        ],
+        "assumptions": []
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 36.0,
+          "y": 36.0,
+          "z": 48.0
+        },
+        "volume_mm3": 48858.04894862846,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 5631,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 5631,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            36.0,
+            36.0,
+            48.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "cylinder"
+        ],
+        "operation_count": 1,
+        "components": 1,
+        "editable_parameters": 2,
+        "volume_mm3": 48858.04894862846,
+        "bounds_mm": {
+          "x": 36.0,
+          "y": 36.0,
+          "z": 48.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              36.0,
+              36.0,
+              48.0
+            ],
+            "observed_sorted_mm": [
+              36.0,
+              36.0,
+              48.0
+            ],
+            "passed": true
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "hollow_component_count": {
+            "minimum": 1,
+            "observed": 0,
+            "passed": false
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 3.519
+    },
+    {
+      "case": "column_pedestal_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a single support pedestal with a 42 x 42 x 10 mm square base and a centered 18 x 18 mm column rising 40 mm above the base.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          42,
+          42,
+          50
+        ],
+        "components": 1,
+        "minimum_operations": 2
+      },
+      "draft_id": "507f6f15-a519-4cf0-a414-bf98dfe8f4cc",
+      "status": "preview_ready",
+      "elapsed_seconds": 3.565,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Support Pedestal\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"support_pedestal\",\n        \"name\": \"Support Pedestal\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 42,\n          \"width_mm\": 42,\n          \"height_mm\": 50\n        },\n        \"translation_mm\": [0, 0, 10]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Support Pedestal",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "support_pedestal",
+                "name": "Support Pedestal",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 42.0,
+                  "width_mm": 42.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  10.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Support Pedestal",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "support_pedestal_length",
+            "value": 42.0,
+            "unit": "mm",
+            "description": "Support Pedestal length"
+          },
+          {
+            "name": "support_pedestal_width",
+            "value": 42.0,
+            "unit": "mm",
+            "description": "Support Pedestal width"
+          },
+          {
+            "name": "support_pedestal_height",
+            "value": 50.0,
+            "unit": "mm",
+            "description": "Support Pedestal height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "support_pedestal_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "support_pedestal_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "support_pedestal_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "support_pedestal_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "support_pedestal_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "support_pedestal_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "support_pedestal_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "support_pedestal",
+            "name": "Support Pedestal",
+            "operation": "support_pedestal_solid",
+            "translation": [
+              0.0,
+              0.0,
+              10.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": []
+      },
+      "tool_plan": {
+        "name": "Support Pedestal",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "support_pedestal",
+            "name": "Support Pedestal",
+            "shape": {
+              "kind": "box",
+              "length_mm": 42.0,
+              "width_mm": 42.0,
+              "height_mm": 50.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              10.0
+            ]
+          }
+        ],
+        "assumptions": []
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 42.0,
+          "y": 42.0,
+          "z": 50.0
+        },
+        "volume_mm3": 88200.00000000001,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 15419,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 15419,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            42.0,
+            42.0,
+            50.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box"
+        ],
+        "operation_count": 1,
+        "components": 1,
+        "editable_parameters": 3,
+        "volume_mm3": 88200.00000000001,
+        "bounds_mm": {
+          "x": 42.0,
+          "y": 42.0,
+          "z": 50.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              42.0,
+              42.0,
+              50.0
+            ],
+            "observed_sorted_mm": [
+              42.0,
+              42.0,
+              50.0
+            ],
+            "passed": true
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "operation_count": {
+            "minimum": 2,
+            "observed": 1,
+            "passed": false
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 3.678
+    },
+    {
+      "case": "sensor_cover_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a two-component sensor enclosure with a 72 x 48 x 24 mm hollow open-top body, 2 mm walls and floor, plus a separate 2 mm flat lid included in the 26 mm assembled height.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          48,
+          72,
+          26
+        ],
+        "components": 2,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "8369ee08-26d0-420a-a057-ddc2cda25fda",
+      "status": "preview_ready",
+      "elapsed_seconds": 5.758,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Sensor Enclosure\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"body\",\n        \"name\": \"Hollow Open-Topped Body\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 72,\n          \"width_mm\": 48,\n          \"height_mm\": 24,\n          \"wall_thickness_mm\": 2\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"lid\",\n        \"name\": \"Flat Lid\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 72,\n          \"width_mm\": 48,\n          \"height_mm\": 2\n        },\n        \"translation_mm\": [0, 0, 16]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is included in the total height of 26 mm.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Sensor Enclosure",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "body",
+                "name": "Hollow Open-Topped Body",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 24.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "lid",
+                "name": "Flat Lid",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 2.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  16.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is included in the total height of 26 mm."
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Sensor Enclosure",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "body_length",
+            "value": 72.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body external length"
+          },
+          {
+            "name": "body_width",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body external width"
+          },
+          {
+            "name": "body_height",
+            "value": 24.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body external height"
+          },
+          {
+            "name": "body_wall_thickness",
+            "value": 2.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body wall and floor thickness"
+          },
+          {
+            "name": "body_interior_length",
+            "value": 68.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body interior length"
+          },
+          {
+            "name": "body_interior_width",
+            "value": 44.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body interior width"
+          },
+          {
+            "name": "body_interior_height",
+            "value": 22.0,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body open cavity height"
+          },
+          {
+            "name": "body_cutter_height",
+            "value": 22.001,
+            "unit": "mm",
+            "description": "Hollow Open-Topped Body cavity cutter height"
+          },
+          {
+            "name": "lid_length",
+            "value": 72.0,
+            "unit": "mm",
+            "description": "Flat Lid length"
+          },
+          {
+            "name": "lid_width",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "Flat Lid width"
+          },
+          {
+            "name": "lid_height",
+            "value": 2.0,
+            "unit": "mm",
+            "description": "Flat Lid height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "body_outer",
+            "kind": "box",
+            "length": {
+              "parameter": "body_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "body_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "body_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "body_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "body_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "body_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "body_cavity_tool",
+            "kind": "box",
+            "length": {
+              "parameter": "body_interior_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "body_interior_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "body_cutter_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "body_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "body_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "body_wall_thickness",
+                "scale": 0.5,
+                "offset": 12.0005
+              }
+            ]
+          },
+          {
+            "id": "body_shell",
+            "kind": "boolean",
+            "operation": "subtract",
+            "target": "body_outer",
+            "tool": "body_cavity_tool"
+          },
+          {
+            "id": "lid_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "lid_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "lid_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "lid_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "lid_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "lid_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "lid_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "body",
+            "name": "Hollow Open-Topped Body",
+            "operation": "body_shell",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "lid",
+            "name": "Flat Lid",
+            "operation": "lid_solid",
+            "translation": [
+              0.0,
+              0.0,
+              16.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "Lid thickness is included in the total height of 26 mm."
+        ]
+      },
+      "tool_plan": {
+        "name": "Sensor Enclosure",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "body",
+            "name": "Hollow Open-Topped Body",
+            "shape": {
+              "kind": "open_box",
+              "length_mm": 72.0,
+              "width_mm": 48.0,
+              "height_mm": 24.0,
+              "wall_thickness_mm": 2.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "lid",
+            "name": "Flat Lid",
+            "shape": {
+              "kind": "box",
+              "length_mm": 72.0,
+              "width_mm": 48.0,
+              "height_mm": 2.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              16.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "Lid thickness is included in the total height of 26 mm."
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 72.0,
+          "y": 48.0,
+          "z": 24.0
+        },
+        "volume_mm3": 24032.00000000001,
+        "solid_count": 2,
+        "overlap_pairs": [
+          {
+            "component_a": "body",
+            "component_b": "lid",
+            "volume_mm3": 928.0
+          }
+        ]
+      },
+      "exports": {
+        "step_bytes": 46270,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 46270,
+          "geometry_count": 2,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 2,
+          "dimensions_mm": [
+            72.0,
+            48.0,
+            24.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "box",
+          "boolean",
+          "box"
+        ],
+        "operation_count": 4,
+        "components": 2,
+        "editable_parameters": 11,
+        "volume_mm3": 24032.00000000001,
+        "bounds_mm": {
+          "x": 72.0,
+          "y": 48.0,
+          "z": 24.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              26.0,
+              48.0,
+              72.0
+            ],
+            "observed_sorted_mm": [
+              24.0,
+              48.0,
+              72.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 2,
+            "observed": 2,
+            "passed": true
+          },
+          "hollow_component_count": {
+            "minimum": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 2,
+            "overlap_pairs": [
+              {
+                "component_a": "body",
+                "component_b": "lid",
+                "volume_mm3": 928.0
+              }
+            ],
+            "passed": false
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 6.216
+    },
+    {
+      "case": "cylindrical_coupler_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make a two-part coaxial coupler assembly: a 28 mm diameter by 30 mm long plug and a separate 42 mm diameter by 8 mm long collar, placed end to end without overlap.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          38,
+          42,
+          42
+        ],
+        "components": 2
+      },
+      "draft_id": "7879432c-5493-4c30-bd42-e0883ff52d21",
+      "status": "preview_ready",
+      "elapsed_seconds": 5.109,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Coaxial Coupler Assembly\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plug\",\n        \"name\": \"Plug\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 28,\n          \"height_mm\": 30\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"collar\",\n        \"name\": \"Collar\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 42,\n          \"height_mm\": 8\n        },\n        \"translation_mm\": [30, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Coaxial Coupler Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "plug",
+                "name": "Plug",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 28.0,
+                  "height_mm": 30.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "collar",
+                "name": "Collar",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 42.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "translation_mm": [
+                  30.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Coaxial Coupler Assembly",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "plug_diameter",
+            "value": 28.0,
+            "unit": "mm",
+            "description": "Plug diameter"
+          },
+          {
+            "name": "plug_height",
+            "value": 30.0,
+            "unit": "mm",
+            "description": "Plug height"
+          },
+          {
+            "name": "collar_diameter",
+            "value": 42.0,
+            "unit": "mm",
+            "description": "Collar diameter"
+          },
+          {
+            "name": "collar_height",
+            "value": 8.0,
+            "unit": "mm",
+            "description": "Collar height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "plug_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "plug_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "plug_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "plug_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "plug_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "collar_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "collar_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "collar_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "collar_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "collar_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "plug",
+            "name": "Plug",
+            "operation": "plug_solid",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "collar",
+            "name": "Collar",
+            "operation": "collar_solid",
+            "translation": [
+              30.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "Lid thickness is not included in total height."
+        ]
+      },
+      "tool_plan": {
+        "name": "Coaxial Coupler Assembly",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "plug",
+            "name": "Plug",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 28.0,
+              "height_mm": 30.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "collar",
+            "name": "Collar",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 42.0,
+              "height_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "translation_mm": [
+              30.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "Lid thickness is not included in total height."
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 72.0,
+          "y": 42.0,
+          "z": 30.0
+        },
+        "volume_mm3": 29556.103684972783,
+        "solid_count": 2,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 12967,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 12967,
+          "geometry_count": 2,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 2,
+          "dimensions_mm": [
+            72.0,
+            42.0,
+            30.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "cylinder",
+          "cylinder"
+        ],
+        "operation_count": 2,
+        "components": 2,
+        "editable_parameters": 4,
+        "volume_mm3": 29556.103684972783,
+        "bounds_mm": {
+          "x": 72.0,
+          "y": 42.0,
+          "z": 30.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              38.0,
+              42.0,
+              42.0
+            ],
+            "observed_sorted_mm": [
+              30.0,
+              42.0,
+              72.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 2,
+            "observed": 2,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 2,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 5.221
+    }
+  ],
+  "completed_at": "2026-12-29T16:45:35.264125+00:00",
+  "preview_ready_count": 10,
+  "geometrically_correct_count": 3,
+  "unresolved_count": 10,
+  "geometrically_incorrect_preview_count": 7,
+  "cohort_results": {
+    "original_15": {
+      "cases": 15,
+      "geometrically_correct": 3
+    },
+    "additional_unseen_5": {
+      "cases": 5,
+      "geometrically_correct": 0
+    }
+  }
+}
