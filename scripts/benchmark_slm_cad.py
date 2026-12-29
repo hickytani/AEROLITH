@@ -46,7 +46,7 @@ EXPECTATIONS = {
     "u_bracket": {"bounds_sorted_mm": [40, 55, 70], "components": 1, "minimum_operations": 3},
     "flanged_pipe": {"bounds_sorted_mm": [53, 70, 70], "components": 1, "minimum_holes": 4, "hole_diameter_counts": {"7": 4}},
     "enclosure": {"bounds_sorted_mm": [70, 100, 38], "components": 2, "minimum_operations": 4, "minimum_hollow_components": 1},
-    "perforated_plate": {"bounds_sorted_mm": [8, 80, 120], "components": 1, "minimum_holes": 8, "hole_diameter_counts": {"6": 8}},
+    "perforated_plate": {"bounds_sorted_mm": [8, 80, 120], "components": 1, "minimum_holes": 8, "hole_diameter_counts": {"6": 8}, "hole_grid_counts": {"columns": 4, "rows": 2}, "hole_grid_edge_margin_mm": 10},
     "stepped_shaft": {"bounds_sorted_mm": [14, 20, 140], "components": 1, "minimum_operations": 3},
     "ribbed_pedestal": {"bounds_sorted_mm": [8, 58, 65], "components": 1, "minimum_operations": 6},
     "pulley": {"bounds_sorted_mm": [25, 80, 80], "components": 1, "minimum_holes": 1, "hole_diameter_counts": {"16": 1}},
@@ -104,6 +104,25 @@ def evaluate_geometry(draft, expected):
             actual[key] = actual.get(key, 0) + 1
         wanted = expected["hole_diameter_counts"]
         checks["hole_diameters"] = {"minimum_counts": wanted, "observed_counts": actual, "passed": all(actual.get(key, 0) >= count for key, count in wanted.items())}
+    if "hole_grid_counts" in expected:
+        points = [[_resolved(value, parameters) for value in operation.get("start", [])]
+                  for operation in holes if len(operation.get("start", [])) == 3]
+        counts = expected["hole_grid_counts"]
+        xs = sorted({round(point[0], 4) for point in points if point[0] is not None})
+        ys = sorted({round(point[1], 4) for point in points if point[1] is not None})
+        # A rectangular grid is evaluated in local XY; its generated points must
+        # span the exact requested row/column counts and have symmetric margins.
+        observed_margins = [round(xs[0], 4), round(float(geometry["bounds_mm"]["x"]) - xs[-1], 4),
+                            round(ys[0], 4), round(float(geometry["bounds_mm"]["y"]) - ys[-1], 4)] if xs and ys else []
+        margin_expected = expected.get("hole_grid_edge_margin_mm")
+        checks["hole_grid_layout"] = {
+            "expected_columns": counts["columns"], "expected_rows": counts["rows"],
+            "observed_columns": len(xs), "observed_rows": len(ys), "observed_centers": points,
+            "edge_margins_mm": observed_margins, "expected_edge_margin_mm": margin_expected,
+            "passed": len(xs) == counts["columns"] and len(ys) == counts["rows"]
+                      and len(points) == counts["columns"] * counts["rows"]
+                      and (margin_expected is None or all(abs(value - margin_expected) <= 0.1 for value in observed_margins)),
+        }
     if "minimum_hollow_components" in expected:
         operations_by_id = {operation.get("id"): operation for operation in operations}
         observed = sum(1 for component in document.get("components", [])

@@ -12,7 +12,7 @@ from threading import RLock
 from typing import Any, Literal
 
 import cadquery as cq
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .cad_operations import CADDocument, CADOperation, BooleanOp, BoxOp, ExtrudeOp, HoleOp, ParameterReference, NamedParameter, execute, operation_references, resolve
 from .model_platform import ModelUnavailable, OllamaProvider
@@ -111,6 +111,30 @@ class HoleTool(StrictModel):
     axis: tuple[float, float, float] = (0.0, 0.0, -1.0)
 
 
+class FaceHoleTool(StrictModel):
+    """A hole located in 2D coordinates on a named rectangular part face."""
+    face: Literal["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"]
+    diameter_mm: float = Field(gt=0, le=10000)
+    depth_mm: float = Field(gt=0, le=100000)
+    position_uv_mm: tuple[float, float]
+
+
+class GridHolePatternTool(StrictModel):
+    pattern: Literal["rectangular_grid"]
+    face: Literal["x_min", "x_max", "y_min", "y_max", "z_min", "z_max"]
+    diameter_mm: float = Field(gt=0, le=10000)
+    depth_mm: float = Field(gt=0, le=100000)
+    count_x: int = Field(ge=1, le=128)
+    count_y: int = Field(ge=1, le=128)
+    edge_margin_mm: float = Field(gt=0, le=10000)
+
+    @model_validator(mode="after")
+    def require_multiple_instances(self):
+        if self.count_x * self.count_y < 2:
+            raise ValueError("A rectangular hole grid must contain at least two holes.")
+        return self
+
+
 CADToolShape = BoxTool | OpenBoxTool | CylinderTool | SphereTool
 
 
@@ -119,6 +143,8 @@ class CADToolComponent(StrictModel):
     name: str = Field(min_length=1, max_length=120)
     shape: CADToolShape = Field(discriminator="kind")
     holes: list[HoleTool] = Field(default_factory=list, max_length=128)
+    face_holes: list[FaceHoleTool] = Field(default_factory=list, max_length=128)
+    hole_patterns: list[GridHolePatternTool] = Field(default_factory=list, max_length=32)
     # Translation locates the local bounding-box minimum corner in assembly coordinates.
     translation_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
@@ -138,7 +164,7 @@ class CADToolPlanResponse(StrictModel):
 
 DIRECT_CAD_SYSTEM = """Create editable mechanical CAD using the supplied typed operation vocabulary. Return only JSON matching the schema. Use millimetres. Interpret components and their assembly placement from the engineering request. Coordinate convention: X is length, Y is width/depth, Z is height; XY sketches extrude along +Z; component translations are local-to-assembly and are applied exactly once after local geometry is built. Every component is a real distinct part with its own local geometry; do not use unrelated solids as placeholders. Use sketches with rectangle, circle, polygon, or closed/open path profiles; then extrude, revolve, loft, or sweep as needed. Use boxes, cylinders, spheres, booleans, holes, fillets, chamfers, patterns, and transforms when they fit the intent. For hollow bodies, create an outer solid and a correctly placed inner cutter, then subtract. For holes and other chained features, target the accumulated prior solid. Keep operation IDs unique and use exact earlier operation IDs when you can; the CAD compiler will assign stable IDs and resolve conventional profile/feature labels before validation. Components must reference the intended final solid operation. Preserve explicit dimensions and separate components. Use numeric dimensions; the CAD compiler promotes them to editable named parameters. Do not claim engineering verification."""
 
-TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. Use the requested number of holes and other features exactly; on validation feedback, correct the specific count or dimension and return the complete plan. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use the component holes list for every requested drilled/through hole: each hole's start_mm is on the entry face in component-local coordinates, and axis points into the material; use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
+TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. The hole_requirements list gives required cutout counts, diameters and locations. Include those exact holes or bores in component-local face_holes or holes arrays; prefer face_holes on rectangular parts because the compiler sets the face normal and converts 2D face coordinates. For face_holes, x_min/x_max use (u=Y,v=Z), y_min/y_max use (u=X,v=Z), and z_min/z_max use (u=X,v=Y); UV values are measured from the local bounding-box minimum. Use rectangular_grid for evenly spaced rows and columns: choose the physical face, exact count_x columns and count_y rows, hole diameter/depth and edge_margin_mm. Code computes the hole centers, spacing and inward axis from the part dimensions. When a requirement names a part, place its features on that physical part. Use exact feature counts; validation feedback includes actual CAD failures and must be corrected. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
 
 
 class CADPlanComponent(StrictModel):
@@ -1337,6 +1363,61 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
                                "diameter": diameter.model_dump(), "depth": depth.model_dump(),
                                "start": list(hole.start_mm), "axis": list(hole.axis)})
             final_id = hole_id
+        if component.face_holes and isinstance(shape, (BoxTool, OpenBoxTool)):
+            length, width, height = shape.length_mm, shape.width_mm, shape.height_mm
+            for hole_index, hole in enumerate(component.face_holes, 1):
+                u, v = hole.position_uv_mm
+                face_geometry = {
+                    "x_min": ((0.0, u, v), (1.0, 0.0, 0.0)),
+                    "x_max": ((length, u, v), (-1.0, 0.0, 0.0)),
+                    "y_min": ((u, 0.0, v), (0.0, 1.0, 0.0)),
+                    "y_max": ((u, width, v), (0.0, -1.0, 0.0)),
+                    "z_min": ((u, v, 0.0), (0.0, 0.0, 1.0)),
+                    "z_max": ((u, v, height), (0.0, 0.0, -1.0)),
+                }
+                start, axis = face_geometry[hole.face]
+                diameter = param(f"{cid}_face_hole_{hole_index}_diameter", hole.diameter_mm, f"{component.name} face hole {hole_index} diameter")
+                depth = param(f"{cid}_face_hole_{hole_index}_depth", hole.depth_mm, f"{component.name} face hole {hole_index} depth")
+                hole_id = op_id(cid, f"face_hole_{hole_index:03}")
+                operations.append({"kind": "hole", "id": hole_id, "target": final_id,
+                                   "diameter": diameter.model_dump(), "depth": depth.model_dump(),
+                                   "start": list(start), "axis": list(axis)})
+                final_id = hole_id
+        elif component.face_holes:
+            raise ValueError(f"Component '{cid}' uses face-anchored holes but its shape is not a rectangular box or open box.")
+        for pattern_index, pattern in enumerate(component.hole_patterns, 1):
+            if not isinstance(shape, (BoxTool, OpenBoxTool)):
+                raise ValueError(f"Component '{cid}' uses a face-based hole grid but its shape is not a rectangular box or open box.")
+            length, width, height = shape.length_mm, shape.width_mm, shape.height_mm
+            face_frames = {
+                "x_min": (width, height, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (1.0, 0.0, 0.0)),
+                "x_max": (width, height, (0.0, 1.0, 0.0), (0.0, 0.0, 1.0), (length, 0.0, 0.0), (-1.0, 0.0, 0.0)),
+                "y_min": (length, height, (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, 0.0, 0.0), (0.0, 1.0, 0.0)),
+                "y_max": (length, height, (1.0, 0.0, 0.0), (0.0, 0.0, 1.0), (0.0, width, 0.0), (0.0, -1.0, 0.0)),
+                "z_min": (length, width, (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 0.0), (0.0, 0.0, 1.0)),
+                "z_max": (length, width, (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, height), (0.0, 0.0, -1.0)),
+            }
+            span_u, span_v, direction_u, direction_v, face_origin, drill_axis = face_frames[pattern.face]
+            margin = pattern.edge_margin_mm
+            if 2 * margin > min(span_u, span_v) or pattern.diameter_mm > 2 * margin:
+                raise ValueError(f"Component '{cid}' hole grid with {pattern.diameter_mm:g} mm diameter and {margin:g} mm edge margin does not fit face {pattern.face}.")
+            start_u = margin if pattern.count_x > 1 else span_u / 2
+            start_v = margin if pattern.count_y > 1 else span_v / 2
+            spacing_u = (span_u - 2 * margin) / (pattern.count_x - 1) if pattern.count_x > 1 else 0.0
+            spacing_v = (span_v - 2 * margin) / (pattern.count_y - 1) if pattern.count_y > 1 else 0.0
+            diameter = param(f"{cid}_grid_{pattern_index}_diameter", pattern.diameter_mm, f"{component.name} grid hole diameter")
+            depth = param(f"{cid}_grid_{pattern_index}_depth", pattern.depth_mm, f"{component.name} grid hole depth")
+            for row in range(pattern.count_y):
+                for column in range(pattern.count_x):
+                    u = start_u + column * spacing_u
+                    v = start_v + row * spacing_v
+                    start = tuple(face_origin[axis] + u * direction_u[axis] + v * direction_v[axis] for axis in range(3))
+                    hole_index = row * pattern.count_x + column + 1
+                    hole_id = op_id(cid, f"grid_{pattern_index:02}_{hole_index:03}")
+                    operations.append({"kind": "hole", "id": hole_id, "target": final_id,
+                                       "diameter": diameter.model_dump(), "depth": depth.model_dump(),
+                                       "start": list(start), "axis": list(drill_axis)})
+                    final_id = hole_id
         components.append({"id": cid, "name": component.name, "operation": final_id, "translation": list(component.translation_mm)})
 
     return CADDocument.model_validate({"name": plan.name, "units": "mm", "parameters": parameters,
@@ -1361,12 +1442,97 @@ def _prompt_dimension(prompt: str, terms: tuple[str, ...]) -> float | None:
     return None
 
 
-def _validate_tool_plan_geometry(prompt: str, plan: CADToolPlan, geometry_result: dict[str, Any]) -> None:
-    requested = {
-        "x": _prompt_dimension(prompt, ("long", "length")),
-        "y": _prompt_dimension(prompt, ("wide", "width")),
-        "z": _prompt_dimension(prompt, ("high", "tall", "height")),
+def _explicit_overall_dimensions(prompt: str) -> dict[str, float | None]:
+    """Extract assembly bounds only when the prompt scopes dimensions as global.
+
+    Feature dimensions such as a column height, screw length, or base thickness
+    must not silently become an assembly bounding-box constraint.
+    """
+    if not re.search(r"\b(?:overall|external|assembled|bounding\s+box|measuring|measures?)\b", prompt, re.IGNORECASE) and not re.search(
+        r"\b(?:enclosure|housing|body|assembly)\s+(?:length|width|height)\b", prompt, re.IGNORECASE
+    ):
+        return {}
+    return {
+        "length_x": _prompt_dimension(prompt, ("long", "length")),
+        "width_y": _prompt_dimension(prompt, ("wide", "width")),
+        "height_z": _prompt_dimension(prompt, ("high", "tall", "height")),
     }
+
+
+def _structured_hole_requirements(prompt: str) -> list[dict[str, Any]]:
+    """Extract explicitly counted hole/bore requirements for constrained planning."""
+    number_words = {"one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+                    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+                    "eleven": 11, "twelve": 12}
+
+    def quantity(token: str) -> int:
+        return int(token) if token.isdigit() else number_words.get(token.lower(), 1)
+
+    count_pattern = r"\d+|one|single|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve"
+    feature_pattern = re.compile(
+        rf"\b(?P<count>{count_pattern})\b\s+(?:(?P<diameter>\d+(?:\.\d+)?)\s*mm\s+)?"
+        rf"(?:(?:through|mounting|clearance|bolt|fastener|radial|centered|central)\s+)*"
+        rf"(?P<feature>holes?|bores?|openings?)\b",
+        re.IGNORECASE,
+    )
+    requirements: list[dict[str, Any]] = []
+    last_diameter: float | None = None
+    last_location: str | None = None
+    last_through = False
+    previous_end = 0
+    for match in feature_pattern.finditer(prompt):
+        diameter = float(match.group("diameter")) if match.group("diameter") else None
+        if diameter is not None:
+            last_diameter = diameter
+        location_match = re.match(r"\s+in\s+(?:the\s+)?([a-z][a-z0-9_-]*(?:\s+[a-z][a-z0-9_-]*){0,2})", prompt[match.end():], re.IGNORECASE)
+        if location_match:
+            last_location = re.split(r"\band\b", location_match.group(1), maxsplit=1, flags=re.IGNORECASE)[0].strip().rstrip(".,;")
+        context = prompt[max(0, match.start() - 28):match.start()]
+        last_through = bool(re.search(r"\bthrough\b", context + " " + match.group(0), re.IGNORECASE))
+        requirements.append({"count": quantity(match.group("count")), "diameter_mm": diameter,
+                             "location": last_location, "through": last_through})
+        previous_end = match.end()
+
+    diameter_pattern = re.compile(
+        r"(?P<diameter>\d+(?:\.\d+)?)\s*mm\s+(?:(?:through|mounting|clearance|bolt|fastener|radial|centered|central)\s+)*"
+        r"(?P<feature>holes?|bores?|openings?)\b", re.IGNORECASE)
+    counted_spans = [match.span() for match in feature_pattern.finditer(prompt)]
+    for match in diameter_pattern.finditer(prompt):
+        if any(start <= match.start() < end for start, end in counted_spans):
+            continue
+        location_match = re.match(r"\s+in\s+(?:the\s+)?([a-z][a-z0-9_-]*(?:\s+[a-z][a-z0-9_-]*){0,2})", prompt[match.end():], re.IGNORECASE)
+        location = location_match.group(1).strip().rstrip(".,;") if location_match else None
+        context = prompt[max(0, match.start() - 28):match.start()]
+        last_through = bool(re.search(r"\bthrough\b", context + " " + match.group(0), re.IGNORECASE))
+        requirements.append({"count": 1, "diameter_mm": float(match.group("diameter")), "location": location,
+                             "through": last_through})
+    # Engineering prose often names a hole group once, then gives a matching
+    # count on another part: “two ... holes in the base and two in the upright”.
+    if requirements and previous_end < len(prompt):
+        inherited = re.compile(rf"\band\s+(?P<count>{count_pattern})\s+in\s+(?:the\s+)?([a-z][a-z0-9_-]*(?:\s+[a-z][a-z0-9_-]*){{0,2}})", re.IGNORECASE)
+        for match in inherited.finditer(prompt, previous_end):
+            location = match.group(2).strip().rstrip(".,;")
+            requirements.append({"count": quantity(match.group("count")), "diameter_mm": last_diameter,
+                                 "location": location, "through": last_through})
+    return requirements
+
+
+def _explicit_grid_counts(prompt: str) -> dict[str, int] | None:
+    words = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+             "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+    token = r"\d+|one|two|three|four|five|six|seven|eight|nine|ten"
+    match = re.search(rf"\b(?P<rows>{token})\s+(?:evenly\s+spaced\s+)?rows?\s+of\s+(?P<columns>{token})\b", prompt, re.IGNORECASE)
+    if not match:
+        return None
+    def number(value: str) -> int:
+        return int(value) if value.isdigit() else words[value.lower()]
+    return {"rows": number(match.group("rows")), "columns": number(match.group("columns"))}
+
+
+def _validate_tool_plan_geometry(prompt: str, plan: CADToolPlan, geometry_result: dict[str, Any]) -> None:
+    overall_dimensions = _explicit_overall_dimensions(prompt)
+    requested = {"x": overall_dimensions.get("length_x"), "y": overall_dimensions.get("width_y"),
+                 "z": overall_dimensions.get("height_z")}
     actual = geometry_result["bounds_mm"]
     errors = [f"assembled {axis.upper()} dimension must be {expected:g} mm, got {actual[axis]:g} mm"
               for axis, expected in requested.items() if expected is not None and abs(actual[axis] - expected) > 0.05]
@@ -1384,20 +1550,128 @@ def _validate_tool_plan_geometry(prompt: str, plan: CADToolPlan, geometry_result
         raise ValueError("CAD tool plan does not satisfy explicit prompt constraints: " + "; ".join(errors))
 
 
+def _validate_hole_operations(document: CADDocument) -> None:
+    """Reject syntactically valid hole tools that remove no material in OCCT."""
+    operation_positions = {operation.id: index for index, operation in enumerate(document.operations)}
+    for hole in (operation for operation in document.operations if operation.kind == "hole"):
+        target_index = operation_positions.get(hole.target)
+        if target_index is None:
+            raise ValueError(f"Hole operation '{hole.id}' has no executable target '{hole.target}'.")
+        if not document.components:
+            raise ValueError("Hole validation requires at least one physical component.")
+        probe_component = document.components[0].model_copy(update={
+            "operation": hole.target, "translation": (0.0, 0.0, 0.0), "rotation_deg": 0.0,
+        })
+        target_document = document.model_copy(update={
+            "operations": document.operations[:target_index + 1], "components": [probe_component],
+        })
+        after_component = probe_component.model_copy(update={"operation": hole.id})
+        cut_document = document.model_copy(update={
+            "operations": document.operations[:operation_positions[hole.id] + 1], "components": [after_component],
+        })
+        before_volume = execute(target_document)["components"][probe_component.id].Volume()
+        after_volume = execute(cut_document)["components"][probe_component.id].Volume()
+        removed_volume = before_volume - after_volume
+        if removed_volume <= 1e-6:
+            raise ValueError(
+                f"Hole operation '{hole.id}' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+            )
+
+
+def _validate_through_holes(prompt: str, document: CADDocument) -> None:
+    if not re.search(r"\bthrough\b", prompt, re.IGNORECASE):
+        return
+    parameters = {parameter.name: parameter.value for parameter in document.parameters}
+    operation_positions = {operation.id: index for index, operation in enumerate(document.operations)}
+    for hole in (operation for operation in document.operations if operation.kind == "hole"):
+        target_index = operation_positions.get(hole.target)
+        if target_index is None or not document.components:
+            raise ValueError(f"Through-hole operation '{hole.id}' has no executable solid target.")
+        probe_component = document.components[0].model_copy(update={
+            "operation": hole.target, "translation": (0.0, 0.0, 0.0), "rotation_deg": 0.0,
+        })
+        target_document = document.model_copy(update={
+            "operations": document.operations[:target_index + 1], "components": [probe_component],
+        })
+        target_shape = execute(target_document)["components"][probe_component.id]
+        bounds = target_shape.BoundingBox()
+        axis = cq.Vector(*(resolve(value, parameters) for value in hole.axis))
+        if axis.Length <= 1e-9:
+            raise ValueError(f"Through-hole operation '{hole.id}' has a zero axis.")
+        axis = axis.normalized()
+        start = cq.Vector(*(resolve(value, parameters) for value in hole.start))
+        coordinates = ((bounds.xmin, bounds.xmax, start.x, axis.x, bounds.xlen),
+                       (bounds.ymin, bounds.ymax, start.y, axis.y, bounds.ylen),
+                       (bounds.zmin, bounds.zmax, start.z, axis.z, bounds.zlen))
+        aligned = [item for item in coordinates if abs(abs(item[3]) - 1.0) <= 1e-5]
+        if len(aligned) != 1 or any(abs(value) > 1e-5 for value in (axis.x, axis.y, axis.z) if abs(value) < 1.0 - 1e-5):
+            # For non-cardinal axes, use target containment at the entry, middle,
+            # and beyond the exit; this checks the actual OCCT body rather than a guessed axis.
+            depth = resolve(hole.depth, parameters)
+            probes = [start + axis * max(0.01, depth * fraction) for fraction in (0.01, 0.5, 0.99)]
+            if not target_shape.isInside(probes[0], 1e-5, True) or not target_shape.isInside(probes[1], 1e-5, True):
+                raise ValueError(f"Through-hole operation '{hole.id}' does not enter and cross material in its target body.")
+            if target_shape.isInside(start + axis * (depth + 0.01), 1e-5, True):
+                raise ValueError(f"Through-hole operation '{hole.id}' ends inside the material; increase depth to exit the opposite face.")
+            continue
+        minimum, maximum, start_coordinate, direction, span = aligned[0]
+        if abs(start_coordinate - minimum) <= 0.05 and direction > 0:
+            required_depth = maximum - start_coordinate
+        elif abs(start_coordinate - maximum) <= 0.05 and direction < 0:
+            required_depth = start_coordinate - minimum
+        else:
+            raise ValueError(f"Through-hole operation '{hole.id}' must start on an exterior face and point into the target body.")
+        depth = resolve(hole.depth, parameters)
+        if depth + 0.05 < required_depth:
+            raise ValueError(f"Through-hole operation '{hole.id}' depth is {depth:g} mm, but it must cross {required_depth:g} mm of the target body.")
+
+
 def _structured_prompt_constraints(prompt: str) -> dict[str, Any]:
     constraints = {
-        "overall_dimensions_mm": {
-            "length_x": _prompt_dimension(prompt, ("long", "length")),
-            "width_y": _prompt_dimension(prompt, ("wide", "width")),
-            "height_z": _prompt_dimension(prompt, ("high", "tall", "height")),
-        },
+        "overall_dimensions_mm": _explicit_overall_dimensions(prompt),
         "wall_thickness_mm": _prompt_dimension(prompt, ("wall thickness",)),
         "lid_thickness_mm": _prompt_dimension(prompt, ("lid thickness",)),
         "component_count": _explicit_component_count(prompt),
+        "hole_requirements": _structured_hole_requirements(prompt),
+        "hole_grid_counts": _explicit_grid_counts(prompt),
         "separate_components_required": bool(re.search(r"\bseparate\b.{0,60}\b(?:lid|cover|components?|parts?)\b", prompt, re.IGNORECASE)),
     }
-    return {key: value for key, value in constraints.items() if value is not None and value is not False and
-            not (isinstance(value, dict) and all(item is None for item in value.values()))}
+    return {key: value for key, value in constraints.items() if value is not None and value is not False and value != [] and
+            not (isinstance(value, dict) and (not value or all(item is None for item in value.values())))}
+
+
+def _tool_plan_response_schema(prompt: str) -> dict[str, Any]:
+    """Constrain required single-part hole tooling in JSON Schema itself."""
+    schema = CADToolPlanResponse.model_json_schema()
+    component_count = _explicit_component_count(prompt)
+    requirements = _structured_hole_requirements(prompt)
+    if component_count == 1 and requirements:
+        count = sum(item["count"] for item in requirements)
+        component_schema = schema.get("$defs", {}).get("CADToolComponent")
+        if component_schema is not None:
+            repeated_grid = bool(re.search(r"\b(?:rows?|columns?|grid|evenly\s+spaced|near\s+each\s+corner)\b", prompt, re.IGNORECASE)) and count > 1
+            required_tool = "hole_patterns" if repeated_grid else "face_holes"
+            component_schema["required"] = list(dict.fromkeys([*component_schema.get("required", []), required_tool]))
+            component_schema["properties"][required_tool]["minItems"] = 1 if repeated_grid else count
+            if repeated_grid:
+                grid_counts = _explicit_grid_counts(prompt)
+                if grid_counts:
+                    grid_schema = schema.get("$defs", {}).get("GridHolePatternTool", {}).get("properties", {})
+                    grid_schema.get("count_x", {})["const"] = grid_counts["columns"]
+                    grid_schema.get("count_y", {})["const"] = grid_counts["rows"]
+                triplet = re.search(r"(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)\s*mm", prompt, re.IGNORECASE)
+                margin_match = re.search(r"(\d+(?:\.\d+)?)\s*mm\s+from\s+(?:(?:the|its)\s+)?(?:nearest\s+)?(?:outer\s+)?edge", prompt, re.IGNORECASE)
+                if triplet and margin_match:
+                    length, width, height = (float(triplet.group(index)) for index in (1, 2, 3))
+                    margin = float(margin_match.group(1))
+                    spans_by_face = {"x_min": (width, height), "x_max": (width, height),
+                                     "y_min": (length, height), "y_max": (length, height),
+                                     "z_min": (length, width), "z_max": (length, width)}
+                    allowed_faces = [face for face, spans in spans_by_face.items()
+                                     if 2 * margin <= min(spans)]
+                    if allowed_faces:
+                        schema.get("$defs", {}).get("GridHolePatternTool", {}).get("properties", {}).get("face", {})["enum"] = allowed_faces
+    return schema
 
 
 def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, output_id: str | None = None) -> dict[str, Any]:
@@ -1431,7 +1705,7 @@ def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, outp
     try:
       for index in range(MAX_TOOL_PLAN_ATTEMPTS):
         raw = __import__("asyncio").run(provider.generate(json.dumps({"request": prompt, "explicit_constraints": _structured_prompt_constraints(user_prompt), "validation_feedback": feedback}, ensure_ascii=False),
-             system=TOOL_PLAN_SYSTEM, max_output_chars=16000, format_schema=CADToolPlanResponse.model_json_schema(), max_output_tokens=1200))
+             system=TOOL_PLAN_SYSTEM, max_output_chars=16000, format_schema=_tool_plan_response_schema(user_prompt), max_output_tokens=1200))
         attempt: dict[str, Any] = {"index": index, "raw_output": raw}
         record["attempts"].append(attempt)
         try:
@@ -1447,6 +1721,8 @@ def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, outp
             document = _compile_tool_plan(envelope.plan)
             _semantic_completeness(user_prompt, document)
             geometry_result = execute(document)
+            _validate_hole_operations(document)
+            _validate_through_holes(user_prompt, document)
             _validate_tool_plan_geometry(user_prompt, envelope.plan, geometry_result)
             attempt["validation"] = "passed"
             record.update(status="preview_ready", document=document.model_dump(mode="json"),

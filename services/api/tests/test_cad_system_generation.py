@@ -8,6 +8,8 @@ from aeropkmech.cad_generation import (
     CADToolPlan,
     _structured_prompt_constraints,
     _validate_tool_plan_geometry,
+    _validate_hole_operations,
+    _validate_through_holes,
     CADAssemblyPlan,
     EngineeringRequirementsResponse,
     SystemDecompositionResponse,
@@ -227,9 +229,119 @@ def test_explicit_dimensions_are_extracted_as_hard_constraints():
     assert constraints["lid_thickness_mm"] == 3
     assert constraints["component_count"] == 2
     assert constraints["separate_components_required"] is True
+    assert constraints["overall_dimensions_mm"] == {"length_x": 160, "width_y": 100, "height_z": 60}
+    modification = _structured_prompt_constraints(
+        "Increase the enclosure length to 180 mm and the wall thickness to 4 mm while retaining the separate removable lid."
+    )
+    assert modification["overall_dimensions_mm"]["length_x"] == 180
     from aeropkmech.cad_generation import _prompt_dimension
     assert _prompt_dimension("Make a heat sink with base 80 x 60 x 6 mm and twelve fins, each 2 mm thick, 25 mm tall and 55 mm long.", ("tall", "height")) is None
     assert _prompt_dimension("Increase enclosure length to 180 mm.", ("length",)) == 180
+
+
+def test_structured_constraints_preserve_hole_groups_without_misreading_part_dimensions():
+    from aeropkmech.cad_generation import _structured_prompt_constraints
+
+    bracket = _structured_prompt_constraints(
+        "Generate a two-component bracket assembly with two 8 mm mounting holes in the base and two in the upright."
+    )
+    assert bracket["hole_requirements"] == [
+        {"count": 2, "diameter_mm": 8.0, "location": "base", "through": False},
+        {"count": 2, "diameter_mm": 8.0, "location": "upright", "through": False},
+    ]
+    plate = _structured_prompt_constraints(
+        "Make one plate with four 6 mm mounting holes and a centered 22 mm through opening."
+    )
+    assert plate["hole_requirements"] == [
+        {"count": 4, "diameter_mm": 6.0, "location": None, "through": False},
+        {"count": 1, "diameter_mm": 22.0, "location": None, "through": True},
+    ]
+
+    # A part-local length is not an assembled X bound for a multi-part request.
+    assembly = _structured_prompt_constraints(
+        "Make a two-part coaxial assembly with a 28 mm diameter by 30 mm long plug and a 42 mm collar."
+    )
+    assert "overall_dimensions_mm" not in assembly
+
+    # Nor should a feature height be treated as the total height of an integrated part.
+    pedestal = _structured_prompt_constraints(
+        "Create a support pedestal with a 65 x 60 x 8 mm base and a 25 mm column 50 mm tall."
+    )
+    assert "overall_dimensions_mm" not in pedestal
+
+
+def test_holes_must_remove_material_from_the_actual_occt_target():
+    from aeropkmech.cad_operations import CADDocument
+
+    def plate_with_hole(start, axis):
+        return CADDocument.model_validate({
+            "name": "Hole validation plate", "units": "mm", "parameters": [],
+            "operations": [
+                {"kind": "box", "id": "plate", "length": 120, "width": 80, "height": 8, "center": [60, 40, 4]},
+                {"kind": "hole", "id": "cut", "target": "plate", "diameter": 6, "depth": 8, "start": start, "axis": axis},
+            ],
+            "components": [{"id": "plate_part", "name": "Plate", "operation": "cut"}],
+        })
+
+    with pytest.raises(ValueError, match="removed no material"):
+        _validate_hole_operations(plate_with_hole([-20, 20, 8], [0, 0, -1]))
+    tangent = plate_with_hole([40, 20, 0], [1, 0, 0])
+    _validate_hole_operations(tangent)
+    with pytest.raises(ValueError, match="must start on an exterior face"):
+        _validate_through_holes("Make a plate with one 6 mm through hole", tangent)
+
+    through = plate_with_hole([40, 20, 8], [0, 0, -1])
+    _validate_hole_operations(through)
+    _validate_through_holes("Make a plate with one 6 mm through hole", through)
+
+
+def test_rectangular_grid_pattern_compiles_to_parameterized_occt_hole_cuts():
+    plan = CADToolPlan.model_validate({
+        "name": "Perforated plate", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [{
+            "id": "plate", "name": "Plate", "shape": {"kind": "box", "length_mm": 120, "width_mm": 80, "height_mm": 8},
+            "hole_patterns": [{"pattern": "rectangular_grid", "diameter_mm": 6, "depth_mm": 8,
+                               "face": "z_max", "count_x": 4, "count_y": 2, "edge_margin_mm": 10}],
+        }],
+    })
+    from aeropkmech.cad_generation import _validate_through_holes
+    document = _compile_tool_plan(plan)
+    assert len([operation for operation in document.operations if operation.kind == "hole"]) == 8
+    assert document.components[0].operation == "plate_grid_01_008"
+    holes = [operation for operation in document.operations if operation.kind == "hole"]
+    assert holes[0].start == (10.0, 10.0, 8.0) and holes[0].axis == (0.0, 0.0, -1.0)
+    assert holes[-1].start == (110.0, 70.0, 8.0)
+    _validate_hole_operations(document)
+    _validate_through_holes("Plate with eight 6 mm through holes", document)
+
+
+def test_single_part_hole_requirements_are_enforced_in_generation_schema():
+    from aeropkmech.cad_generation import _tool_plan_response_schema
+
+    schema = _tool_plan_response_schema(
+        "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge."
+    )
+    component = schema["$defs"]["CADToolComponent"]
+    assert "hole_patterns" in component["required"]
+    assert component["properties"]["hole_patterns"]["minItems"] == 1
+    assert schema["$defs"]["GridHolePatternTool"]["properties"]["face"]["enum"] == ["z_min", "z_max"]
+    assert schema["$defs"]["GridHolePatternTool"]["properties"]["count_x"]["const"] == 4
+    assert schema["$defs"]["GridHolePatternTool"]["properties"]["count_y"]["const"] == 2
+
+
+def test_face_anchored_holes_compile_to_inward_coordinates_and_axis():
+    plan = CADToolPlan.model_validate({
+        "name": "Face hole plate", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [{"id": "plate", "name": "Plate", "shape": {"kind": "box", "length_mm": 120, "width_mm": 80, "height_mm": 8},
+                        "face_holes": [{"face": "z_max", "diameter_mm": 6, "depth_mm": 8, "position_uv_mm": [10, 20]}]},
+                       {"id": "side_plate", "name": "Side plate", "shape": {"kind": "box", "length_mm": 40, "width_mm": 20, "height_mm": 10},
+                        "face_holes": [{"face": "x_min", "diameter_mm": 4, "depth_mm": 20, "position_uv_mm": [10, 5]}]}],
+    })
+    document = _compile_tool_plan(plan)
+    first, second = [operation for operation in document.operations if operation.kind == "hole"]
+    assert first.start == (10.0, 20.0, 8.0) and first.axis == (0.0, 0.0, -1.0)
+    assert second.start == (0.0, 10.0, 5.0) and second.axis == (1.0, 0.0, 0.0)
+    _validate_hole_operations(document)
 
     wrong = CADToolPlan.model_validate({
         "name": "Bad update", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",

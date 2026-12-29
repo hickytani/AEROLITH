@@ -1,0 +1,201 @@
+{
+  "case": "perforated_plate",
+  "prompt": "Generate a 120 x 80 x 8 mm plate with eight 6 mm through holes in two evenly spaced rows of four; keep every hole 10 mm from its nearest outer edge.",
+  "status": "preview_ready",
+  "elapsed_seconds": 37.309,
+  "draft_id": "e22ed0e5-14fc-4f76-b3ba-3f7b9633d1aa",
+  "attempts": [
+    {
+      "index": 0,
+      "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Plate with Holes\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"plate\",\n        \"name\": \"Flat Plate\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 80,\n          \"height_mm\": 8\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 8, \"count_x\": 4,\n            \"count_y\": 2,\n            \"edge_margin_mm\": 10\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm is not specified\"\n    ]\n  }\n}",
+      "tool_plan": {
+        "name": "Plate with Holes",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "plate",
+            "name": "Flat Plate",
+            "shape": {
+              "kind": "box",
+              "length_mm": 120.0,
+              "width_mm": 80.0,
+              "height_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [
+              {
+                "pattern": "rectangular_grid",
+                "face": "z_min",
+                "diameter_mm": 6.0,
+                "depth_mm": 8.0,
+                "count_x": 4,
+                "count_y": 2,
+                "edge_margin_mm": 10.0
+              }
+            ],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "lid_thickness_mm is not specified"
+        ]
+      },
+      "validation": "passed"
+    }
+  ],
+  "geometry": {
+    "bounds_mm": {
+      "x": 120.0,
+      "y": 80.0,
+      "z": 8.0
+    },
+    "volume_mm3": 74990.44263153226,
+    "solid_count": 1,
+    "overlap_pairs": []
+  },
+  "error": null,
+  "independent_geometry_acceptance": {
+    "bounds_mm": {
+      "x": 120.0,
+      "y": 80.0,
+      "z": 8.0
+    },
+    "solid_count": 1,
+    "overlap_pairs": [],
+    "hole_operation_count": 8,
+    "pattern": {
+      "pattern": "rectangular_grid",
+      "face": "z_min",
+      "diameter_mm": 6.0,
+      "depth_mm": 8.0,
+      "count_x": 4,
+      "count_y": 2,
+      "edge_margin_mm": 10.0
+    },
+    "expected_hole_centers_on_z_mm": [
+      [
+        10.0,
+        10,
+        0
+      ],
+      [
+        43.333333333333336,
+        10,
+        0
+      ],
+      [
+        76.66666666666667,
+        10,
+        0
+      ],
+      [
+        110.0,
+        10,
+        0
+      ],
+      [
+        10.0,
+        70,
+        0
+      ],
+      [
+        43.333333333333336,
+        70,
+        0
+      ],
+      [
+        76.66666666666667,
+        70,
+        0
+      ],
+      [
+        110.0,
+        70,
+        0
+      ]
+    ],
+    "observed_hole_centers_on_z_mm": [
+      [
+        10.0,
+        10.0,
+        0.0
+      ],
+      [
+        43.333333333333336,
+        10.0,
+        0.0
+      ],
+      [
+        76.66666666666667,
+        10.0,
+        0.0
+      ],
+      [
+        110.0,
+        10.0,
+        0.0
+      ],
+      [
+        10.0,
+        70.0,
+        0.0
+      ],
+      [
+        43.333333333333336,
+        70.0,
+        0.0
+      ],
+      [
+        76.66666666666667,
+        70.0,
+        0.0
+      ],
+      [
+        110.0,
+        70.0,
+        0.0
+      ]
+    ],
+    "all_holes_through": true,
+    "step_bytes": 45842,
+    "step_sha256": "886f882136f1b843fec1d0136dc24b220737b7d099cca64236ba1d00cbeed6b6",
+    "step_occt_round_trip": {
+      "format": "STEP",
+      "valid": true,
+      "file_size_bytes": 45842,
+      "geometry_count": 1,
+      "geometry_count_kind": "solids",
+      "expected_solid_count": 1,
+      "dimensions_mm": [
+        120.0,
+        80.0,
+        8.0
+      ],
+      "bounds_tolerance_mm": 1.0,
+      "reopened_by": "Open CASCADE"
+    },
+    "geometrically_correct": true,
+    "imported_solid_count": 1,
+    "bbox_mm": [
+      120.0,
+      80.0,
+      8.0
+    ],
+    "step_centerline_midpoints_empty": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "step_material_probe_inside": true
+  }
+}
