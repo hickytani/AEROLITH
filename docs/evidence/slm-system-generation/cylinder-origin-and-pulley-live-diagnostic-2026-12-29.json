@@ -1,0 +1,337 @@
+{
+  "date": "2026-12-29",
+  "request": "Generate a pulley 80 mm outside diameter and 25 mm wide with a 16 mm through bore, two V belt grooves, and a 5 mm keyway.",
+  "runtime": "Qwen2.5-Coder 3B local Ollama through typed CAD tool-plan generation and OCCT validation",
+  "diagnostic_runs": [
+    {
+      "id": "f7a52715-980a-4534-9ca7-aca03331a841",
+      "status": "unresolved_failure",
+      "error": "Axial hole '1' lies outside the flat end face of cylindrical component 'pulley'.",
+      "elapsed_seconds": 131.759,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n    \"status\": \"ready\",\n    \"plan\": {\n        \"name\": \"Pulley Component\",\n        \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n        \"components\": [\n            {\n                \"id\": \"pulley\",\n                \"name\": \"Pulley\",\n                \"shape\": {\n                    \"kind\": \"cylinder\",\n                    \"diameter_mm\": 80.0,\n                    \"height_mm\": 25.0\n                },\n                \"face_holes\": [\n                    {\n                    \"face\": \"z_min\",\n                    \"diameter_mm\": 16.0,\n                    \"depth_mm\": 25.0,\n                    \"position_uv_mm\": [40.0, 0.0]\n                    }\n                ],\n                \"holes\": [],\n                \"translation_mm\": [0.0, 0.0, 0.0]\n            }\n        ]\n    }\n}",
+          "tool_plan": {
+            "name": "Pulley Component",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "pulley",
+                "name": "Pulley",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 80.0,
+                  "height_mm": 25.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 16.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "Axial hole '1' lies outside the flat end face of cylindrical component 'pulley'."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"pulley\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"pulley\",\n        \"name\": \"pulley\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 80.0,\n          \"height_mm\": 25.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 16.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 0.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"keyway\",\n        \"name\": \"keyway\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 80.0,\n          \"width_mm\": 5.0,\n          \"height_mm\": 25.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 5.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 0.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"groove_1\",\n        \"name\": \"groove_1\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80.0,\n          \"width_mm\": 25.0,\n          \"height_mm\": 4.0,\n          \"wall_thickness_mm\": 2.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 16.0,\n            \"depth_mm\": 4.0,\n            \"position_uv_mm\": [40.0, 0.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 25.0]\n      },\n      {\n        \"id\": \"groove_2\",\n        \"name\": \"groove_2\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80.0,\n          \"width_mm\": 25.0,\n          \"height_mm\": 4.0,\n          \"wall_thickness_mm\": 2.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 16.0,\n            \"depth_mm\": 4.0,\n            \"position_uv_mm\": [40.0, 0.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 29.0]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "pulley",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "pulley",
+                "name": "pulley",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 80.0,
+                  "height_mm": 25.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 16.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "keyway",
+                "name": "keyway",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 80.0,
+                  "width_mm": 5.0,
+                  "height_mm": 25.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 5.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "groove_1",
+                "name": "groove_1",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 25.0,
+                  "height_mm": 4.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 16.0,
+                    "depth_mm": 4.0,
+                    "position_uv_mm": [
+                      40.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  25.0
+                ]
+              },
+              {
+                "id": "groove_2",
+                "name": "groove_2",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 25.0,
+                  "height_mm": 4.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 16.0,
+                    "depth_mm": 4.0,
+                    "position_uv_mm": [
+                      40.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  29.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "Axial hole '1' lies outside the flat end face of cylindrical component 'pulley'."
+        }
+      ]
+    },
+    {
+      "id": "fa28eece-ea3a-4f0f-937e-43ee848e4b01",
+      "status": "unresolved_failure",
+      "error": "Model returned clarification instead of correcting the validated CAD constraints.",
+      "elapsed_seconds": 111.88,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Pulley\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"pulley\",\n        \"name\": \"Pulley\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 80.0,\n          \"height_mm\": 25.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 16.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 40.0]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"keyway\",\n        \"name\": \"Keyway\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 80.0,\n          \"width_mm\": 5.0,\n          \"height_mm\": 25.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 5.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 37.5]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"v_belt_groove_1\",\n        \"name\": \"V Belt Groove 1\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80.0,\n          \"width_mm\": 25.0,\n          \"height_mm\": 2.0,\n          \"wall_thickness_mm\": 1.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 2.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 37.5]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"v_belt_groove_2\",\n        \"name\": \"V Belt Groove 2\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 80.0,\n          \"width_mm\": 25.0,\n          \"height_mm\": 2.0,\n          \"wall_thickness_mm\": 1.0\n        },\n        \"face_holes\": [\n          {\n            \"face\": \"z_min\",\n            \"diameter_mm\": 2.0,\n            \"depth_mm\": 25.0,\n            \"position_uv_mm\": [40.0, 37.5]\n          }\n        ],\n        \"holes\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Pulley",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "pulley",
+                "name": "Pulley",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 80.0,
+                  "height_mm": 25.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 16.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      40.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "keyway",
+                "name": "Keyway",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 80.0,
+                  "width_mm": 5.0,
+                  "height_mm": 25.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 5.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      37.5
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "v_belt_groove_1",
+                "name": "V Belt Groove 1",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 25.0,
+                  "height_mm": 2.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 2.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      37.5
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "v_belt_groove_2",
+                "name": "V Belt Groove 2",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 80.0,
+                  "width_mm": 25.0,
+                  "height_mm": 2.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "z_min",
+                    "diameter_mm": 2.0,
+                    "depth_mm": 25.0,
+                    "position_uv_mm": [
+                      40.0,
+                      37.5
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "This request describes one integrated part; return exactly one component for its final operation, not one component per feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"questions\": [\n    \"The request specifies two V belt grooves. Should these be separate components or part of the same component?\"\n  ]\n}",
+          "validation": "failed",
+          "error": "Model returned clarification instead of correcting the validated CAD constraints."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "The original cylinder plan compiler placed the base center at z=height/2 even though CylinderOp.center is the base-center coordinate; this shifted cylindrical solids above their component-local origin.",
+    "After fixing cylinder placement and adding cylinder end-face support, the model's first live attempt used circular-face UV [40, 0] for an 80 mm cylinder, outside the valid face. Its retry repeated that invalid location and split one pulley into four components.",
+    "After explicit diameter/2 UV guidance and feedback containing the prior plan and exact CAD error, the next first attempt used the correct bore center [40, 40]. It still incorrectly represented the keyway and two V grooves as separate physical components; the correction response asked for clarification instead of fixing the plan.",
+    "Therefore the coordinate convention failure is corrected, while general feature-sequence coverage for keyways and V-belt grooves remains insufficient. The pulley is not geometrically accepted and is not counted as a benchmark success."
+  ],
+  "unit_validation": {
+    "command": "uv run --project services/api pytest services/api/tests/test_cad_system_generation.py -q",
+    "result": "16 passed",
+    "notes": "Includes actual CAD execution, 80x80x25 mm bounds, valid through bore, and rejection of an out-of-face hole."
+  },
+  "benchmark_status": {
+    "latest_completed_before_this_change": "3/15 original, 0/5 unseen",
+    "post_change_full_rerun": "not run",
+    "acceptance_target": "at least 12/15 original designs geometrically correct"
+  }
+}

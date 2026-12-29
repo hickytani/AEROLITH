@@ -164,7 +164,7 @@ class CADToolPlanResponse(StrictModel):
 
 DIRECT_CAD_SYSTEM = """Create editable mechanical CAD using the supplied typed operation vocabulary. Return only JSON matching the schema. Use millimetres. Interpret components and their assembly placement from the engineering request. Coordinate convention: X is length, Y is width/depth, Z is height; XY sketches extrude along +Z; component translations are local-to-assembly and are applied exactly once after local geometry is built. Every component is a real distinct part with its own local geometry; do not use unrelated solids as placeholders. Use sketches with rectangle, circle, polygon, or closed/open path profiles; then extrude, revolve, loft, or sweep as needed. Use boxes, cylinders, spheres, booleans, holes, fillets, chamfers, patterns, and transforms when they fit the intent. For hollow bodies, create an outer solid and a correctly placed inner cutter, then subtract. For holes and other chained features, target the accumulated prior solid. Keep operation IDs unique and use exact earlier operation IDs when you can; the CAD compiler will assign stable IDs and resolve conventional profile/feature labels before validation. Components must reference the intended final solid operation. Preserve explicit dimensions and separate components. Use numeric dimensions; the CAD compiler promotes them to editable named parameters. Do not claim engineering verification."""
 
-TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. The hole_requirements list gives required cutout counts, diameters and locations. Include those exact holes or bores in component-local face_holes or holes arrays; prefer face_holes on rectangular parts because the compiler sets the face normal and converts 2D face coordinates. For face_holes, x_min/x_max use (u=Y,v=Z), y_min/y_max use (u=X,v=Z), and z_min/z_max use (u=X,v=Y); UV values are measured from the local bounding-box minimum. Use rectangular_grid for evenly spaced rows and columns: choose the physical face, exact count_x columns and count_y rows, hole diameter/depth and edge_margin_mm. Code computes the hole centers, spacing and inward axis from the part dimensions. When a requirement names a part, place its features on that physical part. Use exact feature counts; validation feedback includes actual CAD failures and must be corrected. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
+TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. The hole_requirements list gives required cutout counts, diameters and locations. Include those exact holes or bores in component-local face_holes or holes arrays; prefer face_holes because the compiler sets the face normal and converts 2D face coordinates. On rectangular parts x_min/x_max use (u=Y,v=Z), y_min/y_max use (u=X,v=Z), and z_min/z_max use (u=X,v=Y); UV values are measured from the local bounding-box minimum. On cylinders, the base is at z_min and the solid grows along +Z; use z_min or z_max for an axial bore. The circular face center is exactly position_uv_mm=[diameter_mm/2, diameter_mm/2], not [diameter_mm/2, 0]. Use rectangular_grid for evenly spaced rows and columns: choose the physical face, exact count_x columns and count_y rows, hole diameter/depth and edge_margin_mm. Code computes the hole centers, spacing and inward axis from part dimensions. When a requirement names a part, place its features on that physical part. Use exact feature counts; validation feedback includes actual CAD failures and must be corrected. When correcting a plan, preserve the same physical component count and identities, change only fields implicated by validation, and never represent grooves, ribs, keyways, or other features as separate parts unless the request explicitly identifies them as physical components. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
 
 
 class CADPlanComponent(StrictModel):
@@ -1347,7 +1347,9 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
             h = param(f"{cid}_height", shape.height_mm, f"{component.name} height")
             final_id = op_id(cid, "solid")
             operations.append({"kind": "cylinder", "id": final_id, "radius": {"parameter": d.parameter, "scale": 0.5}, "height": h.model_dump(),
-                               "center": [{"parameter": d.parameter, "scale": 0.5}, {"parameter": d.parameter, "scale": 0.5}, {"parameter": h.parameter, "scale": 0.5}]})
+                               # CAD CylinderOp.center is the base-center point, not the
+                               # volume center; z=0 preserves the component-local minimum.
+                               "center": [{"parameter": d.parameter, "scale": 0.5}, {"parameter": d.parameter, "scale": 0.5}, 0.0]})
         elif isinstance(shape, SphereTool):
             d = param(f"{cid}_diameter", shape.diameter_mm, f"{component.name} diameter")
             final_id = op_id(cid, "solid")
@@ -1363,8 +1365,12 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
                                "diameter": diameter.model_dump(), "depth": depth.model_dump(),
                                "start": list(hole.start_mm), "axis": list(hole.axis)})
             final_id = hole_id
-        if component.face_holes and isinstance(shape, (BoxTool, OpenBoxTool)):
-            length, width, height = shape.length_mm, shape.width_mm, shape.height_mm
+        if component.face_holes and isinstance(shape, (BoxTool, OpenBoxTool, CylinderTool)):
+            if isinstance(shape, CylinderTool):
+                length = width = shape.diameter_mm
+                height = shape.height_mm
+            else:
+                length, width, height = shape.length_mm, shape.width_mm, shape.height_mm
             for hole_index, hole in enumerate(component.face_holes, 1):
                 u, v = hole.position_uv_mm
                 face_geometry = {
@@ -1375,7 +1381,11 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
                     "z_min": ((u, v, 0.0), (0.0, 0.0, 1.0)),
                     "z_max": ((u, v, height), (0.0, 0.0, -1.0)),
                 }
+                if isinstance(shape, CylinderTool) and hole.face not in {"z_min", "z_max"}:
+                    raise ValueError(f"Cylindrical component '{cid}' only supports face-anchored axial holes on z_min or z_max.")
                 start, axis = face_geometry[hole.face]
+                if isinstance(shape, CylinderTool) and ((u - length / 2) ** 2 + (v - width / 2) ** 2) ** 0.5 + hole.diameter_mm / 2 > shape.diameter_mm / 2 + 1e-6:
+                    raise ValueError(f"Axial hole '{hole_index}' lies outside the flat end face of cylindrical component '{cid}': position_uv_mm={hole.position_uv_mm}, required center=[{shape.diameter_mm / 2:g}, {shape.diameter_mm / 2:g}] for a centered axial bore.")
                 diameter = param(f"{cid}_face_hole_{hole_index}_diameter", hole.diameter_mm, f"{component.name} face hole {hole_index} diameter")
                 depth = param(f"{cid}_face_hole_{hole_index}_depth", hole.depth_mm, f"{component.name} face hole {hole_index} depth")
                 hole_id = op_id(cid, f"face_hole_{hole_index:03}")
@@ -1384,7 +1394,7 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
                                    "start": list(start), "axis": list(axis)})
                 final_id = hole_id
         elif component.face_holes:
-            raise ValueError(f"Component '{cid}' uses face-anchored holes but its shape is not a rectangular box or open box.")
+            raise ValueError(f"Component '{cid}' uses face-anchored holes but its shape does not expose a supported flat face.")
         for pattern_index, pattern in enumerate(component.hole_patterns, 1):
             if not isinstance(shape, (BoxTool, OpenBoxTool)):
                 raise ValueError(f"Component '{cid}' uses a face-based hole grid but its shape is not a rectangular box or open box.")
@@ -1732,7 +1742,16 @@ def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, outp
         except Exception as exc:
             attempt["validation"] = "failed"
             attempt["error"] = str(exc)[:1800]
-            feedback = "Correct the previous plan. Actual CAD validation found: " + str(exc)[:1200] + ". Recompute part dimensions and placements so the compiled assembly satisfies every explicit requested overall dimension and wall thickness. Return a complete corrected plan."
+            feedback = json.dumps({
+                "actual_cad_validation_error": str(exc)[:1200],
+                "previous_plan": attempt.get("tool_plan"),
+                "correction_instructions": [
+                    "Correct the specific invalid coordinates or dimensions named by the actual CAD error.",
+                    "Preserve the same physical component count and identities; features are not separate components.",
+                    "Preserve all explicit request dimensions and return the complete corrected plan.",
+                    "For a centered axial bore on a cylinder of diameter D, circular-face UV is [D/2, D/2].",
+                ],
+            }, ensure_ascii=False)
             if index == MAX_TOOL_PLAN_ATTEMPTS - 1:
                 record.update(status="unresolved_failure", error=str(exc)[:1800])
     except (ModelUnavailable, RuntimeError) as exc:

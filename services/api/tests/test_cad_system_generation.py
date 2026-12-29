@@ -343,6 +343,29 @@ def test_face_anchored_holes_compile_to_inward_coordinates_and_axis():
     assert second.start == (0.0, 10.0, 5.0) and second.axis == (1.0, 0.0, 0.0)
     _validate_hole_operations(document)
 
+
+def test_face_anchored_axial_bore_is_supported_on_cylinder_end_face():
+    plan = CADToolPlan.model_validate({
+        "name": "Pulley blank", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [{"id": "pulley", "name": "Pulley", "shape": {"kind": "cylinder", "diameter_mm": 80, "height_mm": 25},
+                        "face_holes": [{"face": "z_min", "diameter_mm": 16, "depth_mm": 25, "position_uv_mm": [40, 40]}]},
+                       ],
+    })
+    document = _compile_tool_plan(plan)
+    hole = next(operation for operation in document.operations if operation.kind == "hole")
+    assert hole.start == (40.0, 40.0, 0.0) and hole.axis == (0.0, 0.0, 1.0)
+    from aeropkmech.cad_operations import execute
+    result = execute(document)
+    assert result["bounds_mm"] == {"x": 80.0, "y": 80.0, "z": 25.0}
+    _validate_hole_operations(document)
+    _validate_through_holes("Create a pulley with a 16 mm through bore", document)
+
+    bad = plan.model_copy(update={"components": [plan.components[0].model_copy(update={
+        "face_holes": [plan.components[0].face_holes[0].model_copy(update={"position_uv_mm": [5, 5]})]
+    })]})
+    with pytest.raises(ValueError, match="outside the flat end face"):
+        _compile_tool_plan(bad)
+
     wrong = CADToolPlan.model_validate({
         "name": "Bad update", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
         "components": [
