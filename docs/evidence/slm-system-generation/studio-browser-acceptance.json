@@ -1,0 +1,45 @@
+{
+  "browser": "Running Studio in headless Chrome with SwiftShader rendering",
+  "studio_url": "http://127.0.0.1:3000/?cadDraftId=bb6a1f93-71d4-40ca-ae72-492e40f978d8",
+  "design_id": "bb6a1f93-71d4-40ca-ae72-492e40f978d8",
+  "revision": 2,
+  "visible_state": {
+    "status": "2 valid solid(s), 180.00 x 100.00 x 60.00 mm; 0 overlap(s).",
+    "tree": "Revision 2 - approved\n\nEnclosure (enclosure) - enclosure_shell - placement 0.00, 0.00, 0.00 mm\nLid (lid) - lid_solid - placement 0.00, 0.00, 57.00 mm",
+    "canvas": true,
+    "revision": "Revision 2"
+  },
+  "steps": [
+    {
+      "action": "Opened the same generated design in the running Studio viewport",
+      "revision": 2
+    },
+    {
+      "action": "Displayed the original natural-language request in the Studio prompt field",
+      "prompt": "Design a compact aluminium electronics enclosure measuring 160 mm long, 100 mm wide and 60 mm high, with 3 mm wall thickness and a separate removable lid. Generate the enclosure and lid as separate editable 3D components, correctly positioned relative to each other. Allow me to modify their dimensions and export the complete assembly as a STEP file. Use a documented 3 mm lid thickness assumption, with the lid included in the overall height."
+    },
+    {
+      "action": "Displayed generated enclosure and lid component tree with editable parameters",
+      "revision": 2
+    },
+    {
+      "action": "Displayed the accepted follow-up request in the prompt field for the same design",
+      "prompt": "Increase the enclosure length to 180 mm and the wall thickness to 4 mm while retaining the separate removable lid."
+    }
+  ],
+  "screenshots": {
+    "studio-live-generated-enclosure-and-original-prompt.png": {
+      "path": "/C:/Users/prasu/Downloads/aeromech/docs/evidence/slm-system-generation/studio-live-generated-enclosure-and-original-prompt.png",
+      "sha256": "07c9e741f025cfa9f97032969cda6e6adf687282679cc6416d94c3c5587409d8"
+    },
+    "studio-live-component-tree-and-editable-parameters.png": {
+      "path": "/C:/Users/prasu/Downloads/aeromech/docs/evidence/slm-system-generation/studio-live-component-tree-and-editable-parameters.png",
+      "sha256": "11b365b7d81475d3a8578c2677918eb668804d25e9189d1e03d87b544264dbb5"
+    },
+    "studio-live-modified-enclosure-and-follow-up.png": {
+      "path": "/C:/Users/prasu/Downloads/aeromech/docs/evidence/slm-system-generation/studio-live-modified-enclosure-and-follow-up.png",
+      "sha256": "11b365b7d81475d3a8578c2677918eb668804d25e9189d1e03d87b544264dbb5"
+    }
+  },
+  "captured_at": "2026-12-29T04:47:53.388Z"
+}

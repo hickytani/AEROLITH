@@ -1,0 +1,524 @@
+{
+  "design_id": "bb6a1f93-71d4-40ca-ae72-492e40f978d8",
+  "current_revision": 2,
+  "history": [
+    {
+      "revision": 1,
+      "document": {
+        "schema_version": "1.0",
+        "name": "Compact Aluminium Electronics Enclosure",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "enclosure_length",
+            "value": 160.0,
+            "unit": "mm",
+            "description": "Enclosure external length"
+          },
+          {
+            "name": "enclosure_width",
+            "value": 100.0,
+            "unit": "mm",
+            "description": "Enclosure external width"
+          },
+          {
+            "name": "enclosure_height",
+            "value": 57.0,
+            "unit": "mm",
+            "description": "Enclosure external height"
+          },
+          {
+            "name": "enclosure_wall_thickness",
+            "value": 3.0,
+            "unit": "mm",
+            "description": "Enclosure wall and floor thickness"
+          },
+          {
+            "name": "enclosure_interior_length",
+            "value": 154.0,
+            "unit": "mm",
+            "description": "Enclosure interior length"
+          },
+          {
+            "name": "enclosure_interior_width",
+            "value": 94.0,
+            "unit": "mm",
+            "description": "Enclosure interior width"
+          },
+          {
+            "name": "enclosure_interior_height",
+            "value": 54.0,
+            "unit": "mm",
+            "description": "Enclosure open cavity height"
+          },
+          {
+            "name": "enclosure_cutter_height",
+            "value": 54.001,
+            "unit": "mm",
+            "description": "Enclosure cavity cutter height"
+          },
+          {
+            "name": "lid_length",
+            "value": 160.0,
+            "unit": "mm",
+            "description": "Lid length"
+          },
+          {
+            "name": "lid_width",
+            "value": 100.0,
+            "unit": "mm",
+            "description": "Lid width"
+          },
+          {
+            "name": "lid_height",
+            "value": 3.0,
+            "unit": "mm",
+            "description": "Lid height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "enclosure_outer",
+            "kind": "box",
+            "length": {
+              "parameter": "enclosure_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "enclosure_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "enclosure_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "enclosure_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "enclosure_cavity_tool",
+            "kind": "box",
+            "length": {
+              "parameter": "enclosure_interior_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "enclosure_interior_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "enclosure_cutter_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "enclosure_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "enclosure_wall_thickness",
+                "scale": 0.5,
+                "offset": 28.5005
+              }
+            ]
+          },
+          {
+            "id": "enclosure_shell",
+            "kind": "boolean",
+            "operation": "subtract",
+            "target": "enclosure_outer",
+            "tool": "enclosure_cavity_tool"
+          },
+          {
+            "id": "lid_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "lid_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "lid_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "lid_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "lid_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "lid_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "lid_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "enclosure",
+            "name": "Enclosure",
+            "operation": "enclosure_shell",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "lid",
+            "name": "Lid",
+            "operation": "lid_solid",
+            "translation": [
+              0.0,
+              0.0,
+              57.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "lid_thickness_mm = 3.0"
+        ]
+      },
+      "plan": null,
+      "planning": null,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Compact Aluminium Electronics Enclosure\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"enclosure\",\n        \"name\": \"Enclosure\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 160.0,\n          \"width_mm\": 100.0,\n          \"height_mm\": 57.0, \"wall_thickness_mm\": 3.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"lid\",\n        \"name\": \"Lid\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 160.0,\n          \"width_mm\": 100.0,\n          \"height_mm\": 3.0\n        },\n        \"translation_mm\": [0, 0, 57.0]\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm = 3.0\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Compact Aluminium Electronics Enclosure",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "enclosure",
+                "name": "Enclosure",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 160.0,
+                  "width_mm": 100.0,
+                  "height_mm": 57.0,
+                  "wall_thickness_mm": 3.0
+                },
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "lid",
+                "name": "Lid",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 160.0,
+                  "width_mm": 100.0,
+                  "height_mm": 3.0
+                },
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  57.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "lid_thickness_mm = 3.0"
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "geometry": {
+        "bounds_mm": {
+          "x": 160.0,
+          "y": 100.0,
+          "z": 60.0
+        },
+        "volume_mm3": 178296.0,
+        "solid_count": 2,
+        "overlap_pairs": []
+      },
+      "updated_at": "2026-12-29T04:33:27.727238+00:00",
+      "change_prompt": "Increase the enclosure length to 180 mm and the wall thickness to 4 mm while retaining the separate removable lid."
+    }
+  ],
+  "current_document": {
+    "schema_version": "1.0",
+    "name": "Compact Aluminium Electronics Enclosure (Updated)",
+    "units": "mm",
+    "parameters": [
+      {
+        "name": "enclosure_length",
+        "value": 180.0,
+        "unit": "mm",
+        "description": "Enclosure external length"
+      },
+      {
+        "name": "enclosure_width",
+        "value": 100.0,
+        "unit": "mm",
+        "description": "Enclosure external width"
+      },
+      {
+        "name": "enclosure_height",
+        "value": 57.0,
+        "unit": "mm",
+        "description": "Enclosure external height"
+      },
+      {
+        "name": "enclosure_wall_thickness",
+        "value": 4.0,
+        "unit": "mm",
+        "description": "Enclosure wall and floor thickness"
+      },
+      {
+        "name": "enclosure_interior_length",
+        "value": 172.0,
+        "unit": "mm",
+        "description": "Enclosure interior length"
+      },
+      {
+        "name": "enclosure_interior_width",
+        "value": 92.0,
+        "unit": "mm",
+        "description": "Enclosure interior width"
+      },
+      {
+        "name": "enclosure_interior_height",
+        "value": 53.0,
+        "unit": "mm",
+        "description": "Enclosure open cavity height"
+      },
+      {
+        "name": "enclosure_cutter_height",
+        "value": 53.001,
+        "unit": "mm",
+        "description": "Enclosure cavity cutter height"
+      },
+      {
+        "name": "lid_length",
+        "value": 180.0,
+        "unit": "mm",
+        "description": "Lid length"
+      },
+      {
+        "name": "lid_width",
+        "value": 100.0,
+        "unit": "mm",
+        "description": "Lid width"
+      },
+      {
+        "name": "lid_height",
+        "value": 3.0,
+        "unit": "mm",
+        "description": "Lid height"
+      }
+    ],
+    "operations": [
+      {
+        "id": "enclosure_outer",
+        "kind": "box",
+        "length": {
+          "parameter": "enclosure_length",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "width": {
+          "parameter": "enclosure_width",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "height": {
+          "parameter": "enclosure_height",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "center": [
+          {
+            "parameter": "enclosure_length",
+            "scale": 0.5,
+            "offset": 0.0
+          },
+          {
+            "parameter": "enclosure_width",
+            "scale": 0.5,
+            "offset": 0.0
+          },
+          {
+            "parameter": "enclosure_height",
+            "scale": 0.5,
+            "offset": 0.0
+          }
+        ]
+      },
+      {
+        "id": "enclosure_cavity_tool",
+        "kind": "box",
+        "length": {
+          "parameter": "enclosure_interior_length",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "width": {
+          "parameter": "enclosure_interior_width",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "height": {
+          "parameter": "enclosure_cutter_height",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "center": [
+          {
+            "parameter": "enclosure_length",
+            "scale": 0.5,
+            "offset": 0.0
+          },
+          {
+            "parameter": "enclosure_width",
+            "scale": 0.5,
+            "offset": 0.0
+          },
+          {
+            "parameter": "enclosure_wall_thickness",
+            "scale": 0.5,
+            "offset": 28.5005
+          }
+        ]
+      },
+      {
+        "id": "enclosure_shell",
+        "kind": "boolean",
+        "operation": "subtract",
+        "target": "enclosure_outer",
+        "tool": "enclosure_cavity_tool"
+      },
+      {
+        "id": "lid_solid",
+        "kind": "box",
+        "length": {
+          "parameter": "lid_length",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "width": {
+          "parameter": "lid_width",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "height": {
+          "parameter": "lid_height",
+          "scale": 1.0,
+          "offset": 0.0
+        },
+        "center": [
+          {
+            "parameter": "lid_length",
+            "scale": 0.5,
+            "offset": 0.0
+          },
+          {
+            "parameter": "lid_width",
+            "scale": 0.5,
+            "offset": 0.0
+          },
+          {
+            "parameter": "lid_height",
+            "scale": 0.5,
+            "offset": 0.0
+          }
+        ]
+      }
+    ],
+    "components": [
+      {
+        "id": "enclosure",
+        "name": "Enclosure",
+        "operation": "enclosure_shell",
+        "translation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "rotation_deg": 0.0
+      },
+      {
+        "id": "lid",
+        "name": "Lid",
+        "operation": "lid_solid",
+        "translation": [
+          0.0,
+          0.0,
+          57.0
+        ],
+        "rotation_axis": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "rotation_deg": 0.0
+      }
+    ],
+    "model_notes": [
+      "lid_thickness_mm = 3.0"
+    ]
+  }
+}

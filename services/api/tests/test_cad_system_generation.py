@@ -2,10 +2,18 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import pytest
+
 from aeropkmech.cad_generation import (
+    CADToolPlan,
+    _structured_prompt_constraints,
+    _validate_tool_plan_geometry,
     CADAssemblyPlan,
     EngineeringRequirementsResponse,
     SystemDecompositionResponse,
+    create_direct_draft,
+    create_tool_plan_draft,
+    _compile_tool_plan,
     _generate_stage,
     _normalize_component_operation_response,
     _normalize_hierarchy,
@@ -96,4 +104,179 @@ def test_structured_stage_persists_raw_output_and_selected_response(monkeypatch)
         assert response.requirements[0].value == "160 mm"
         assert saved["stages"]["requirements"]["response"]["intended_function"] == "Store electronic components."
         assert saved["stages"]["requirements"]["raw_outputs"]
+
+
+def test_direct_document_path_remains_available_and_persists_valid_geometry(monkeypatch):
+    document = {
+        "schema_version": "1.0",
+        "name": "Block",
+        "units": "mm",
+        "parameters": [],
+        "operations": [
+            {"kind": "sketch", "id": "block_profile", "profile": {"kind": "rectangle", "width": 20, "height": 10}},
+            {"kind": "extrude", "id": "block_solid", "profile": "rectangle.profile", "distance": 5},
+        ],
+        "components": [{"id": "model_named_part", "name": "Block", "operation": "block_solid.result"}],
+        "model_notes": [],
+    }
+    raw = json.dumps({"status": "ready", "questions": [], "document": document})
+
+    class Provider:
+        async def generate(self, prompt, **kwargs):
+            return raw
+
+    with TemporaryDirectory() as temporary_dir:
+        drafts_dir = Path(temporary_dir)
+        monkeypatch.setattr("aeropkmech.cad_generation.DRAFT_DIR", drafts_dir)
+        monkeypatch.setattr("aeropkmech.cad_generation._provider", lambda: Provider())
+
+        result = create_direct_draft("Create one rectangular block.")
+        saved = json.loads((drafts_dir / f"{result['id']}.json").read_text(encoding="utf-8"))
+
+    assert result["status"] == "preview_ready"
+    assert result["pipeline"] == "direct_document"
+    assert result["geometry"]["solid_count"] == 1
+    assert saved["attempts"][0]["raw_output"] == raw
+    assert [operation["id"] for operation in saved["document"]["operations"]] == ["sketch_001", "extrude_001"]
+    assert saved["document"]["operations"][1]["profile"] == "sketch_001"
+    assert saved["document"]["components"][0]["id"] == "block"
+
+
+def test_reusable_tool_plan_builds_hollow_shell_lid_and_exact_assembly_bounds(monkeypatch):
+    plan = {
+        "name": "Electronics enclosure",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "assumptions": ["Lid thickness is 3 mm and included in the 60 mm assembled height."],
+        "components": [
+            {"id": "enclosure_body", "name": "Enclosure body",
+             "shape": {"kind": "open_box", "length_mm": 160, "width_mm": 100, "height_mm": 57, "wall_thickness_mm": 3},
+             "translation_mm": [0, 0, 0]},
+            {"id": "removable_lid", "name": "Removable lid",
+             "shape": {"kind": "box", "length_mm": 160, "width_mm": 100, "height_mm": 3},
+             "translation_mm": [0, 0, 57]},
+        ],
+    }
+    document = _compile_tool_plan(CADToolPlan.model_validate(plan))
+    from aeropkmech.cad_operations import execute
+    geometry = execute(document)
+    body = geometry["components"]["enclosure_body"]
+    bounds = body.BoundingBox()
+    cavity_length = 160 - 2 * 3
+    cavity_width = 100 - 2 * 3
+    cavity_height = 57 - 3
+    assert (round(bounds.xlen, 6), round(bounds.ylen, 6), round(bounds.zlen, 6)) == (160, 100, 57)
+    assert (cavity_length, cavity_width, cavity_height) == (154, 94, 54)
+    assert geometry["bounds_mm"] == {"x": 160.0, "y": 100.0, "z": 60.0}
+    assert geometry["solid_count"] == 2
+    assert geometry["overlap_pairs"] == []
+    assert len(document.parameters) >= 10
+
+
+def test_typed_hole_tools_compile_to_sequential_real_cuts():
+    plan = CADToolPlan.model_validate({
+        "name": "Drilled plate", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [{"id": "plate", "name": "Plate",
+                        "shape": {"kind": "box", "length_mm": 50, "width_mm": 40, "height_mm": 10},
+                        "holes": [
+                            {"diameter_mm": 5, "depth_mm": 10, "start_mm": [10, 20, 10], "axis": [0, 0, -1]},
+                            {"diameter_mm": 5, "depth_mm": 10, "start_mm": [40, 20, 10], "axis": [0, 0, -1]},
+                        ]}],
+    })
+    from aeropkmech.cad_operations import execute
+    document = _compile_tool_plan(plan)
+    result = execute(document)
+    assert [operation.kind for operation in document.operations] == ["box", "hole", "hole"]
+    assert document.components[0].operation == "plate_hole_002"
+    assert result["solid_count"] == 1
+    assert abs(result["volume_mm3"] - (50 * 40 * 10 - 2 * 3.141592653589793 * 2.5**2 * 10)) < 1e-3
+
+
+def test_primary_tool_plan_generation_persists_raw_plan_and_geometry(monkeypatch):
+    raw = json.dumps({"status": "ready", "questions": [], "plan": {
+        "name": "Block", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [{"id": "main_part", "name": "Main part",
+                        "shape": {"kind": "box", "length_mm": 20, "width_mm": 10, "height_mm": 5},
+                        "translation_mm": [0, 0, 0]}], "assumptions": []}})
+
+    class Provider:
+        async def generate(self, prompt, **kwargs):
+            assert kwargs["format_schema"]["$defs"]
+            return raw
+
+    with TemporaryDirectory() as temporary_dir:
+        drafts_dir = Path(temporary_dir)
+        monkeypatch.setattr("aeropkmech.cad_generation.DRAFT_DIR", drafts_dir)
+        monkeypatch.setattr("aeropkmech.cad_generation._provider", lambda: Provider())
+        result = create_tool_plan_draft("Create a simple rectangular block.")
+        saved = json.loads((drafts_dir / f"{result['id']}.json").read_text(encoding="utf-8"))
+
+    assert result["status"] == "preview_ready"
+    assert result["pipeline"] == "typed_tool_plan"
+    assert result["geometry"]["solid_count"] == 1
+    assert saved["attempts"][0]["raw_output"] == raw
+    assert saved["attempts"][0]["tool_plan"]["components"][0]["shape"]["kind"] == "box"
+
+
+def test_explicit_dimensions_are_extracted_as_hard_constraints():
+    constraints = _structured_prompt_constraints(
+        "Enclosure measuring 160 mm long, 100 mm wide and 60 mm high, 3 mm wall thickness, "
+        "separate removable lid; use 3 mm lid thickness included in total height."
+    )
+    assert constraints["overall_dimensions_mm"] == {"length_x": 160, "width_y": 100, "height_z": 60}
+    assert constraints["wall_thickness_mm"] == 3
+    assert constraints["lid_thickness_mm"] == 3
+    assert constraints["separate_components_required"] is True
+    from aeropkmech.cad_generation import _prompt_dimension
+    assert _prompt_dimension("Make a heat sink with base 80 x 60 x 6 mm and twelve fins, each 2 mm thick, 25 mm tall and 55 mm long.", ("tall", "height")) is None
+    assert _prompt_dimension("Increase enclosure length to 180 mm.", ("length",)) == 180
+
+    wrong = CADToolPlan.model_validate({
+        "name": "Bad update", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+            {"id": "outer", "name": "Outer", "shape": {"kind": "box", "length_mm": 180, "width_mm": 100, "height_mm": 57}},
+            {"id": "cavity", "name": "Cavity tool", "shape": {"kind": "box", "length_mm": 154, "width_mm": 94, "height_mm": 54}, "translation_mm": [0, 0, 1.5]},
+            {"id": "lid", "name": "Lid", "shape": {"kind": "box", "length_mm": 180, "width_mm": 100, "height_mm": 3}, "translation_mm": [0, 0, 57]},
+        ],
+    })
+    with pytest.raises(ValueError, match="wall thickness"):
+        _validate_tool_plan_geometry(
+            "Increase the enclosure length to 180 mm and the wall thickness to 4 mm while retaining the separate removable lid.",
+            wrong,
+            {"bounds_mm": {"x": 180, "y": 100, "z": 60}},
+        )
+
+
+def test_modification_prompt_uses_component_summary_and_preserves_parent_revision(monkeypatch):
+    raw = json.dumps({"status": "ready", "plan": {
+        "name": "Enclosure revision 2", "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+            {"id": "enclosure", "name": "Enclosure body", "shape": {"kind": "open_box", "length_mm": 180, "width_mm": 100, "height_mm": 57, "wall_thickness_mm": 4}},
+            {"id": "lid", "name": "Lid", "shape": {"kind": "box", "length_mm": 180, "width_mm": 100, "height_mm": 3}, "translation_mm": [0, 0, 57]},
+        ], "assumptions": ["3 mm lid thickness included in overall height"]}})
+    seen = {}
+
+    class Provider:
+        async def generate(self, prompt, **kwargs):
+            seen["prompt"] = prompt
+            return raw
+
+    parent = {"id": "e5d94cd4-0df7-45a5-b7c9-bb1d2b8ee273", "status": "preview_ready", "revision": 1,
+              "document": {"name": "Enclosure", "operations": [{"kind": "private_low_level_detail"}], "parameters": [], "components": []},
+              "attempts": [{"tool_plan": {"name": "Enclosure", "components": [{"id": "enclosure"}, {"id": "lid"}]}}]}
+
+    with TemporaryDirectory() as temporary_dir:
+        monkeypatch.setattr("aeropkmech.cad_generation.DRAFT_DIR", Path(temporary_dir))
+        monkeypatch.setattr("aeropkmech.cad_generation.get_draft", lambda draft_id: parent)
+        monkeypatch.setattr("aeropkmech.cad_generation._provider", lambda: Provider())
+        proposal = create_tool_plan_draft(
+            "Increase the enclosure length to 180 mm and the wall thickness to 4 mm while retaining the separate removable lid.",
+            parent_draft_id=parent["id"],
+        )
+
+    assert proposal["status"] == "preview_ready"
+    assert proposal["parent_draft_id"] == parent["id"]
+    assert proposal["base_revision"] == 1
+    serialized_request = json.loads(seen["prompt"])["request"]
+    assert "private_low_level_detail" not in serialized_request
+    assert '"id": "enclosure"' in serialized_request
 

@@ -1,0 +1,93 @@
+{
+  "model": "qwen3:0.6b",
+  "status": "unresolved_failure",
+  "elapsed_seconds": 49.453,
+  "geometry": null,
+  "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled Z dimension must be 60 mm, got 63 mm; the requested hollow body with a wall thickness requires an open_box component",
+  "attempts": [
+    {
+      "index": 0,
+      "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"Electronics Enclosure & Lid\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"enclosure_body\",\n      \"name\": \"Enclosure Body\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 160.0,\n        \"width_mm\": 100.0,\n        \"height_mm\": 60.0\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 3.0,\n          \"depth_mm\": 0.0,\n          \"start_mm\": [-25, -25, 0],\n          \"axis\": [1.0, 0.0, 0.0]\n        }\n      ],\n      \"translation_mm\": [\n        0.0,\n        0.0,\n        0.0\n      ]\n    },\n    {\n      \"id\": \"lid\",\n      \"name\": \"Lid\",\n      \"shape\": {\n        \"kind\": \"open_box\",\n        \"length_mm\": 3.0,\n        \"width_mm\": 3.0,\n        \"height_mm\": 63.0,\n        \"wall_thickness_mm\": 3.0\n      },\n      \"translation_mm\": [\n        0.0,\n        0.0,\n        0\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"lid thickness assumption: lid thickness is included in the overall height\",\n    \"separate components required\"\n  ]\n}\n}",
+      "validation": "failed",
+      "error": "1 validation error for CADToolPlanResponse\nplan.components.0.holes.0.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+    },
+    {
+      "index": 1,
+      "raw_output": "{ \"status\": \"ready\", \"plan\": { \"name\": \"Electronics Enclosure\", \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\", \"components\": [ { \"id\": \"enclosure_box\", \"name\": \"Enclosure Box\", \"shape\": { \"kind\": \"box\", \"length_mm\": 160, \"width_mm\": 100, \"height_mm\": 60 }, \"holes\": [ { \"diameter_mm\": 2.5, \"depth_mm\": 30.0, \"start_mm\": [0, 0, 0] } ] }, { \"id\": \"lid\", \"name\": \"Lid\", \"shape\": { \"kind\": \"box\", \"length_mm\": 10, \"width_mm\": 20, \"height_mm\": 63.0 }, \"holes\": [ { \"diameter_mm\": 2.5, \"depth_mm\": 30.0, \"start_mm\": [0, 0, 0] } ] } ], \"assumptions\": [\"lid_thickness_mm: 3.0\", \"separate_components_required: true\"] } }",
+      "tool_plan": {
+        "name": "Electronics Enclosure",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "enclosure_box",
+            "name": "Enclosure Box",
+            "shape": {
+              "kind": "box",
+              "length_mm": 160.0,
+              "width_mm": 100.0,
+              "height_mm": 60.0
+            },
+            "holes": [
+              {
+                "diameter_mm": 2.5,
+                "depth_mm": 30.0,
+                "start_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "axis": [
+                  0.0,
+                  0.0,
+                  -1.0
+                ]
+              }
+            ],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "lid",
+            "name": "Lid",
+            "shape": {
+              "kind": "box",
+              "length_mm": 10.0,
+              "width_mm": 20.0,
+              "height_mm": 63.0
+            },
+            "holes": [
+              {
+                "diameter_mm": 2.5,
+                "depth_mm": 30.0,
+                "start_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "axis": [
+                  0.0,
+                  0.0,
+                  -1.0
+                ]
+              }
+            ],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "lid_thickness_mm: 3.0",
+          "separate_components_required: true"
+        ]
+      },
+      "validation": "failed",
+      "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled Z dimension must be 60 mm, got 63 mm; the requested hollow body with a wall thickness requires an open_box component"
+    }
+  ]
+}

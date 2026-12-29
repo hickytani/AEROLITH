@@ -63,3 +63,36 @@ Focused tests: `services/api/tests/test_cad_system_generation.py` passed 4/4 dur
 - `prior-studio-enclosure-occt-validation.json`: independent validation from the separate preceding enclosure demonstration.
 
 The app was previously served at `http://127.0.0.1:3000/`. Open Studio and use “Local prompt to editable CAD.” The newly staged route currently cannot be recommended as a successful generator because the live inference attempt timed out.
+
+## Recovery follow-up (2026-12-29)
+
+The Studio generation and modification endpoints now use a constrained typed tool plan as the primary path. The model selects reusable component shapes and hole features; deterministic code assigns operation IDs, creates editable parameters, compiles to the existing CAD document, and checks geometry with Open CASCADE. The earlier multistage requirements/hierarchy route remains experimental.
+
+### Mandatory enclosure demonstration
+
+The exact requested enclosure prompt completed through local `qwen2.5-coder:3b` and the primary Studio route. The accepted first revision used a 160 x 100 x 57 mm open shell with 3 mm walls/floor plus a separate 160 x 100 x 3 mm lid placed at Z=57. Its documented 3 mm lid thickness is included in the 60 mm overall height. The generated plan and validation feedback are retained in `electronics-enclosure-revisions.json` and `electronics-enclosure-raw-tool-plans.json`.
+
+The follow-up request was generated as a proposal for the same draft ID, validated, and approved into revision 2. It changed the body length to 180 mm and wall/floor thickness to 4 mm, retained the 3 mm lid and 60 mm overall height, and recorded the prior document in revision history. It was not counted as an unrelated draft.
+
+Independent STEP reimport with CadQuery/Open CASCADE passed for both revisions:
+
+| Revision | Assembly bounds | Body | Hollow interior | Wall/floor | Solids | Overlap |
+|---|---|---|---|---:|---:|---:|
+| 1 | 160 x 100 x 60 mm | 160 x 100 x 57 mm | 154 x 94 x 54 mm | 3 mm | 2 valid | 0 mm3 |
+| 2 | 180 x 100 x 60 mm | 180 x 100 x 57 mm | 172 x 92 x 53 mm | 4 mm | 2 valid | 0 mm3 |
+
+Material probes through both cavity centers reported empty, while wall/floor probes reported material. Original and modified STEP files are `electronics-enclosure-original.step` and `electronics-enclosure-modified.step`; checksums and probe evidence are in `electronics-enclosure-independent-occt.json`.
+
+The running Studio was opened in Chrome with SwiftShader. Screenshots show the prompt, actual Studio viewport, component tree and editable parameters at `studio-live-generated-enclosure-and-original-prompt.png` and `studio-live-component-tree-and-editable-parameters.png`. Browser evidence is in `studio-browser-acceptance.json`. The shown viewport is revision 2; the revision 1 dimensions and STEP are independently preserved above.
+
+### Benchmark and model results
+
+The 20-case rerun exercises the typed tool-plan path and performs CAD/STEP checks. It produced **1/15 geometrically correct original cases** and **0/5 geometrically correct unseen cases**. Eight valid-looking preview solids were geometrically incorrect and were not counted. The full case-level record, including raw SLM attempts and failure messages, is `benchmark-recovery-15-plus-5-2026-12-29.json`. The 12/15 target remains unmet. Frequent failures include missing or under-counted holes, wrong component counts, unsupported geometry composition, and incorrect overall dimensions.
+
+On the exact enclosure task, `qwen2.5:0.5b` returned a clarification with invalid geometry despite roughly 20 seconds. `qwen3:0.6b` remained geometrically wrong after roughly 49 seconds. `qwen2.5-coder:3b` is the best of the tested installed models, but its first exact-task response needed explicit constraint feedback and the original 15-case benchmark is still far below acceptance. This comparison does not qualify a replacement model. Raw results are in `model-eval-qwen2.5-0.5b.json` and `model-eval-qwen3-0.6b.json`.
+
+The four requested system prompts were also run through the same local tool-plan generator. Aircraft and conveyor prompts failed explicit geometry checks; the robot-arm prompt failed its requested holes; the automotive prompt produced one valid solid but not the requested multicomponent assembly. These are recorded without claiming engineering analyses or assembly acceptance in `four-system-prompt-evaluation-2026-12-29.json`.
+
+No fine-tuning run was started. The evidence points to missing generic composition and feature coverage plus operation planning errors, while the available reviewed engineering corpus is not large enough to support a useful fine-tune. The 0.5B and 0.6B alternatives were materially worse on the exact enclosure request; a small training run would not establish the required unseen-design generalization.
+
+Focused recovery tests cover deterministic reference compilation, hollow-shell bounds, sequential typed hole cuts, explicit constraint extraction, primary generation persistence, and same-design modification context. Validation completed with `pytest --basetemp=.pytest-recovery-20261229`: **508 passed, 1 skipped**; `node --test tests/frontend-contract.test.mjs`: **31 passed**. The initial default-temp run hit locked-directory cleanup errors and was replaced by the clean-basetemp run. The generated enclosure workflow works end to end, but the broader SLM geometry acceptance target remains failed; this report does not claim full system-generation acceptance.

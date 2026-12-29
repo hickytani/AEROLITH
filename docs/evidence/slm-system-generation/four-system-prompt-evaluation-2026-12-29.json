@@ -1,0 +1,658 @@
+{
+  "model": "qwen2.5-coder:3b",
+  "runtime": "local Ollama",
+  "systems": [
+    {
+      "system": "aircraft",
+      "prompt": "Create a conceptual light aircraft assembly with a 1200 mm long fuselage, 1500 mm wingspan, a separate vertical tail fin and two landing gear units. Treat it as a packaging concept, not an aerodynamically verified aircraft.",
+      "draft_id": "e257aed1-c376-4618-8383-38503ee21cea",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 24.591,
+      "geometry": null,
+      "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled X dimension must be 1200 mm, got 2100 mm",
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Light Aircraft Packaging Concept\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"fuselage\",\n        \"name\": \"Fuselage\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 1200.0,\n          \"width_mm\": 1500.0,\n          \"height_mm\": 300.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"vertical_tail_fin\",\n        \"name\": \"Vertical Tail Fin\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 1500.0,\n          \"width_mm\": 300.0,\n          \"height_mm\": 200.0\n        },\n        \"translation_mm\": [600, 750, 0]\n      },\n      {\n        \"id\": \"landing_gear_unit_1\",\n        \"name\": \"Landing Gear Unit 1\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 300.0,\n          \"width_mm\": 200.0,\n          \"height_mm\": 50.0\n        },\n        \"translation_mm\": [600, 750, 150]\n      },\n      {\n        \"id\": \"landing_gear_unit_2\",\n        \"name\": \"Landing Gear Unit 2\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 300.0,\n          \"width_mm\": 200.0,\n          \"height_mm\": 50.0\n        },\n        \"translation_mm\": [600, 750, -150]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Light Aircraft Packaging Concept",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "fuselage",
+                "name": "Fuselage",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 1200.0,
+                  "width_mm": 1500.0,
+                  "height_mm": 300.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "vertical_tail_fin",
+                "name": "Vertical Tail Fin",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 1500.0,
+                  "width_mm": 300.0,
+                  "height_mm": 200.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  600.0,
+                  750.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "landing_gear_unit_1",
+                "name": "Landing Gear Unit 1",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 300.0,
+                  "width_mm": 200.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  600.0,
+                  750.0,
+                  150.0
+                ]
+              },
+              {
+                "id": "landing_gear_unit_2",
+                "name": "Landing Gear Unit 2",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 300.0,
+                  "width_mm": 200.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  600.0,
+                  750.0,
+                  -150.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled X dimension must be 1200 mm, got 2100 mm"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Light Aircraft Packaging Concept\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"fuselage\",\n        \"name\": \"Fuselage\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 1200.0,\n          \"width_mm\": 1500.0,\n          \"height_mm\": 300.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"vertical_tail_fin\",\n        \"name\": \"Vertical Tail Fin\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 1500.0,\n          \"width_mm\": 300.0,\n          \"height_mm\": 200.0\n        },\n        \"translation_mm\": [600, 750, 900]\n      },\n      {\n        \"id\": \"landing_gear_unit_1\",\n        \"name\": \"Landing Gear Unit 1\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 300.0,\n          \"width_mm\": 200.0,\n          \"height_mm\": 50.0\n        },\n        \"translation_mm\": [600, 750, 100]\n      },\n      {\n        \"id\": \"landing_gear_unit_2\",\n        \"name\": \"Landing Gear Unit 2\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 300.0,\n          \"width_mm\": 200.0,\n          \"height_mm\": 50.0\n        },\n        \"translation_mm\": [600, 750, 150]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Light Aircraft Packaging Concept",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "fuselage",
+                "name": "Fuselage",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 1200.0,
+                  "width_mm": 1500.0,
+                  "height_mm": 300.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "vertical_tail_fin",
+                "name": "Vertical Tail Fin",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 1500.0,
+                  "width_mm": 300.0,
+                  "height_mm": 200.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  600.0,
+                  750.0,
+                  900.0
+                ]
+              },
+              {
+                "id": "landing_gear_unit_1",
+                "name": "Landing Gear Unit 1",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 300.0,
+                  "width_mm": 200.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  600.0,
+                  750.0,
+                  100.0
+                ]
+              },
+              {
+                "id": "landing_gear_unit_2",
+                "name": "Landing Gear Unit 2",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 300.0,
+                  "width_mm": 200.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  600.0,
+                  750.0,
+                  150.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled X dimension must be 1200 mm, got 2100 mm"
+        }
+      ],
+      "engineering_verification": "not_performed"
+    },
+    {
+      "system": "automotive",
+      "prompt": "Create a conceptual small electric vehicle rolling chassis with a 2200 mm long frame, 1400 mm wide track, four separate wheels, a battery enclosure and a motor enclosure. This is a packaging concept, not a crashworthy design.",
+      "draft_id": "a9024678-4de5-4942-9ded-bbd4627f2f96",
+      "status": "preview_ready",
+      "elapsed_seconds": 16.677,
+      "geometry": {
+        "bounds_mm": {
+          "x": 2200.0,
+          "y": 1400.0,
+          "z": 50.0
+        },
+        "volume_mm3": 154000000.0,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "error": null,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Small Electric Vehicle Chassis Conceptual Design\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"frame\",\n        \"name\": \"Frame\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 2200.0,\n          \"width_mm\": 1400.0,\n          \"height_mm\": 50.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"wheel_1\",\n        \"name\": \"Wheel 1\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 200.0,\n          \"width_mm\": 50.0,\n          \"height_mm\": 30.0,\n          \"wall_thickness_mm\": 10.0\n        },\n        \"translation_mm\": [1000, 700, 25]\n      },\n      {\n        \"id\": \"wheel_2\",\n        \"name\": \"Wheel 2\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 200.0,\n          \"width_mm\": 50.0,\n          \"height_mm\": 30.0,\n          \"wall_thickness_mm\": 10.0\n        },\n        \"translation_mm\": [1000, -700, 25]\n      },\n      {\n        \"id\": \"wheel_3\",\n        \"name\": \"Wheel 3\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 200.0,\n          \"width_mm\": 50.0,\n          \"height_mm\": 30.0,\n          \"wall_thickness_mm\": 10.0\n        },\n        \"translation_mm\": [-1000, -700, 25]\n      },\n      {\n        \"id\": \"wheel_4\",\n        \"name\": \"Wheel 4\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 200.0,\n          \"width_mm\": 50.0,\n          \"height_mm\": 30.0,\n          \"wall_thickness_mm\": 10.0\n        },\n        \"translation_mm\": [-1000, 700, 25]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Small Electric Vehicle Chassis Conceptual Design",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "frame",
+                "name": "Frame",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 2200.0,
+                  "width_mm": 1400.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "wheel_1",
+                "name": "Wheel 1",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 200.0,
+                  "width_mm": 50.0,
+                  "height_mm": 30.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  1000.0,
+                  700.0,
+                  25.0
+                ]
+              },
+              {
+                "id": "wheel_2",
+                "name": "Wheel 2",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 200.0,
+                  "width_mm": 50.0,
+                  "height_mm": 30.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  1000.0,
+                  -700.0,
+                  25.0
+                ]
+              },
+              {
+                "id": "wheel_3",
+                "name": "Wheel 3",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 200.0,
+                  "width_mm": 50.0,
+                  "height_mm": 30.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  -1000.0,
+                  -700.0,
+                  25.0
+                ]
+              },
+              {
+                "id": "wheel_4",
+                "name": "Wheel 4",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 200.0,
+                  "width_mm": 50.0,
+                  "height_mm": 30.0,
+                  "wall_thickness_mm": 10.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  -1000.0,
+                  700.0,
+                  25.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "failed",
+          "error": "This request describes one integrated part; return exactly one component for its final operation, not one component per feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Electric Vehicle Chassis Conceptual Design\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"frame\",\n        \"name\": \"Chassis Frame\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 2200.0,\n          \"width_mm\": 1400.0,\n          \"height_mm\": 50.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Electric Vehicle Chassis Conceptual Design",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "frame",
+                "name": "Chassis Frame",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 2200.0,
+                  "width_mm": 1400.0,
+                  "height_mm": 50.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "engineering_verification": "not_performed"
+    },
+    {
+      "system": "robot_arm",
+      "prompt": "Create a three-link robotic arm assembly with a 100 mm diameter base, a 120 mm first link and a 90 mm second link, as distinct editable components positioned end to end. Include joint-axis holes where representable.",
+      "draft_id": "da40d747-74e6-4da9-ad90-c061a21bfb1f",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 13.922,
+      "geometry": null,
+      "error": "Requested holes are missing: operation sequence contains no hole feature or patterned hole feature.",
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Robotic Arm Assembly\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"base\",\n        \"name\": \"Base\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 100,\n          \"width_mm\": 100,\n          \"height_mm\": 20\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"first_link\",\n        \"name\": \"First Link\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 10,\n          \"height_mm\": 5\n        },\n        \"translation_mm\": [100, 0, 0]\n      },\n      {\n        \"id\": \"second_link\",\n        \"name\": \"Second Link\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 90,\n          \"width_mm\": 10,\n          \"height_mm\": 5\n        },\n        \"translation_mm\": [220, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Robotic Arm Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "base",
+                "name": "Base",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 100.0,
+                  "width_mm": 100.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "first_link",
+                "name": "First Link",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 120.0,
+                  "width_mm": 10.0,
+                  "height_mm": 5.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  100.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "second_link",
+                "name": "Second Link",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 90.0,
+                  "width_mm": 10.0,
+                  "height_mm": 5.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  220.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "failed",
+          "error": "Requested holes are missing: operation sequence contains no hole feature or patterned hole feature."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Robotic Arm Assembly\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"base\",\n        \"name\": \"Base\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 100,\n          \"width_mm\": 100,\n          \"height_mm\": 20\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"first_link\",\n        \"name\": \"First Link\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 120,\n          \"width_mm\": 10,\n          \"height_mm\": 5\n        },\n        \"translation_mm\": [100, 0, 0]\n      },\n      {\n        \"id\": \"second_link\",\n        \"name\": \"Second Link\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 90,\n          \"width_mm\": 10,\n          \"height_mm\": 5\n        },\n        \"translation_mm\": [220, 0, 0]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Robotic Arm Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "base",
+                "name": "Base",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 100.0,
+                  "width_mm": 100.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "first_link",
+                "name": "First Link",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 120.0,
+                  "width_mm": 10.0,
+                  "height_mm": 5.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  100.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "second_link",
+                "name": "Second Link",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 90.0,
+                  "width_mm": 10.0,
+                  "height_mm": 5.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  220.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "failed",
+          "error": "Requested holes are missing: operation sequence contains no hole feature or patterned hole feature."
+        }
+      ],
+      "engineering_verification": "not_performed"
+    },
+    {
+      "system": "conveyor",
+      "prompt": "Create a compact conveyor assembly with a 500 mm long frame, 180 mm wide belt bed, two separate end rollers and four support legs. Keep the frame, rollers and legs as separate components.",
+      "draft_id": "62f12856-05cf-41cb-bd22-82f8fdb8b34a",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 22.689,
+      "geometry": null,
+      "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled Y dimension must be 180 mm, got 270 mm",
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Conveyor Assembly Plan\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"frame\",\n        \"name\": \"Frame\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 500.0,\n          \"width_mm\": 180.0,\n          \"height_mm\": 20.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"end_roller_left\",\n        \"name\": \"End Roller Left\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 15.0,\n          \"height_mm\": 20.0\n        },\n        \"translation_mm\": [250, 90, 10]\n      },\n      {\n        \"id\": \"end_roller_right\",\n        \"name\": \"End Roller Right\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 15.0,\n          \"height_mm\": 20.0\n        },\n        \"translation_mm\": [250, -90, 10]\n      },\n      {\n        \"id\": \"support_leg_left\",\n        \"name\": \"Support Leg Left\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 30.0,\n          \"width_mm\": 40.0,\n          \"height_mm\": 20.0\n        },\n        \"translation_mm\": [175, -90, 10]\n      },\n      {\n        \"id\": \"support_leg_right\",\n        \"name\": \"Support Leg Right\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 30.0,\n          \"width_mm\": 40.0,\n          \"height_mm\": 20.0\n        },\n        \"translation_mm\": [175, 90, 10]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Conveyor Assembly Plan",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "frame",
+                "name": "Frame",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 500.0,
+                  "width_mm": 180.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "end_roller_left",
+                "name": "End Roller Left",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 15.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  250.0,
+                  90.0,
+                  10.0
+                ]
+              },
+              {
+                "id": "end_roller_right",
+                "name": "End Roller Right",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 15.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  250.0,
+                  -90.0,
+                  10.0
+                ]
+              },
+              {
+                "id": "support_leg_left",
+                "name": "Support Leg Left",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 30.0,
+                  "width_mm": 40.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  175.0,
+                  -90.0,
+                  10.0
+                ]
+              },
+              {
+                "id": "support_leg_right",
+                "name": "Support Leg Right",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 30.0,
+                  "width_mm": 40.0,
+                  "height_mm": 20.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  175.0,
+                  90.0,
+                  10.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "failed",
+          "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled Y dimension must be 180 mm, got 270 mm"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Conveyor Assembly\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"frame\",\n        \"name\": \"Frame\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 500.0,\n          \"width_mm\": 180.0,\n          \"height_mm\": 30.0\n        },\n        \"translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"end_roller_1\",\n        \"name\": \"End Roller 1\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 25.0,\n          \"height_mm\": 30.0\n        },\n        \"translation_mm\": [250, 90, 15]\n      },\n      {\n        \"id\": \"end_roller_2\",\n        \"name\": \"End Roller 2\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 25.0,\n          \"height_mm\": 30.0\n        },\n        \"translation_mm\": [250, -90, 15]\n      },\n      {\n        \"id\": \"support_leg_1\",\n        \"name\": \"Support Leg 1\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 30.0,\n          \"width_mm\": 25.0,\n          \"height_mm\": 40.0\n        },\n        \"translation_mm\": [0, 90, 60]\n      },\n      {\n        \"id\": \"support_leg_2\",\n        \"name\": \"Support Leg 2\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 30.0,\n          \"width_mm\": 25.0,\n          \"height_mm\": 40.0\n        },\n        \"translation_mm\": [0, -90, 60]\n      }\n    ],\n    \"assumptions\": [\n      \"Lid thickness is not included in total height.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Conveyor Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "frame",
+                "name": "Frame",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 500.0,
+                  "width_mm": 180.0,
+                  "height_mm": 30.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "end_roller_1",
+                "name": "End Roller 1",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 25.0,
+                  "height_mm": 30.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  250.0,
+                  90.0,
+                  15.0
+                ]
+              },
+              {
+                "id": "end_roller_2",
+                "name": "End Roller 2",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 25.0,
+                  "height_mm": 30.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  250.0,
+                  -90.0,
+                  15.0
+                ]
+              },
+              {
+                "id": "support_leg_1",
+                "name": "Support Leg 1",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 30.0,
+                  "width_mm": 25.0,
+                  "height_mm": 40.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  90.0,
+                  60.0
+                ]
+              },
+              {
+                "id": "support_leg_2",
+                "name": "Support Leg 2",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 30.0,
+                  "width_mm": 25.0,
+                  "height_mm": 40.0
+                },
+                "holes": [],
+                "translation_mm": [
+                  0.0,
+                  -90.0,
+                  60.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "Lid thickness is not included in total height."
+            ]
+          },
+          "validation": "failed",
+          "error": "CAD tool plan does not satisfy explicit prompt constraints: assembled Y dimension must be 180 mm, got 270 mm"
+        }
+      ],
+      "engineering_verification": "not_performed"
+    }
+  ]
+}

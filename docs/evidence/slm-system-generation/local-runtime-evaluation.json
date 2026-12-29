@@ -1,0 +1,15 @@
+{
+  "capture_date": "2026-12-29",
+  "runtime": "Ollama 0.40.26",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "driver": "581.95",
+    "reported_vram_mib": 6144
+  },
+  "installed_models": [
+    { "name": "qwen2.5-coder:3b", "listed_size": "1.9 GB", "full_task_live_observation": "100% GPU offload; approximately 2.2 GB resident; context 4096" },
+    { "name": "qwen2.5:0.5b", "listed_size": "397 MB", "full_task_live_observation": "100% GPU offload; approximately 481 MB resident; enclosure response needed clarification and had invalid geometry" },
+    { "name": "qwen3:0.6b", "listed_size": "522 MB", "full_task_live_observation": "100% GPU offload; approximately 928 MB resident; enclosure geometry remained invalid after correction" }
+  ],
+  "assessment": "The earlier CPU-only configuration and GPU JIT failure were not reproduced in this live run. The local 3B model is GPU-capable on the current runtime, but geometrical reasoning remains insufficient on the broader benchmark."
+}

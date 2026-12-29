@@ -2493,9 +2493,9 @@ async def model_preflight_endpoint():
 
 @app.post("/api/v1/cad/drafts")
 def cad_draft_create_endpoint(body: cad_generation_engine.CADPromptRequest):
-    """Generate and validate a CAD draft through the configured local SLM."""
+    """Generate editable CAD from constrained reusable shape tools."""
     try:
-        return cad_generation_engine.create_draft(body.prompt, body.draft_id)
+        return cad_generation_engine.create_tool_plan_draft(body.prompt, output_id=body.draft_id)
     except ModelUnavailable as exc:
         raise HTTPException(status_code=503, detail={"code": exc.code, "message": str(exc)}) from exc
     except KeyError as exc:
@@ -2504,6 +2504,7 @@ def cad_draft_create_endpoint(body: cad_generation_engine.CADPromptRequest):
 
 @app.post("/api/v1/cad/drafts/jobs", status_code=202)
 def cad_draft_create_job_endpoint(body: cad_generation_engine.CADGenerationJobRequest, background_tasks: BackgroundTasks):
+    """Run the multi-stage system planner; kept experimental pending acceptance."""
     if body.parent_draft_id:
         try:
             parent = cad_generation_engine.get_draft(body.parent_draft_id)
@@ -2516,7 +2517,25 @@ def cad_draft_create_job_endpoint(body: cad_generation_engine.CADGenerationJobRe
             raise HTTPException(status_code=409, detail=f"Revision conflict: expected {body.expected_revision}, current revision is {current_revision}.")
     job_id = str(uuid.uuid4())
     background_tasks.add_task(cad_generation_engine.run_draft_job, body.prompt, job_id, body.parent_draft_id)
-    return {"id": job_id, "status": "generating", "current_stage": "requirements", "parent_draft_id": body.parent_draft_id}
+    return {"id": job_id, "status": "generating", "pipeline": "experimental_staged", "current_stage": "requirements", "parent_draft_id": body.parent_draft_id}
+
+
+@app.post("/api/v1/cad/drafts/direct-jobs", status_code=202)
+def cad_draft_direct_job_endpoint(body: cad_generation_engine.CADGenerationJobRequest, background_tasks: BackgroundTasks):
+    """Run the constrained reusable-shape workflow used by Studio."""
+    if body.parent_draft_id:
+        try:
+            parent = cad_generation_engine.get_draft(body.parent_draft_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        if parent.get("status") != "preview_ready":
+            raise HTTPException(status_code=409, detail="The source design is not a validated preview.")
+        current_revision = parent.get("revision", 1)
+        if body.expected_revision != current_revision:
+            raise HTTPException(status_code=409, detail=f"Revision conflict: expected {body.expected_revision}, current revision is {current_revision}.")
+    job_id = str(uuid.uuid4())
+    background_tasks.add_task(cad_generation_engine.run_tool_plan_job, body.prompt, job_id, body.parent_draft_id)
+    return {"id": job_id, "status": "generating", "pipeline": "typed_tool_plan", "current_stage": "tool_plan", "parent_draft_id": body.parent_draft_id}
 
 
 @app.get("/api/v1/cad/drafts/{draft_id}")
@@ -2533,7 +2552,7 @@ def cad_draft_modification_endpoint(draft_id: str, body: cad_generation_engine.C
         current = cad_generation_engine.get_draft(draft_id)
         if current.get("revision") != body.expected_revision:
             raise HTTPException(status_code=409, detail=f"Expected revision {body.expected_revision}, current revision is {current.get('revision')}.")
-        return cad_generation_engine.create_draft(body.prompt, draft_id)
+        return cad_generation_engine.create_tool_plan_draft(body.prompt, parent_draft_id=draft_id)
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except ValueError as exc:

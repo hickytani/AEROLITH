@@ -14,7 +14,7 @@ from typing import Any, Literal
 import cadquery as cq
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .cad_operations import CADDocument, CADOperation, BooleanOp, BoxOp, ExtrudeOp, HoleOp, ParameterReference, NamedParameter, execute, resolve
+from .cad_operations import CADDocument, CADOperation, BooleanOp, BoxOp, ExtrudeOp, HoleOp, ParameterReference, NamedParameter, execute, operation_references, resolve
 from .model_platform import ModelUnavailable, OllamaProvider
 from .cad_operations import StrictModel
 
@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[3]
 DRAFT_DIR = Path(os.environ.get("AEROPKMECH_CAD_DRAFTS_DIR", ROOT / "data" / "cad_drafts"))
 LOCK = RLock()
 MAX_CORRECTIONS = 5
+MAX_DIRECT_CORRECTIONS = 1
 
 
 class CADPromptRequest(BaseModel):
@@ -65,6 +66,78 @@ class CADSLMResponse(StrictModel):
         if not isinstance(value, dict): return value
         context = info.context or {}
         return _recover_omitted_parameters(value, str(context.get("prompt", "")))
+
+
+class DirectCADSLMResponse(StrictModel):
+    """Raw, typed envelope; document references are compiled before CAD validation."""
+    status: Literal["ready", "needs_clarification"]
+    questions: list[str] = Field(default_factory=list, max_length=8)
+    document: dict[str, Any] | None = None
+
+
+class BoxTool(StrictModel):
+    kind: Literal["box"]
+    length_mm: float = Field(gt=0, le=100000)
+    width_mm: float = Field(gt=0, le=100000)
+    height_mm: float = Field(gt=0, le=100000)
+
+
+class OpenBoxTool(StrictModel):
+    """Reusable open-top shell primitive; bottom and four walls have equal thickness."""
+    kind: Literal["open_box"]
+    length_mm: float = Field(gt=0, le=100000)
+    width_mm: float = Field(gt=0, le=100000)
+    height_mm: float = Field(gt=0, le=100000)
+    wall_thickness_mm: float = Field(gt=0, le=10000)
+
+
+class CylinderTool(StrictModel):
+    kind: Literal["cylinder"]
+    diameter_mm: float = Field(gt=0, le=100000)
+    height_mm: float = Field(gt=0, le=100000)
+
+
+class SphereTool(StrictModel):
+    kind: Literal["sphere"]
+    diameter_mm: float = Field(gt=0, le=100000)
+
+
+class HoleTool(StrictModel):
+    """One cylindrical cut in component-local coordinates; axis points into material."""
+    diameter_mm: float = Field(gt=0, le=10000)
+    depth_mm: float = Field(gt=0, le=100000)
+    start_mm: tuple[float, float, float]
+    axis: tuple[float, float, float] = (0.0, 0.0, -1.0)
+
+
+CADToolShape = BoxTool | OpenBoxTool | CylinderTool | SphereTool
+
+
+class CADToolComponent(StrictModel):
+    id: str = Field(pattern=r"^[a-z][a-z0-9_-]{1,63}$")
+    name: str = Field(min_length=1, max_length=120)
+    shape: CADToolShape = Field(discriminator="kind")
+    holes: list[HoleTool] = Field(default_factory=list, max_length=128)
+    # Translation locates the local bounding-box minimum corner in assembly coordinates.
+    translation_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
+
+
+class CADToolPlan(StrictModel):
+    name: str = Field(min_length=1, max_length=120)
+    coordinate_convention: Literal["X_length_Y_width_Z_height_origin_at_component_minimum"]
+    components: list[CADToolComponent] = Field(min_length=1, max_length=64)
+    assumptions: list[str] = Field(default_factory=list, max_length=32)
+
+
+class CADToolPlanResponse(StrictModel):
+    status: Literal["ready", "needs_clarification"]
+    questions: list[str] = Field(default_factory=list, max_length=8)
+    plan: CADToolPlan | None = None
+
+
+DIRECT_CAD_SYSTEM = """Create editable mechanical CAD using the supplied typed operation vocabulary. Return only JSON matching the schema. Use millimetres. Interpret components and their assembly placement from the engineering request. Coordinate convention: X is length, Y is width/depth, Z is height; XY sketches extrude along +Z; component translations are local-to-assembly and are applied exactly once after local geometry is built. Every component is a real distinct part with its own local geometry; do not use unrelated solids as placeholders. Use sketches with rectangle, circle, polygon, or closed/open path profiles; then extrude, revolve, loft, or sweep as needed. Use boxes, cylinders, spheres, booleans, holes, fillets, chamfers, patterns, and transforms when they fit the intent. For hollow bodies, create an outer solid and a correctly placed inner cutter, then subtract. For holes and other chained features, target the accumulated prior solid. Keep operation IDs unique and use exact earlier operation IDs when you can; the CAD compiler will assign stable IDs and resolve conventional profile/feature labels before validation. Components must reference the intended final solid operation. Preserve explicit dimensions and separate components. Use numeric dimensions; the CAD compiler promotes them to editable named parameters. Do not claim engineering verification."""
+
+TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use the component holes list for every requested drilled/through hole: each hole's start_mm is on the entry face in component-local coordinates, and axis points into the material; use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
 
 
 class CADPlanComponent(StrictModel):
@@ -705,6 +778,137 @@ def _semantic_completeness(prompt: str, document: CADDocument) -> None:
         raise ValueError("Requested chamfer is missing from the operation sequence.")
 
 
+def _compile_direct_document_payload(raw_document: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
+    """Assign stable IDs and bind common semantic refs before CAD validation."""
+    if not isinstance(raw_document, dict):
+        raise ValueError("CAD response document must be an object.")
+    raw_ops, raw_components = raw_document.get("operations"), raw_document.get("components")
+    if not isinstance(raw_ops, list) or not raw_ops or not isinstance(raw_components, list) or not raw_components:
+        raise ValueError("CAD response requires non-empty operations and components lists.")
+    solid_kinds = {"extrude", "revolve", "box", "cylinder", "sphere", "boolean", "hole", "fillet", "chamfer", "linear_pattern", "circular_pattern", "transform", "loft", "sweep"}
+    ref_fields = {"extrude": ("profile",), "revolve": ("profile",), "boolean": ("target", "tool"), "hole": ("target",), "fillet": ("target",), "chamfer": ("target",), "linear_pattern": ("source",), "circular_pattern": ("source",), "transform": ("source",), "loft": ("profiles",), "sweep": ("profile", "path")}
+    all_ids = {str(op.get("id", "")) for op in raw_ops if isinstance(op, dict) and op.get("id")}
+    aliases: dict[str, str] = {}
+    history: list[dict[str, Any]] = []
+    compiled_ops: list[dict[str, Any]] = []
+    counters: dict[str, int] = {}
+    notes: list[str] = []
+
+    def resolve_ref(value: Any, kind: str, field_name: str, prior: list[dict[str, Any]], used_sketches: set[str]) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"Operation {kind}.{field_name} must name a prior operation.")
+        ref = value.strip()
+        if ref in aliases:
+            return aliases[ref]
+        if ref in all_ids:
+            raise ValueError(f"Reference '{ref}' points forward or is duplicated; CAD references must point to earlier operations.")
+        solids = [item for item in prior if item["kind"] in solid_kinds]
+        sketches = [item for item in prior if item["kind"] == "sketch" and item["id"] not in used_sketches]
+        if field_name in {"profile", "profiles", "path"}:
+            label = ref.lower().replace("_", " ").replace("-", " ")
+            wanted = "path" if field_name == "path" or "path" in label else next((name for name in ("rectangle", "circle", "polygon", "path") if name in label), None)
+            matches = [item for item in sketches if wanted is None or item.get("profile_kind") == wanted]
+            if matches:
+                selected = matches[-1]
+                used_sketches.add(selected["id"])
+                return selected["id"]
+            if field_name == "profile" and sketches:
+                selected = sketches[-1]
+                used_sketches.add(selected["id"])
+                return selected["id"]
+            raise ValueError(f"Reference '{ref}' does not identify an earlier compatible sketch for {kind}.{field_name}.")
+        if not solids:
+            raise ValueError(f"Reference '{ref}' does not identify an earlier solid for {kind}.{field_name}.")
+        if kind == "boolean":
+            if len(solids) < 2:
+                raise ValueError("Boolean operations require two earlier solid-producing operations.")
+            return solids[-2]["id"] if field_name == "target" else solids[-1]["id"]
+        return solids[-1]["id"]
+
+    for index, raw_op in enumerate(raw_ops, 1):
+        if not isinstance(raw_op, dict):
+            raise ValueError(f"Operation {index} must be an object.")
+        kind = str(raw_op.get("kind", "")).strip().lower()
+        if not kind:
+            raise ValueError(f"Operation {index} is missing its kind.")
+        counters[kind] = counters.get(kind, 0) + 1
+        stable_id = f"{kind}_{counters[kind]:03d}"
+        item = dict(raw_op)
+        old_id = str(item.get("id", ""))
+        item["id"] = stable_id
+        used_sketches: set[str] = set()
+        for field_name in ref_fields.get(kind, ()):
+            if field_name == "profiles":
+                refs = item.get(field_name)
+                if not isinstance(refs, list):
+                    raise ValueError("Loft profiles must be an ordered list.")
+                item[field_name] = [resolve_ref(ref, kind, "profile", history, used_sketches) for ref in refs]
+                if item[field_name] != refs:
+                    notes.append(f"Bound loft profile labels to stable sketch ids: {item[field_name]}.")
+            elif item.get(field_name) is not None:
+                original = item[field_name]
+                item[field_name] = resolve_ref(original, kind, field_name, history, used_sketches)
+                if item[field_name] != original:
+                    notes.append(f"Bound {kind}.{field_name} reference {original!r} to {item[field_name]}.")
+        profile_kind = None
+        if kind == "sketch" and isinstance(item.get("profile"), dict):
+            profile_kind = item["profile"].get("kind")
+        compiled_ops.append(item)
+        history.append({"id": stable_id, "kind": kind, "old_id": old_id, "profile_kind": profile_kind})
+        aliases[stable_id] = stable_id
+        if old_id:
+            aliases[old_id] = stable_id
+            if old_id != stable_id:
+                notes.append(f"Assigned stable operation id {stable_id} from model id {old_id}.")
+
+    consumed = {ref for op in compiled_ops for field_name in ref_fields.get(op["kind"], ()) for ref in (op.get(field_name, []) if field_name == "profiles" else [op.get(field_name)]) if isinstance(ref, str)}
+    terminals = [op["id"] for op in compiled_ops if op["kind"] in solid_kinds and op["id"] not in consumed]
+    component_ids: set[str] = set()
+    assigned: set[str] = set()
+    compiled_components: list[dict[str, Any]] = []
+    for index, raw_component in enumerate(raw_components, 1):
+        if not isinstance(raw_component, dict):
+            raise ValueError(f"Component {index} must be an object.")
+        component = dict(raw_component)
+        name = str(component.get("name", "")).strip()
+        stable_id = re.sub(r"[^a-z0-9_-]+", "_", name.lower()).strip("_-") or f"component_{index:03d}"
+        if not stable_id[0].isalpha():
+            stable_id = f"component_{stable_id}"
+        stable_id = stable_id[:64]
+        base_id, suffix = stable_id, 2
+        while stable_id in component_ids:
+            tail = f"_{suffix}"
+            stable_id = f"{base_id[:64-len(tail)]}{tail}"
+            suffix += 1
+        component_ids.add(stable_id)
+        old_component_id = component.get("id")
+        component["id"] = stable_id
+        if old_component_id != stable_id:
+            notes.append(f"Assigned stable component id {stable_id} from name {name!r}.")
+        raw_ref = str(component.get("operation", ""))
+        bound = aliases.get(raw_ref)
+        if bound is None and raw_ref in {op["id"] for op in compiled_ops}:
+            bound = raw_ref
+        if bound is None:
+            available = [op_id for op_id in terminals if op_id not in assigned]
+            if len(raw_components) == 1 and terminals:
+                bound = terminals[-1]
+            elif available:
+                bound = available[0]
+            else:
+                raise ValueError(f"Component {name!r} reference {raw_ref!r} does not identify a terminal solid operation.")
+            notes.append(f"Bound component {name!r} operation reference {raw_ref!r} to terminal solid {bound}.")
+        assigned.add(bound)
+        component["operation"] = bound
+        compiled_components.append(component)
+    if terminals and len(compiled_components) > len(terminals):
+        raise ValueError("Component count exceeds the number of independently produced terminal solids.")
+    compiled = dict(raw_document)
+    compiled["operations"] = compiled_ops
+    compiled["components"] = compiled_components
+    return compiled, notes
+
+
 def _normalize_document(document: CADDocument, prompt: str) -> tuple[CADDocument, list[str]]:
     """Normalize independent feature proposals into one editable feature tree."""
     notes: list[str] = []
@@ -958,6 +1162,333 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
     record["current_stage"] = "complete" if record.get("status") == "preview_ready" else record.get("current_stage")
     _persist_draft(record)
     return record
+
+
+def create_direct_draft(prompt: str, draft_id: str | None = None, output_id: str | None = None) -> dict[str, Any]:
+    """Generate one complete CAD document through the proven direct workflow.
+
+    The experimental staged planner remains available through ``create_draft``.
+    This path intentionally preserves the earlier single-document interaction
+    used by the accepted enclosure demo and keeps all low-level CAD references
+    inside the model's one validated document response.
+    """
+    provider = _provider()
+    user_prompt = prompt
+    parent: dict[str, Any] | None = None
+    if draft_id:
+        parent = get_draft(draft_id)
+        if parent.get("status") != "preview_ready":
+            raise ValueError("The source generated design is not a validated preview.")
+        prompt = f"Existing editable CAD document:\n{json.dumps(parent.get('document'))}\n\nApply this requested modification while preserving other features: {user_prompt}"
+    record: dict[str, Any] = {
+        "id": output_id or str(uuid.uuid4()),
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "prompt": user_prompt,
+        "pipeline": "direct_document",
+        "attempts": [],
+        "status": "generating",
+        "revision": 1,
+        "engineering_verification": "not_performed",
+    }
+    if parent is not None:
+        record.update(parent_draft_id=parent["id"], base_revision=parent.get("revision", 1), proposal=True)
+    started = time.perf_counter()
+    feedback = ""
+    _persist_draft(record)
+    for index in range(MAX_DIRECT_CORRECTIONS + 1):
+        try:
+            raw = __import__("asyncio").run(provider.generate(
+                json.dumps({"request": prompt, "correction_context": feedback}, ensure_ascii=False),
+                system=DIRECT_CAD_SYSTEM,
+                max_output_chars=24000,
+                format_schema=CADSLMResponse.model_json_schema(),
+                max_output_tokens=1800,
+            ))
+        except (ModelUnavailable, RuntimeError) as exc:
+            record.update(status="inference_failed", error=str(exc)[:1800])
+            break
+        attempt: dict[str, Any] = {"index": index, "raw_output": raw}
+        record["attempts"].append(attempt)
+        try:
+            envelope = DirectCADSLMResponse.model_validate_json(raw)
+            output = {"status": envelope.status, "questions": envelope.questions, "document": envelope.document}
+            if output.get("status") == "needs_clarification":
+                if feedback:
+                    raise ValueError("Model returned clarification instead of correcting its invalid CAD output.")
+                questions = output.get("questions", [])
+                if not isinstance(questions, list) or not all(isinstance(item, str) for item in questions):
+                    raise ValueError("Clarification questions must be strings.")
+                record.update(status="needs_clarification", questions=questions[:8])
+                break
+            if output.get("status") != "ready" or not isinstance(output.get("document"), dict):
+                raise ValueError("Expected ready CADDocument or needs_clarification response.")
+            recovered = _recover_omitted_parameters(output["document"], prompt)
+            compiled, compiler_notes = _compile_direct_document_payload(recovered)
+            if compiler_notes:
+                attempt["normalizations"] = compiler_notes
+            document = CADDocument.model_validate(compiled)
+            document, normalizations = _normalize_document(document, prompt)
+            if normalizations:
+                attempt.setdefault("normalizations", []).extend(normalizations)
+            _semantic_completeness(prompt, document)
+            result = execute(document)
+            attempt["validation"] = "passed"
+            record.update(
+                status="preview_ready",
+                document=document.model_dump(mode="json"),
+                geometry={
+                    "bounds_mm": result["bounds_mm"],
+                    "volume_mm3": result["volume_mm3"],
+                    "solid_count": result["solid_count"],
+                    "overlap_pairs": result.get("overlap_pairs", []),
+                },
+            )
+            break
+        except Exception as exc:
+            attempt["validation"] = "failed"
+            attempt["error"] = str(exc)[:1800]
+            feedback = json.dumps({
+                "actual_validation_error": str(exc)[:1800],
+                "invalid_response": raw[:6000],
+                "instruction": "Rebuild the complete corrected document. Every component.operation must be an exact operation id. Operation references must point backward. Preserve all explicit dimensions and component separation. Do not ask for clarification when the request already supplies the needed dimensions.",
+            }, ensure_ascii=False)
+            if index == MAX_DIRECT_CORRECTIONS:
+                record.update(status="unresolved_failure", error=str(exc)[:1800])
+    record["elapsed_seconds"] = round(time.perf_counter() - started, 3)
+    _persist_draft(record)
+    return record
+
+
+def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
+    """Compile high-level reusable shape tools to deterministic, editable CAD operations."""
+    operations: list[dict[str, Any]] = []
+    components: list[dict[str, Any]] = []
+    parameters: list[dict[str, Any]] = []
+    used: set[str] = set()
+
+    def param(name: str, value: float, description: str) -> ParameterReference:
+        base = re.sub(r"[^a-zA-Z0-9_]", "_", name).strip("_") or "dimension"
+        if not base[0].isalpha():
+            base = "p_" + base
+        candidate = base[:64]
+        suffix = 2
+        while candidate in used:
+            tail = f"_{suffix}"
+            candidate = base[:64-len(tail)] + tail
+            suffix += 1
+        used.add(candidate)
+        parameters.append({"name": candidate, "value": float(value), "unit": "mm", "description": description[:240]})
+        return ParameterReference(parameter=candidate)
+
+    def op_id(component_id: str, suffix: str) -> str:
+        value = f"{component_id}_{suffix}".lower()
+        value = re.sub(r"[^a-z0-9_-]", "_", value)
+        if len(value) < 2:
+            value = "part_" + value
+        return value[:64]
+
+    for component in plan.components:
+        shape = component.shape
+        cid = component.id
+        final_id: str
+        if isinstance(shape, BoxTool):
+            l = param(f"{cid}_length", shape.length_mm, f"{component.name} length")
+            w = param(f"{cid}_width", shape.width_mm, f"{component.name} width")
+            h = param(f"{cid}_height", shape.height_mm, f"{component.name} height")
+            final_id = op_id(cid, "solid")
+            operations.append({"kind": "box", "id": final_id, "length": l.model_dump(), "width": w.model_dump(), "height": h.model_dump(),
+                               "center": [{"parameter": l.parameter, "scale": 0.5}, {"parameter": w.parameter, "scale": 0.5}, {"parameter": h.parameter, "scale": 0.5}]})
+        elif isinstance(shape, OpenBoxTool):
+            l = param(f"{cid}_length", shape.length_mm, f"{component.name} external length")
+            w = param(f"{cid}_width", shape.width_mm, f"{component.name} external width")
+            h = param(f"{cid}_height", shape.height_mm, f"{component.name} external height")
+            wall = param(f"{cid}_wall_thickness", shape.wall_thickness_mm, f"{component.name} wall and floor thickness")
+            outer_id, inner_id, final_id = op_id(cid, "outer"), op_id(cid, "cavity_tool"), op_id(cid, "shell")
+            operations.append({"kind": "box", "id": outer_id, "length": l.model_dump(), "width": w.model_dump(), "height": h.model_dump(),
+                               "center": [{"parameter": l.parameter, "scale": 0.5}, {"parameter": w.parameter, "scale": 0.5}, {"parameter": h.parameter, "scale": 0.5}]})
+            inner_l = param(f"{cid}_interior_length", shape.length_mm - 2 * shape.wall_thickness_mm, f"{component.name} interior length")
+            inner_w = param(f"{cid}_interior_width", shape.width_mm - 2 * shape.wall_thickness_mm, f"{component.name} interior width")
+            cavity_h = param(f"{cid}_interior_height", shape.height_mm - shape.wall_thickness_mm, f"{component.name} open cavity height")
+            # The cutter extends a fraction of a micron past the top to avoid a coincident Boolean face.
+            cutter_h = param(f"{cid}_cutter_height", shape.height_mm - shape.wall_thickness_mm + 0.001, f"{component.name} cavity cutter height")
+            operations.append({"kind": "box", "id": inner_id, "length": inner_l.model_dump(), "width": inner_w.model_dump(), "height": cutter_h.model_dump(),
+                               "center": [{"parameter": l.parameter, "scale": 0.5}, {"parameter": w.parameter, "scale": 0.5},
+                                          {"parameter": wall.parameter, "scale": 0.5, "offset": (shape.height_mm + 0.001) / 2}]})
+            operations.append({"kind": "boolean", "id": final_id, "operation": "subtract", "target": outer_id, "tool": inner_id})
+        elif isinstance(shape, CylinderTool):
+            d = param(f"{cid}_diameter", shape.diameter_mm, f"{component.name} diameter")
+            h = param(f"{cid}_height", shape.height_mm, f"{component.name} height")
+            final_id = op_id(cid, "solid")
+            operations.append({"kind": "cylinder", "id": final_id, "radius": {"parameter": d.parameter, "scale": 0.5}, "height": h.model_dump(),
+                               "center": [{"parameter": d.parameter, "scale": 0.5}, {"parameter": d.parameter, "scale": 0.5}, {"parameter": h.parameter, "scale": 0.5}]})
+        elif isinstance(shape, SphereTool):
+            d = param(f"{cid}_diameter", shape.diameter_mm, f"{component.name} diameter")
+            final_id = op_id(cid, "solid")
+            operations.append({"kind": "sphere", "id": final_id, "radius": {"parameter": d.parameter, "scale": 0.5},
+                               "center": [{"parameter": d.parameter, "scale": 0.5}] * 3})
+        else:
+            raise ValueError(f"Unsupported CAD tool shape: {type(shape).__name__}.")
+        for hole_index, hole in enumerate(component.holes, 1):
+            diameter = param(f"{cid}_hole_{hole_index}_diameter", hole.diameter_mm, f"{component.name} hole {hole_index} diameter")
+            depth = param(f"{cid}_hole_{hole_index}_depth", hole.depth_mm, f"{component.name} hole {hole_index} depth")
+            hole_id = op_id(cid, f"hole_{hole_index:03}")
+            operations.append({"kind": "hole", "id": hole_id, "target": final_id,
+                               "diameter": diameter.model_dump(), "depth": depth.model_dump(),
+                               "start": list(hole.start_mm), "axis": list(hole.axis)})
+            final_id = hole_id
+        components.append({"id": cid, "name": component.name, "operation": final_id, "translation": list(component.translation_mm)})
+
+    return CADDocument.model_validate({"name": plan.name, "units": "mm", "parameters": parameters,
+                                       "operations": operations, "components": components,
+                                       "model_notes": list(plan.assumptions)})
+
+
+def _prompt_dimension(prompt: str, terms: tuple[str, ...]) -> float | None:
+    number = r"(\d+(?:\.\d+)?)\s*mm"
+    for term in terms:
+        matches = list(re.finditer(rf"\b{number}\s*(?:{term})\b", prompt, re.IGNORECASE))
+        for match in matches:
+            # Dimensions stated for each fin, repeated instance, or feature are not overall bounds.
+            context = prompt[max(0, match.start() - 48):match.start()]
+            if re.search(r"\b(?:each|every|per)\b[^.;]{0,40}$", context, re.IGNORECASE):
+                continue
+            return float(match.group(1))
+        # For label-first forms, require a relation word. Bare "tube length 45 mm" is a feature dimension.
+        match = re.search(rf"\b(?:overall\s+|external\s+|assembled\s+)?(?:{term})\s+(?:of|is|to|=|:)\s*{number}\b", prompt, re.IGNORECASE)
+        if match:
+            return float(match.group(1))
+    return None
+
+
+def _validate_tool_plan_geometry(prompt: str, plan: CADToolPlan, geometry_result: dict[str, Any]) -> None:
+    requested = {
+        "x": _prompt_dimension(prompt, ("long", "length")),
+        "y": _prompt_dimension(prompt, ("wide", "width")),
+        "z": _prompt_dimension(prompt, ("high", "tall", "height")),
+    }
+    actual = geometry_result["bounds_mm"]
+    errors = [f"assembled {axis.upper()} dimension must be {expected:g} mm, got {actual[axis]:g} mm"
+              for axis, expected in requested.items() if expected is not None and abs(actual[axis] - expected) > 0.05]
+    wall = _prompt_dimension(prompt, ("wall thickness", "wall"))
+    shells = [component.shape for component in plan.components if isinstance(component.shape, OpenBoxTool)]
+    expected_parts = _explicit_component_count(prompt)
+    if expected_parts is not None and len(plan.components) != expected_parts:
+        errors.append(f"request requires {expected_parts} separate physical components, got {len(plan.components)}")
+    if wall is not None:
+        if not shells:
+            errors.append("the requested hollow body with a wall thickness requires an open_box component")
+        elif len(shells) != 1 or any(abs(shell.wall_thickness_mm - wall) > 0.05 for shell in shells):
+            errors.append(f"one open_box body with {wall:g} mm wall thickness is required")
+    if errors:
+        raise ValueError("CAD tool plan does not satisfy explicit prompt constraints: " + "; ".join(errors))
+
+
+def _structured_prompt_constraints(prompt: str) -> dict[str, Any]:
+    constraints = {
+        "overall_dimensions_mm": {
+            "length_x": _prompt_dimension(prompt, ("long", "length")),
+            "width_y": _prompt_dimension(prompt, ("wide", "width")),
+            "height_z": _prompt_dimension(prompt, ("high", "tall", "height")),
+        },
+        "wall_thickness_mm": _prompt_dimension(prompt, ("wall thickness",)),
+        "lid_thickness_mm": _prompt_dimension(prompt, ("lid thickness",)),
+        "separate_components_required": bool(re.search(r"\bseparate\b.{0,60}\b(?:lid|cover|components?|parts?)\b", prompt, re.IGNORECASE)),
+    }
+    return {key: value for key, value in constraints.items() if value not in (None, False) and
+            not (isinstance(value, dict) and all(item is None for item in value.values()))}
+
+
+def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, output_id: str | None = None) -> dict[str, Any]:
+    """Primary Studio path: constrained high-level tools compiled and executed by CAD kernel."""
+    provider = _provider()
+    user_prompt = prompt
+    parent: dict[str, Any] | None = None
+    if parent_draft_id:
+        parent = get_draft(parent_draft_id)
+        if parent.get("status") != "preview_ready":
+            raise ValueError("The source generated design is not a validated preview.")
+        previous_plan = next((attempt.get("tool_plan") for attempt in parent.get("attempts", [])
+                              if isinstance(attempt, dict) and isinstance(attempt.get("tool_plan"), dict)), None)
+        existing_design = previous_plan or {
+            "name": parent.get("document", {}).get("name"),
+            "parameters": parent.get("document", {}).get("parameters", []),
+            "components": [{"id": component.get("id"), "name": component.get("name"),
+                            "operation": component.get("operation"), "translation": component.get("translation")}
+                           for component in parent.get("document", {}).get("components", [])],
+        }
+        prompt = ("Existing typed editable design summary (retain this physical component count and roles; modify the existing parts):\n" +
+                  json.dumps(existing_design, ensure_ascii=False) + "\n\nRequested modification:\n" + user_prompt)
+    record: dict[str, Any] = {"id": output_id or str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
+        "prompt": user_prompt, "pipeline": "typed_tool_plan", "attempts": [], "status": "generating", "revision": 1,
+        "engineering_verification": "not_performed"}
+    if parent:
+        record.update(parent_draft_id=parent["id"], base_revision=parent.get("revision", 1), proposal=True)
+    _persist_draft(record)
+    started = time.perf_counter()
+    feedback = ""
+    try:
+      for index in range(2):
+        raw = __import__("asyncio").run(provider.generate(json.dumps({"request": prompt, "explicit_constraints": _structured_prompt_constraints(user_prompt), "validation_feedback": feedback}, ensure_ascii=False),
+             system=TOOL_PLAN_SYSTEM, max_output_chars=16000, format_schema=CADToolPlanResponse.model_json_schema(), max_output_tokens=1200))
+        attempt: dict[str, Any] = {"index": index, "raw_output": raw}
+        record["attempts"].append(attempt)
+        try:
+            envelope = CADToolPlanResponse.model_validate_json(raw)
+            if envelope.status == "needs_clarification":
+                if index:
+                    raise ValueError("Model returned clarification instead of correcting the validated CAD constraints.")
+                record.update(status="needs_clarification", questions=envelope.questions)
+                break
+            if envelope.plan is None:
+                raise ValueError("Ready tool plan response must include a plan.")
+            attempt["tool_plan"] = envelope.plan.model_dump(mode="json")
+            document = _compile_tool_plan(envelope.plan)
+            _semantic_completeness(user_prompt, document)
+            geometry_result = execute(document)
+            _validate_tool_plan_geometry(user_prompt, envelope.plan, geometry_result)
+            attempt["validation"] = "passed"
+            record.update(status="preview_ready", document=document.model_dump(mode="json"),
+                geometry={"bounds_mm": geometry_result["bounds_mm"], "volume_mm3": geometry_result["volume_mm3"],
+                          "solid_count": geometry_result["solid_count"], "overlap_pairs": geometry_result["overlap_pairs"]})
+            break
+        except Exception as exc:
+            attempt["validation"] = "failed"
+            attempt["error"] = str(exc)[:1800]
+            feedback = "Correct the previous plan. Actual CAD validation found: " + str(exc)[:1200] + ". Recompute part dimensions and placements so the compiled assembly satisfies every explicit requested overall dimension and wall thickness. Return a complete corrected plan."
+            if index == 1:
+                record.update(status="unresolved_failure", error=str(exc)[:1800])
+    except (ModelUnavailable, RuntimeError) as exc:
+        record.update(status="inference_failed", error=str(exc)[:1800])
+    except Exception as exc:
+        if record["attempts"]:
+            record["attempts"][-1]["validation"] = "failed"
+            record["attempts"][-1]["error"] = str(exc)[:1800]
+        record.update(status="unresolved_failure", error=str(exc)[:1800])
+    record["elapsed_seconds"] = round(time.perf_counter() - started, 3)
+    _persist_draft(record)
+    return record
+
+
+def run_direct_draft_job(prompt: str, draft_id: str, parent_draft_id: str | None = None) -> None:
+    try:
+        create_direct_draft(prompt, parent_draft_id, output_id=draft_id)
+    except Exception as exc:
+        _persist_draft({
+            "id": draft_id,
+            "prompt": prompt,
+            "pipeline": "direct_document",
+            "status": "unresolved_failure",
+            "error": f"{type(exc).__name__}: {exc}"[:1800],
+            "engineering_verification": "not_performed",
+        })
+
+
+def run_tool_plan_job(prompt: str, draft_id: str, parent_draft_id: str | None = None) -> None:
+    try:
+        create_tool_plan_draft(prompt, parent_draft_id, output_id=draft_id)
+    except Exception as exc:
+        _persist_draft({"id": draft_id, "prompt": prompt, "pipeline": "typed_tool_plan", "status": "unresolved_failure",
+                        "error": f"{type(exc).__name__}: {exc}"[:1800], "engineering_verification": "not_performed"})
 
 
 def run_draft_job(prompt: str, draft_id: str, parent_draft_id: str | None = None) -> None:

@@ -1,0 +1,214 @@
+{
+  "original": {
+    "file": "electronics-enclosure-original.step",
+    "sha256": "532254a739b2635867b374aa2e360670c8af0e78d2b3c0e8a010f12a46ea3710",
+    "bytes": 46267,
+    "step_header": true,
+    "solid_count": 2,
+    "all_solids_valid": true,
+    "assembly_bounds_mm": [
+      160.0,
+      100.0,
+      60.0
+    ],
+    "body_bounds_mm": [
+      160.0,
+      100.0,
+      57.0
+    ],
+    "lid_bounds_mm": [
+      160.0,
+      100.0,
+      3.0
+    ],
+    "body_volume_mm3": 130296.0,
+    "expected_body_volume_mm3": 130296,
+    "wall_and_floor_thickness_mm": 3,
+    "expected_hollow_interior_mm": [
+      154,
+      94,
+      54
+    ],
+    "component_overlap_volume_mm3": 0.0,
+    "material_probe_checks": [
+      {
+        "point_mm": [
+          80,
+          50,
+          30
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          2,
+          50,
+          30
+        ],
+        "expected_material": true,
+        "actual_material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          3.5,
+          50,
+          30
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          80,
+          2,
+          30
+        ],
+        "expected_material": true,
+        "actual_material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          80,
+          3.5,
+          30
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          80,
+          50,
+          2
+        ],
+        "expected_material": true,
+        "actual_material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          80,
+          50,
+          3.5
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "modified": {
+    "file": "electronics-enclosure-modified.step",
+    "sha256": "8611fa0133c22769991d999b96b12a64d85556ff1fe343ef1a2fa8d77487546b",
+    "bytes": 46255,
+    "step_header": true,
+    "solid_count": 2,
+    "all_solids_valid": true,
+    "assembly_bounds_mm": [
+      180.0,
+      100.0,
+      60.0
+    ],
+    "body_bounds_mm": [
+      180.0,
+      100.0,
+      57.0
+    ],
+    "lid_bounds_mm": [
+      180.0,
+      100.0,
+      3.0
+    ],
+    "body_volume_mm3": 187327.99999999994,
+    "expected_body_volume_mm3": 187328,
+    "wall_and_floor_thickness_mm": 4,
+    "expected_hollow_interior_mm": [
+      172,
+      92,
+      53
+    ],
+    "component_overlap_volume_mm3": 0.0,
+    "material_probe_checks": [
+      {
+        "point_mm": [
+          90,
+          50,
+          30
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          2,
+          50,
+          30
+        ],
+        "expected_material": true,
+        "actual_material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          4.5,
+          50,
+          30
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          90,
+          2,
+          30
+        ],
+        "expected_material": true,
+        "actual_material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          90,
+          4.5,
+          30
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          90,
+          50,
+          3
+        ],
+        "expected_material": true,
+        "actual_material": true,
+        "passed": true
+      },
+      {
+        "point_mm": [
+          90,
+          50,
+          4.5
+        ],
+        "expected_material": false,
+        "actual_material": false,
+        "passed": true
+      }
+    ],
+    "passed": true
+  },
+  "validator": "Independent CadQuery/OpenCascade STEP reimport and point-in-solid checks.",
+  "passed": true
+}

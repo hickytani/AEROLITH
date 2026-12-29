@@ -1,0 +1,13 @@
+{
+  "model": "qwen2.5:0.5b",
+  "status": "needs_clarification",
+  "elapsed_seconds": 20.058,
+  "geometry": null,
+  "error": null,
+  "attempts": [
+    {
+      "index": 0,
+      "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"plan\": {\n    \"name\": \"Design a compact aluminium electronics enclosure\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"enclosure\",\n        \"name\": \"Enclosure\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 160.0,\n          \"width_mm\": 100.0,\n          \"height_mm\": 60.0\n        },\n        \"holes\": [\n          {\n            \"diameter_mm\": 3.0,\n            \"depth_mm\": 2.5,\n            \"start_mm\": [-1, -1, 0]\n          }\n        ]\n      },\n      {\n        \"id\": \"lid\",\n        \"name\": \"Lid\",\n        \"shape\": {\n          \"kind\": \"box\",\n          \"length_mm\": 60.0,\n          \"width_mm\": 3.0,\n          \"height_mm\": 1.5\n        }\n      }\n    ],\n    \"assumptions\": [\n      \"lid_thickness_mm = 3.0\"\n    ]\n  }\n}"
+    }
+  ]
+}

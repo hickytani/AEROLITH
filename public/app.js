@@ -1274,7 +1274,7 @@ function renderSpecification(specification) {
     panel.append(textElement('h4', 'Proposed component structure'));
     const components = document.createElement('ul');
     for (const component of specification.components) {
-      components.append(textElement('li', `${component.name} (${component.id}) ?? ${component.kind} ?? ${component.role} ?? parent: ${component.parent_id || 'none'} ?? parameters: ${component.parameter_refs.join(', ') || 'not assigned'} ?? ${component.status}${component.generator_available ? '' : ' ?? no geometry generator'}`));
+      components.append(textElement('li', `${component.name} (${component.id}) · ${component.kind} · ${component.role} · parent: ${component.parent_id || 'none'} · parameters: ${component.parameter_refs.join(', ') || 'not assigned'} · ${component.status}${component.generator_available ? '' : ' · no geometry generator'}`));
     }
     panel.append(components);
     for (const connection of specification.connections) {
@@ -1811,7 +1811,7 @@ function fill() {
   required('gear-name').textContent = derived.components[1].name;
   required('pinion-meta').textContent = `DRIVER ?? INPUT ?? ${derived.components[0].teeth} teeth ?? ${derived.components[0].pitch_diameter_mm.toFixed(1)} mm pitch`;
   required('gear-meta').textContent = `OUTPUT ?? ${derived.gear_ratio.toFixed(2)}:1 ?? ${derived.components[1].teeth} teeth ?? ${derived.components[1].pitch_diameter_mm.toFixed(1)} mm pitch`;
-  required('gear-label').textContent = `OUTPUT ?? ${derived.gear_ratio.toFixed(2)}:1`;
+  required('gear-label').textContent = `OUTPUT · ${derived.gear_ratio.toFixed(2)}:1`;
   required('assumptions').textContent = project.assumptions.join(' ');
   required('error').textContent = '';
   const details = required('calculation-details');
@@ -2959,10 +2959,10 @@ let _pendingAction = null;
     generateButton.disabled=true;modifyButton.disabled=true;status.textContent='Generating with the local SLM and checking actual CAD geometry?';
     try {
       const body={prompt,parent_draft_id:modify&&slmCadDraftId?slmCadDraftId:null,expected_revision:modify&&slmCadDraftId?currentRevision:null};
-      const response=await fetch(`${api}/cad/drafts/jobs`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const job=await response.json();
+      const response=await fetch(`${api}/cad/drafts/direct-jobs`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const job=await response.json();
       if(!response.ok)throw new Error(typeof job.detail==='string'?job.detail:JSON.stringify(job.detail||job));
       let draft;const started=Date.now();
-      while(Date.now()-started<3*60*60*1000){await new Promise(resolve=>setTimeout(resolve,1500));const stateResponse=await fetch(`${api}/cad/drafts/${job.id}`);if(!stateResponse.ok)throw new Error(await stateResponse.text());draft=await stateResponse.json();if(draft.status!=='generating')break;status.textContent=`SLM engineering stage: ${(draft.current_stage||'working').replaceAll('_',' ')} - constraints, hierarchy, geometry and OCCT checks...`;}
+      while(Date.now()-started<3*60*60*1000){await new Promise(resolve=>setTimeout(resolve,1500));const stateResponse=await fetch(`${api}/cad/drafts/${job.id}`);if(!stateResponse.ok)throw new Error(await stateResponse.text());draft=await stateResponse.json();if(draft.status!=='generating')break;status.textContent='SLM is planning typed components and features; compiling editable CAD and checking geometry with OCCT...';}
       if(!draft||draft.status==='generating')throw new Error('Generation is still running. The persisted job remains available in this Studio session.');
       if(draft.status!=='preview_ready'){status.textContent=`CAD ${draft.status}: ${draft.error|| (draft.questions||[]).join(' ')}`;details.textContent=JSON.stringify(draft,null,2);return;}
       if(modify&&slmCadDraftId){pendingProposalId=draft.id;approveButton.hidden=false;approveButton.disabled=false;status.textContent=`Validated proposal for revision ${draft.revision}; review it, then approve to apply to the same design.`;}

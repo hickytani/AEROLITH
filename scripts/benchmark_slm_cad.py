@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import ctypes
 import json
+import os
 import sys
 import time
 from datetime import datetime, timezone
@@ -10,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "services" / "api"))
-from aeropkmech.cad_generation import create_draft, export_step, export_stl, geometry  # noqa: E402
+from aeropkmech.cad_generation import create_tool_plan_draft, export_step, geometry  # noqa: E402
 from aeropkmech.cad_engine import validate_export_round_trip  # noqa: E402
 
 CASES = [
@@ -31,38 +32,124 @@ CASES = [
     {"id": "multi_component", "prompt": "Generate a four-component mechanical clamp assembly: 60 x 40 x 10 mm base, 45 x 10 x 35 mm upright jaw, 12 mm diameter by 70 mm long screw, and 20 mm diameter hand knob; place them as a clamp."},
 ]
 
-EVIDENCE = ROOT / "docs" / "evidence" / "slm-core"
+UNSEEN_CASES = [
+    {"id": "cable_gland_plate_unseen", "prompt": "Make one cable-gland mounting plate, 90 mm long, 55 mm wide and 8 mm thick, with a centered 22 mm through opening and four 6 mm mounting holes, one near each corner."},
+    {"id": "spacer_sleeve_unseen", "prompt": "Create one hollow cylindrical spacer sleeve, 48 mm long, 36 mm outside diameter and 24 mm inside diameter, with both ends open."},
+    {"id": "column_pedestal_unseen", "prompt": "Create a single support pedestal with a 42 x 42 x 10 mm square base and a centered 18 x 18 mm column rising 40 mm above the base."},
+    {"id": "sensor_cover_unseen", "prompt": "Create a two-component sensor enclosure with a 72 x 48 x 24 mm hollow open-top body, 2 mm walls and floor, plus a separate 2 mm flat lid included in the 26 mm assembled height."},
+    {"id": "cylindrical_coupler_unseen", "prompt": "Make a two-part coaxial coupler assembly: a 28 mm diameter by 30 mm long plug and a separate 42 mm diameter by 8 mm long collar, placed end to end without overlap."},
+]
+
+# Geometry expectations are evaluation metadata only. They never enter generation.
+EXPECTATIONS = {
+    "l_bracket": {"bounds_sorted_mm": [10, 70, 80], "components": 1, "minimum_holes": 4, "hole_diameter_counts": {"8": 4}},
+    "u_bracket": {"bounds_sorted_mm": [40, 55, 70], "components": 1, "minimum_operations": 3},
+    "flanged_pipe": {"bounds_sorted_mm": [53, 70, 70], "components": 1, "minimum_holes": 4, "hole_diameter_counts": {"7": 4}},
+    "enclosure": {"bounds_sorted_mm": [70, 100, 38], "components": 2, "minimum_operations": 4, "minimum_hollow_components": 1},
+    "perforated_plate": {"bounds_sorted_mm": [8, 80, 120], "components": 1, "minimum_holes": 8, "hole_diameter_counts": {"6": 8}},
+    "stepped_shaft": {"bounds_sorted_mm": [14, 20, 140], "components": 1, "minimum_operations": 3},
+    "ribbed_pedestal": {"bounds_sorted_mm": [8, 58, 65], "components": 1, "minimum_operations": 6},
+    "pulley": {"bounds_sorted_mm": [25, 80, 80], "components": 1, "minimum_holes": 1, "hole_diameter_counts": {"16": 1}},
+    "pipe_reducer": {"bounds_sorted_mm": [48, 48, 60], "components": 1, "minimum_hollow_components": 1},
+    "motor_frame": {"bounds_sorted_mm": [35, 90, 120], "components": 1, "minimum_holes": 4, "hole_diameter_counts": {"9": 4}},
+    "robot_arm": {"components": 3, "minimum_holes": 2},
+    "bearing_housing": {"bounds_sorted_mm": [45, 55, 70], "components": 1, "minimum_holes": 3, "hole_diameter_counts": {"8": 2, "25": 1}},
+    "heat_sink": {"bounds_sorted_mm": [31, 60, 80], "components": 1, "minimum_operations": 13},
+    "container_lid": {"bounds_sorted_mm": [50, 50, 88], "components": 2, "minimum_hollow_components": 1},
+    "multi_component": {"components": 4},
+    "cable_gland_plate_unseen": {"bounds_sorted_mm": [8, 55, 90], "components": 1, "minimum_holes": 5, "hole_diameter_counts": {"6": 4, "22": 1}},
+    "spacer_sleeve_unseen": {"bounds_sorted_mm": [36, 36, 48], "components": 1, "minimum_hollow_components": 1},
+    "column_pedestal_unseen": {"bounds_sorted_mm": [42, 42, 50], "components": 1, "minimum_operations": 2},
+    "sensor_cover_unseen": {"bounds_sorted_mm": [48, 72, 26], "components": 2, "minimum_hollow_components": 1},
+    "cylindrical_coupler_unseen": {"bounds_sorted_mm": [38, 42, 42], "components": 2},
+}
+
+
+def _resolved(value, parameters):
+    if isinstance(value, dict) and "parameter" in value:
+        parameter = parameters.get(value["parameter"], 0.0)
+        return float(parameter) * float(value.get("scale", 1.0)) + float(value.get("offset", 0.0))
+    return float(value) if isinstance(value, (int, float)) else None
+
+
+def evaluate_geometry(draft, expected):
+    document, geometry = draft["document"], draft["geometry"]
+    parameters = {item["name"]: item["value"] for item in document.get("parameters", [])}
+    operations = document.get("operations", [])
+    holes = [operation for operation in operations if operation.get("kind") == "hole"]
+    patterns = [operation for operation in operations if operation.get("kind") in {"linear_pattern", "circular_pattern"}]
+    hole_count = len(holes) + sum(max(0, int(pattern.get("count", 1)) - 1) for pattern in patterns)
+    hole_diameters = []
+    for operation in holes:
+        diameter = _resolved(operation.get("diameter"), parameters)
+        if diameter is not None:
+            hole_diameters.append(round(diameter, 6))
+    checks = {}
+    if "bounds_sorted_mm" in expected:
+        observed = sorted(round(float(value), 3) for value in geometry["bounds_mm"].values())
+        target = sorted(float(value) for value in expected["bounds_sorted_mm"])
+        checks["external_dimensions"] = {"expected_sorted_mm": target, "observed_sorted_mm": observed, "passed": len(observed) == len(target) and all(abs(a-b) <= 0.1 for a, b in zip(observed, target))}
+    if "components" in expected:
+        observed = len(document.get("components", []))
+        checks["component_count"] = {"expected": expected["components"], "observed": observed, "passed": observed == expected["components"]}
+    if "minimum_operations" in expected:
+        observed = len(operations)
+        checks["operation_count"] = {"minimum": expected["minimum_operations"], "observed": observed, "passed": observed >= expected["minimum_operations"]}
+    if "minimum_holes" in expected:
+        checks["hole_count"] = {"minimum": expected["minimum_holes"], "observed": hole_count, "passed": hole_count >= expected["minimum_holes"]}
+    if "hole_diameter_counts" in expected:
+        actual = {}
+        for diameter in hole_diameters:
+            key = f"{diameter:g}"
+            actual[key] = actual.get(key, 0) + 1
+        wanted = expected["hole_diameter_counts"]
+        checks["hole_diameters"] = {"minimum_counts": wanted, "observed_counts": actual, "passed": all(actual.get(key, 0) >= count for key, count in wanted.items())}
+    if "minimum_hollow_components" in expected:
+        operations_by_id = {operation.get("id"): operation for operation in operations}
+        observed = sum(1 for component in document.get("components", [])
+                       if operations_by_id.get(component.get("operation"), {}).get("kind") == "boolean"
+                       and operations_by_id.get(component.get("operation"), {}).get("operation") == "subtract")
+        checks["hollow_component_count"] = {"minimum": expected["minimum_hollow_components"], "observed": observed, "passed": observed >= expected["minimum_hollow_components"]}
+    checks["valid_nonoverlapping_solids"] = {"solid_count": geometry["solid_count"], "overlap_pairs": geometry.get("overlap_pairs", []), "passed": geometry["solid_count"] == len(document.get("components", [])) and not geometry.get("overlap_pairs")}
+    return {"checks": checks, "geometrically_correct": bool(checks) and all(check["passed"] for check in checks.values())}
+
+ALL_CASES = CASES + UNSEEN_CASES
+EVIDENCE = ROOT / "docs" / "evidence" / "slm-system-generation"
 EVIDENCE.mkdir(parents=True, exist_ok=True)
 stamp = datetime.now(timezone.utc).isoformat()
 results = []
 
-for index, case in enumerate(CASES, 1):
+for index, case in enumerate(ALL_CASES, 1):
     started = time.perf_counter()
-    row = {"case": case["id"], "prompt": case["prompt"]}
+    row = {"case": case["id"], "cohort": "original_15" if index <= len(CASES) else "additional_unseen_5", "prompt": case["prompt"], "acceptance_expectations": EXPECTATIONS[case["id"]]}
     try:
-        draft = create_draft(case["prompt"])
+        draft = create_tool_plan_draft(case["prompt"])
         row.update({"draft_id": draft["id"], "status": draft["status"], "elapsed_seconds": draft["elapsed_seconds"], "attempts": draft["attempts"], "error": draft.get("error"), "questions": draft.get("questions", [])})
         if draft["status"] == "preview_ready":
             document = draft["document"]
             row["document"] = document
+            row["tool_plan"] = draft.get("attempts", [{}])[-1].get("tool_plan") if draft.get("attempts") else None
             row["geometry"] = draft["geometry"]
-            step_path, stl_path = EVIDENCE / f"{case['id']}.step", EVIDENCE / f"{case['id']}.stl"
-            step_path.write_bytes(export_step(draft["id"]))
-            stl_path.write_bytes(export_stl(draft["id"]))
             _, result = geometry(draft["id"])
-            step_check = validate_export_round_trip(step_path, "step", result["assembly"])
-            stl_check = validate_export_round_trip(stl_path, "stl", result["assembly"])
-            row["exports"] = {"step_bytes": step_path.stat().st_size, "stl_bytes": stl_path.stat().st_size, "step_validation": step_check, "stl_validation": stl_check}
+            import tempfile
+            with tempfile.TemporaryDirectory(prefix="aerolith-benchmark-") as temporary_dir:
+                step_path = Path(temporary_dir) / f"{case['id']}.step"
+                step_bytes = export_step(draft["id"])
+                step_path.write_bytes(step_bytes)
+                step_check = validate_export_round_trip(step_path, "step", result["assembly"])
+            row["exports"] = {"step_bytes": len(step_bytes), "step_validation": step_check}
             row["feature_evidence"] = {"operation_kinds": [op["kind"] for op in document["operations"]], "operation_count": len(document["operations"]), "components": len(document["components"]), "editable_parameters": len(document["parameters"]), "volume_mm3": draft["geometry"]["volume_mm3"], "bounds_mm": draft["geometry"]["bounds_mm"]}
+            row["geometric_acceptance"] = evaluate_geometry(draft, EXPECTATIONS[case["id"]])
         else:
             row["feature_evidence"] = None
+            row["geometric_acceptance"] = {"checks": {}, "geometrically_correct": False}
     except Exception as exc:
         row.update({"status": "benchmark_error", "error": f"{type(exc).__name__}: {exc}"})
     row["wall_seconds"] = round(time.perf_counter() - started, 3)
     results.append(row)
-    output = {"started_at": stamp, "model": "qwen2.5-coder:3b", "runtime": "Ollama local", "cases_completed": len(results), "cases": results}
-    (EVIDENCE / "benchmark-2026-12-25.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
-    print(json.dumps({"completed": index, "case": case["id"], "status": row["status"], "seconds": row["wall_seconds"], "feature_evidence": row.get("feature_evidence")}, ensure_ascii=False), flush=True)
+    output = {"started_at": stamp, "model": os.environ.get("AEROPKMECH_CAD_MODEL", "qwen2.5-coder:3b"), "runtime": "Ollama local; constrained typed tool-plan Studio path", "cases_completed": len(results), "original_cases": len(CASES), "additional_unseen_cases": len(UNSEEN_CASES), "cases": results}
+    (EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
+    print(json.dumps({"completed": index, "case": case["id"], "cohort": row["cohort"], "status": row["status"], "geometrically_correct": row["geometric_acceptance"]["geometrically_correct"], "seconds": row["wall_seconds"], "feature_evidence": row.get("feature_evidence")}, ensure_ascii=False), flush=True)
 
 class MEMORYSTATUSEX(ctypes.Structure):
     _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong), ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong), ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong), ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong), ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
@@ -72,6 +159,8 @@ if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(memory)):
     output["system_memory_bytes"] = {"total": memory.ullTotalPhys, "available_after_benchmark": memory.ullAvailPhys}
 output["completed_at"] = datetime.now(timezone.utc).isoformat()
 output["preview_ready_count"] = sum(row["status"] == "preview_ready" for row in results)
+output["geometrically_correct_count"] = sum(row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results)
 output["unresolved_count"] = sum(row["status"] != "preview_ready" for row in results)
-(EVIDENCE / "benchmark-2026-12-25.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
-print(json.dumps({"benchmark_complete": True, "preview_ready": output["preview_ready_count"], "unresolved": output["unresolved_count"], "report_data": str(EVIDENCE / "benchmark-2026-12-25.json")}), flush=True)
+output["geometrically_incorrect_preview_count"] = sum(row["status"] == "preview_ready" and not row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results)
+(EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json").write_text(json.dumps(output, indent=2), encoding="utf-8")
+print(json.dumps({"benchmark_complete": True, "original_15_geometrically_correct": sum(row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results if row["cohort"] == "original_15"), "additional_5_geometrically_correct": sum(row.get("geometric_acceptance", {}).get("geometrically_correct", False) for row in results if row["cohort"] == "additional_unseen_5"), "preview_ready": output["preview_ready_count"], "geometrically_incorrect_previews_not_counted": output["geometrically_incorrect_preview_count"], "report_data": str(EVIDENCE / "benchmark-recovery-15-plus-5-2026-12-29.json")}), flush=True)
