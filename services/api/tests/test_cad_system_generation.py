@@ -225,6 +225,7 @@ def test_explicit_dimensions_are_extracted_as_hard_constraints():
     assert constraints["overall_dimensions_mm"] == {"length_x": 160, "width_y": 100, "height_z": 60}
     assert constraints["wall_thickness_mm"] == 3
     assert constraints["lid_thickness_mm"] == 3
+    assert constraints["component_count"] == 2
     assert constraints["separate_components_required"] is True
     from aeropkmech.cad_generation import _prompt_dimension
     assert _prompt_dimension("Make a heat sink with base 80 x 60 x 6 mm and twelve fins, each 2 mm thick, 25 mm tall and 55 mm long.", ("tall", "height")) is None

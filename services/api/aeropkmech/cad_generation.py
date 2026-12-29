@@ -23,6 +23,7 @@ DRAFT_DIR = Path(os.environ.get("AEROPKMECH_CAD_DRAFTS_DIR", ROOT / "data" / "ca
 LOCK = RLock()
 MAX_CORRECTIONS = 5
 MAX_DIRECT_CORRECTIONS = 1
+MAX_TOOL_PLAN_ATTEMPTS = 2
 
 
 class CADPromptRequest(BaseModel):
@@ -137,7 +138,7 @@ class CADToolPlanResponse(StrictModel):
 
 DIRECT_CAD_SYSTEM = """Create editable mechanical CAD using the supplied typed operation vocabulary. Return only JSON matching the schema. Use millimetres. Interpret components and their assembly placement from the engineering request. Coordinate convention: X is length, Y is width/depth, Z is height; XY sketches extrude along +Z; component translations are local-to-assembly and are applied exactly once after local geometry is built. Every component is a real distinct part with its own local geometry; do not use unrelated solids as placeholders. Use sketches with rectangle, circle, polygon, or closed/open path profiles; then extrude, revolve, loft, or sweep as needed. Use boxes, cylinders, spheres, booleans, holes, fillets, chamfers, patterns, and transforms when they fit the intent. For hollow bodies, create an outer solid and a correctly placed inner cutter, then subtract. For holes and other chained features, target the accumulated prior solid. Keep operation IDs unique and use exact earlier operation IDs when you can; the CAD compiler will assign stable IDs and resolve conventional profile/feature labels before validation. Components must reference the intended final solid operation. Preserve explicit dimensions and separate components. Use numeric dimensions; the CAD compiler promotes them to editable named parameters. Do not claim engineering verification."""
 
-TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use the component holes list for every requested drilled/through hole: each hole's start_mm is on the entry face in component-local coordinates, and axis points into the material; use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
+TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. Use the requested number of holes and other features exactly; on validation feedback, correct the specific count or dimension and return the complete plan. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use the component holes list for every requested drilled/through hole: each hole's start_mm is on the entry face in component-local coordinates, and axis points into the material; use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
 
 
 class CADPlanComponent(StrictModel):
@@ -1392,9 +1393,10 @@ def _structured_prompt_constraints(prompt: str) -> dict[str, Any]:
         },
         "wall_thickness_mm": _prompt_dimension(prompt, ("wall thickness",)),
         "lid_thickness_mm": _prompt_dimension(prompt, ("lid thickness",)),
+        "component_count": _explicit_component_count(prompt),
         "separate_components_required": bool(re.search(r"\bseparate\b.{0,60}\b(?:lid|cover|components?|parts?)\b", prompt, re.IGNORECASE)),
     }
-    return {key: value for key, value in constraints.items() if value not in (None, False) and
+    return {key: value for key, value in constraints.items() if value is not None and value is not False and
             not (isinstance(value, dict) and all(item is None for item in value.values()))}
 
 
@@ -1427,7 +1429,7 @@ def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, outp
     started = time.perf_counter()
     feedback = ""
     try:
-      for index in range(2):
+      for index in range(MAX_TOOL_PLAN_ATTEMPTS):
         raw = __import__("asyncio").run(provider.generate(json.dumps({"request": prompt, "explicit_constraints": _structured_prompt_constraints(user_prompt), "validation_feedback": feedback}, ensure_ascii=False),
              system=TOOL_PLAN_SYSTEM, max_output_chars=16000, format_schema=CADToolPlanResponse.model_json_schema(), max_output_tokens=1200))
         attempt: dict[str, Any] = {"index": index, "raw_output": raw}
@@ -1455,7 +1457,7 @@ def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, outp
             attempt["validation"] = "failed"
             attempt["error"] = str(exc)[:1800]
             feedback = "Correct the previous plan. Actual CAD validation found: " + str(exc)[:1200] + ". Recompute part dimensions and placements so the compiled assembly satisfies every explicit requested overall dimension and wall thickness. Return a complete corrected plan."
-            if index == 1:
+            if index == MAX_TOOL_PLAN_ATTEMPTS - 1:
                 record.update(status="unresolved_failure", error=str(exc)[:1800])
     except (ModelUnavailable, RuntimeError) as exc:
         record.update(status="inference_failed", error=str(exc)[:1800])
