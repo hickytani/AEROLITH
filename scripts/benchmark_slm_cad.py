@@ -43,7 +43,9 @@ UNSEEN_CASES = [
 # Geometry expectations are evaluation metadata only. They never enter generation.
 EXPECTATIONS = {
     "l_bracket": {"bounds_sorted_mm": [10, 70, 80], "components": 1, "minimum_holes": 4, "hole_diameter_counts": {"8": 4}},
-    "u_bracket": {"bounds_sorted_mm": [40, 55, 70], "components": 1, "minimum_operations": 3},
+    # Expected material volume is computed from the prompt's 70x55x40 outer
+    # envelope minus its 54x39x30 cavity (8 mm sides, 10 mm floor).
+    "u_bracket": {"bounds_sorted_mm": [40, 55, 70], "components": 1, "minimum_operations": 3, "expected_volume_mm3": 90820},
     "flanged_pipe": {"bounds_sorted_mm": [53, 70, 70], "components": 1, "minimum_holes": 4, "hole_diameter_counts": {"7": 4}},
     "enclosure": {"bounds_sorted_mm": [70, 100, 38], "components": 2, "minimum_operations": 4, "minimum_hollow_components": 1},
     "perforated_plate": {"bounds_sorted_mm": [8, 80, 120], "components": 1, "minimum_holes": 8, "hole_diameter_counts": {"6": 8}, "hole_grid_counts": {"columns": 4, "rows": 2}, "hole_grid_edge_margin_mm": 10},
@@ -95,6 +97,10 @@ def evaluate_geometry(draft, expected):
     if "minimum_operations" in expected:
         observed = len(operations)
         checks["operation_count"] = {"minimum": expected["minimum_operations"], "observed": observed, "passed": observed >= expected["minimum_operations"]}
+    if "expected_volume_mm3" in expected:
+        observed = float(geometry["volume_mm3"])
+        target = float(expected["expected_volume_mm3"])
+        checks["material_volume"] = {"expected_mm3": target, "observed_mm3": observed, "tolerance_mm3": 0.1, "passed": abs(observed - target) <= 0.1}
     if "minimum_holes" in expected:
         checks["hole_count"] = {"minimum": expected["minimum_holes"], "observed": hole_count, "passed": hole_count >= expected["minimum_holes"]}
     if "hole_diameter_counts" in expected:
