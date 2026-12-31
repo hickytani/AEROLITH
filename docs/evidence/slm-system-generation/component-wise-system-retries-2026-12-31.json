@@ -1,0 +1,78 @@
+{
+  "resumed_from_existing_drafts": true,
+  "results": [
+    {
+      "id": "b0478cd1-32ef-4d74-bc51-128d5f9da61c",
+      "status": "unresolved_failure",
+      "current_stage": "system_completeness",
+      "failed_component_id": null,
+      "accepted_component_ids": [
+        "wing",
+        "wing_area"
+      ],
+      "partial_geometry": {
+        "bounds_mm": {
+          "x": 6000.0,
+          "y": 3000.0,
+          "z": 150.0
+        },
+        "volume_mm3": 5400000000.0,
+        "solid_count": 2,
+        "overlap_pairs": [
+          {
+            "component_a": "wing",
+            "component_b": "wing_area",
+            "volume_mm3": 2700000000.0
+          }
+        ]
+      },
+      "error": "Saved system hierarchy is incomplete under current requirement checks: The explicit requirement 'twin-engine' requires 2 distinct engine component nodes, but the hierarchy contains 1. Use one component node per physical item with unique stable IDs. The explicit requirement 'four-seat' requires 4 distinct seat component nodes, but the hierarchy contains 0. Use one component node per physical item with unique stable IDs.",
+      "elapsed_retry_seconds": null
+    },
+    {
+      "id": "6fdb6bd9-32a6-402a-bda8-5c414985c97a",
+      "status": "unresolved_failure",
+      "current_stage": "component_retry",
+      "failed_component_id": "wheelbase_component",
+      "accepted_component_ids": [
+        "body_assembly",
+        "seats_assembly",
+        "seat_1_component",
+        "seat_2_component"
+      ],
+      "partial_geometry": {
+        "bounds_mm": {
+          "x": 3000.0,
+          "y": 1800.0,
+          "z": 250.0
+        },
+        "volume_mm3": 1356750000.0,
+        "solid_count": 4,
+        "overlap_pairs": [
+          {
+            "component_a": "body_assembly",
+            "component_b": "seats_assembly",
+            "volume_mm3": 2250000.0
+          },
+          {
+            "component_a": "body_assembly",
+            "component_b": "seat_1_component",
+            "volume_mm3": 2250000.0
+          },
+          {
+            "component_a": "body_assembly",
+            "component_b": "seat_2_component",
+            "volume_mm3": 2250000.0
+          },
+          {
+            "component_a": "seats_assembly",
+            "component_b": "seat_1_component",
+            "volume_mm3": 2250000.0
+          }
+        ]
+      },
+      "error": "Component wheelbase_component failed after 6 SLM operation attempts: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component.",
+      "elapsed_retry_seconds": 21.683
+    }
+  ]
+}

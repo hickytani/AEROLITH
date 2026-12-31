@@ -1,0 +1,112 @@
+{
+  "replay": "preserved_raw_slm_operation_attempts",
+  "cases": [
+    {
+      "source": "aircraft-constrained-component-ids-live-2026-12-30.json",
+      "component_id": "engine",
+      "attempts": [
+        {
+          "index": 0,
+          "original_error": "Extrude sketch_wing.profile='Extrude from sketch profile id: <sketch_profile_id>' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'sketch_wing' reference profile='Extrude from sketch profile id: <sketch_profile_id>' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 1,
+          "original_error": "Extrude sketch_wing_profile.profile='<sketch_profile_id>' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'sketch_wing_profile' reference profile='<sketch_profile_id>' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 2,
+          "original_error": "Component OCCT checks failed: Assembled external x is 1200.000 mm; plan requires 150.000 mm.; Assembled external z is 900.000 mm; plan requires 200.000 mm.",
+          "status": "kernel_valid",
+          "stable_operation_ids": [
+            "engine_sketch_001",
+            "engine_extrude_001",
+            "engine_sketch_002",
+            "engine_extrude_002",
+            "engine_sketch_003",
+            "engine_extrude_003"
+          ],
+          "normalizations": [
+            "Resolved extrude_wing_profile.profile reference 'sketch_wing_profile.profile' to the unique compatible operation 'sketch_wing_profile'.",
+            "Resolved extrude_fuselage_profile.profile reference 'sketch_fuselage_profile.profile' to the unique compatible operation 'sketch_fuselage_profile'.",
+            "Resolved extrude_tail_profile.profile reference 'sketch_tail_profile.profile' to the unique compatible operation 'sketch_tail_profile'."
+          ],
+          "solid_count": 1,
+          "bounds_mm": {
+            "x": 1200.0,
+            "y": 300.0,
+            "z": 900.0
+          },
+          "planned_dimensions_mm": {
+            "x": 150.0,
+            "y": 300.0,
+            "z": 200.0
+          }
+        },
+        {
+          "index": 3,
+          "original_error": "Extrude sketch_1.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'sketch_1' reference profile='rectangle.profile' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 4,
+          "original_error": "Extrude sketch_1.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'sketch_1' reference profile='rectangle.profile' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 5,
+          "original_error": "Extrude sketch_1.profile='rectangle.profile' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'sketch_1' reference profile='rectangle.profile' has no compatible target; expected one SketchOp operation already present in this component."
+        }
+      ]
+    },
+    {
+      "source": "automobile-live-2026-12-30.json",
+      "component_id": "wheelbase_component",
+      "attempts": [
+        {
+          "index": 0,
+          "original_error": "Extrude create_wheelbase_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 1,
+          "original_error": "Extrude create_wheelbase_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 2,
+          "original_error": "Extrude create_wheelbase_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 3,
+          "original_error": "Extrude create_wheelbase_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 4,
+          "original_error": "Extrude create_wheelbase_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component."
+        },
+        {
+          "index": 5,
+          "original_error": "Extrude create_wheelbase_box.profile='ExtrudeProfile:rectangle' has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or '.profile' suffixes.",
+          "status": "rejected_before_or_during_kernel",
+          "new_error": "ValueError: CAD operation 'create_wheelbase_box' reference profile='ExtrudeProfile:rectangle' has no compatible target; expected one SketchOp operation already present in this component."
+        }
+      ]
+    }
+  ]
+}

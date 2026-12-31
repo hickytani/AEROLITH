@@ -1,0 +1,776 @@
+{
+  "started_at": "2026-12-30T16:55:39.005010+00:00",
+  "model": "qwen3:0.6b",
+  "runtime": "Ollama local; constrained typed tool-plan Studio path",
+  "cohort_filter": "additional_unseen_5",
+  "cases_completed": 5,
+  "original_cases": 15,
+  "additional_unseen_cases": 5,
+  "cases": [
+    {
+      "case": "cable_gland_plate_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make one cable-gland mounting plate, 90 mm long, 55 mm wide and 8 mm thick, with a centered 22 mm through opening and four 6 mm mounting holes, one near each corner.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          55,
+          90
+        ],
+        "components": 1,
+        "minimum_holes": 5,
+        "hole_diameter_counts": {
+          "6": 4,
+          "22": 1
+        }
+      },
+      "draft_id": "b607e310-d374-45b2-b689-762e30dcf7fc",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 28.983,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"Cable-Gland Mounting Plate\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"mounting_plate_component\",\n      \"name\": \"Cable-Gland Mounting Plate\",\n      \"shape\": {\n        \"kind\": \"cylinder\",\n        \"diameter_mm\": 55,\n        \"height_mm\": 8\n      },\n      \"hole_patterns\": [\n        {\n          \"pattern\": \"rectangular_grid\",\n          \"face\": \"z_min\",\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 0,\n          \"count_x\": 1,\n          \"count_y\": 1,\n          \"edge_margin_mm\": 2\n        },\n        {\n          \"pattern\": \"rectangular_grid\",\n          \"face\": \"z_min\",\n          \"diameter_mm\": 22.0,\n          \"depth_mm\": 0,\n          \"count_x\": 1,\n          \"count_y\": 1,\n          \"edge_margin_mm\": 2\n        }\n      ],\n      \"holes\": [\n        {\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 0,\n          \"start_mm\": [0, 0, 0],\n          \"axis\": [0, 1, 0]\n        },\n        {\n          \"diameter_mm\": 22.0,\n          \"depth_mm\": 0,\n          \"start_mm\": [0, 0, 0],\n          \"axis\": [0, 1, 0]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 5,\n          \"axial_start_mm\": 2.0,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 3,\n          \"axial_start_mm\": 4.0,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"profile\": \"trapezoid\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"All dimensions are in millimeters\",\n    \"Holes and keyways are subtractive features of the same component\",\n    \"No benchmarks or unsupported verification claims\"\n  ]\n}\n}",
+          "validation": "failed",
+          "error": "4 validation errors for CADToolPlanResponse\nplan.components.0.holes.0.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.holes.1.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.hole_patterns.0.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.hole_patterns.1.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"cable-gland mounting plate\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"mounting_plate_component_1\",\n      \"name\": \"Cable-Gland Mounting Plate\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 90,\n        \"width_mm\": 55,\n        \"height_mm\": 8\n      },\n      \"hole_patterns\": [\n        {\n          \"pattern\": \"rectangular_grid\",\n          \"face\": \"z_min\",\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 22.0,\n          \"count_x\": 4,\n          \"count_y\": 1,\n          \"edge_margin_mm\": 0\n        }\n      ],\n      \"holes\": [\n        {\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 22.0,\n          \"start_mm\": [-1, -1, 0],\n          \"axis\": [-1, 0, 0]\n        },\n        {\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 22.0,\n          \"start_mm\": [-1, 0, 0],\n          \"axis\": [0, -1, 0]\n        }\n      ],\n      \"face_holes\": [\n        {\n          \"face\": \"z_min\",\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 22.0,\n          \"position_uv_mm\": [-1, -1]\n        },\n        {\n          \"face\": \"z_min\",\n          \"diameter_mm\": 6.0,\n          \"depth_mm\": 22.0,\n          \"position_uv_mm\": [-1, 0]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 5.0,\n          \"axial_start_mm\": -1.0,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 5.0,\n          \"axial_start_mm\": 0.0,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"profile\": \"trapezoid\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"All explicit request dimensions are preserved\",\n    \"Honor exact physical component count (1)\",\n    \"Features are not separate components\",\n    \"CAD validation feedback is authoritative and corrected as specified\"\n  ]\n}\n}",
+          "validation": "failed",
+          "error": "2 validation errors for CADToolPlanResponse\nplan.components.0.hole_patterns.0.edge_margin_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.keyways.0.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal"
+        }
+      ],
+      "error": "2 validation errors for CADToolPlanResponse\nplan.components.0.hole_patterns.0.edge_margin_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.keyways.0.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 28.993
+    },
+    {
+      "case": "spacer_sleeve_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create one hollow cylindrical spacer sleeve, 48 mm long, 36 mm outside diameter and 24 mm inside diameter, with both ends open.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          36,
+          36,
+          48
+        ],
+        "components": 1,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "d3db6096-a187-4dde-931e-acffba21888f",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 14.934,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"hollow cylindrical spacer sleeve\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"spacersocket\",\n      \"name\": \"spacer sleeve\",\n      \"shape\": {\n        \"kind\": \"cylinder\",\n        \"diameter_mm\": 36,\n        \"height_mm\": 24\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 10,\n          \"depth_mm\": 5,\n          \"start_mm\": [-12, 0, 0],\n          \"axis\": [-12, 0, 0]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 8,\n          \"axial_start_mm\": -6,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 4,\n          \"axial_start_mm\": -3,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"axial_center_mm\": -1.5,\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"axial_center_mm\": 0,\n          \"reference_axis\": \"cylinder_axis\",\n          \"profile\": \"trapezoid\"\n        }\n      ],\n      \"translation_mm\": [-24, -12, -6]\n    }\n  ],\n  \"assumptions\": [\n    \"exact component count: 1\",\n    \"holes are within the component and not assembly components\",\n    \"translation applied once per component\"\n  ]\n}\n}",
+          "validation": "failed",
+          "error": "4 validation errors for CADToolPlanResponse\nplan.components.0.keyways.0.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nplan.components.0.keyways.1.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=-1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.circumferential_grooves.1.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"Hollow Cylindrical Spacer Sleeve\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"spacer_sleeve-01\",\n      \"name\": \"Hollow Cylindrical Spacer Sleeve\",\n      \"shape\": {\n        \"kind\": \"cylinder\",\n        \"diameter_mm\": 36,\n        \"height_mm\": 48\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 24,\n          \"depth_mm\": 0,\n          \"start_mm\": [-6, -3, 0],\n          \"axis\": [\n            0,\n            0,\n            0\n          ]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 24,\n          \"axial_start_mm\": 0,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 1.5,\n          \"axial_start_mm\": -3,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"axial_center_mm\": 0,\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"axial_center_mm\": 1.5,\n          \"profile\": \"v\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"All explicit dimensions are in mm\",\n    \"Holes and features are part of the same component\",\n    \"No physical components (cutters, features) are emitted\",\n    \"Validation feedback is authoritative and corrected as specified\"\n  ]\n}\n}",
+          "validation": "failed",
+          "error": "3 validation errors for CADToolPlanResponse\nplan.components.0.holes.0.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.keyways.1.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+      ],
+      "error": "3 validation errors for CADToolPlanResponse\nplan.components.0.holes.0.depth_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.0.keyways.1.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 14.949
+    },
+    {
+      "case": "column_pedestal_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a single support pedestal with a 42 x 42 x 10 mm square base and a centered 18 x 18 mm column rising 40 mm above the base.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          42,
+          42,
+          50
+        ],
+        "components": 1,
+        "minimum_operations": 2
+      },
+      "draft_id": "edd0a859-bb09-417d-8bc9-d9024c1a5470",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 16.474,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"Support Pedestal\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"support_pedestal_component_1\",\n      \"name\": \"Support Pedestal\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 42,\n        \"width_mm\": 42,\n        \"height_mm\": 10\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 5,\n          \"depth_mm\": 3,\n          \"start_mm\": [-6, -6, 0],\n          \"axis\": [\n            0,\n            0,\n            42\n          ]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 18,\n          \"axial_start_mm\": 0,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 3,\n          \"axial_start_mm\": 6,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"axial_center_mm\": 0,\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"axial_center_mm\": 12,\n          \"profile\": \"trapezoid\"\n        }\n      ],\n      \"translation_mm\": [-6, -6, 0]\n    }\n  ]\n}\n}",
+          "validation": "failed",
+          "error": "1 validation error for CADToolPlanResponse\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n    \"name\": \"Support Pedestal\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n        {\n            \"id\": \"support_pedestal_component_0\",\n            \"name\": \"Support Pedestal\",\n            \"shape\": {\n                \"kind\": \"box\",\n                \"length_mm\": 42,\n                \"width_mm\": 42,\n                \"height_mm\": 10\n            },\n            \"holes\": [\n                {\n                    \"diameter_mm\": 5,\n                    \"depth_mm\": 3,\n                    \"start_mm\": [-6, -7, 0],\n                    \"axis\": [\n\t\t                0,\n\t\t                0,\n\t\t                40\n\t\t            ]\n                }\n            ],\n            \"face_holes\": [\n                {\n                    \"face\": \"z_min\",\n                    \"diameter_mm\": 5,\n                    \"depth_mm\": 3,\n                    \"position_uv_mm\": [6, 7]\n                }\n            ],\n            \"circumferential_grooves\": [\n                {\n                    \"axial_center_mm\": 0,\n                    \"profile\": \"trapezoid\"\n                },\n                {\n                    \"axial_center_mm\": 18,\n                    \"profile\": \"v\"\n                }\n            ]\n        }\n    ],\n    \"assumptions\": [\n        \"All explicit dimensions are in mm\",\n        \"Component local minimum is (0,0,0)\",\n        \"Open box includes four walls and a bottom of equal thickness\",\n        \"Lid is another separate box component\",\n        \"Features are subtractive parts within the same component\"\n    ]\n}\n}",
+          "validation": "failed",
+          "error": "1 validation error for CADToolPlanResponse\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        }
+      ],
+      "error": "1 validation error for CADToolPlanResponse\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 16.481
+    },
+    {
+      "case": "sensor_cover_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a two-component sensor enclosure with a 72 x 48 x 24 mm hollow open-top body, 2 mm walls and floor, plus a separate 2 mm flat lid included in the 26 mm assembled height.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          48,
+          72,
+          26
+        ],
+        "components": 2,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "caa30007-8817-4870-8de4-3d218ac8c0a1",
+      "status": "preview_ready",
+      "elapsed_seconds": 15.255,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{ \"status\": \"ready\", \"plan\": { \"name\": \"sensor_enclosure_2_components\", \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\", \"components\": [ { \"id\": \"body_part1\", \"name\": \"hollow_open_top_body\", \"shape\": { \"kind\": \"box\", \"length_mm\": 72, \"width_mm\": 48, \"height_mm\": 24 }, \"holes\": [{ \"diameter_mm\": 0.5, \"depth_mm\": 0.1, \"start_mm\": [-0.05, -0.05, 0], \"axis\": [0, 0, 1] }], \"face_holes\": [{ \"face\": \"z_min\", \"diameter_mm\": 0.2, \"depth_mm\": 0.08, \"position_uv_mm\": [-0.05, -0.05] }, { \"face\": \"y_min\", \"diameter_mm\": 0.1, \"depth_mm\": 0.04, \"position_uv_mm\": [0, 0] }], \"keyways\": [{ \"width_mm\": 2, \"axial_start_mm\": -0.05, \"reference\": \"cylinder_bore_axis\" }, { \"width_mm\": 1, \"axial_start_mm\": 0.05, \"reference\": \"cylinder_bore_axis\" }], \"circumferential_grooves\": [{ \"axial_center_mm\": -0.05, \"profile\": \"trapezoid\" }, { \"axial_center_mm\": 0.05, \"profile\": \"trapezoid\" }], \"translation_mm\": [-0.05, -0.05, 0.05] }, { \"id\": \"lid_part2\", \"name\": \"flat_lid\", \"shape\": { \"kind\": \"box\", \"length_mm\": 26, \"width_mm\": 1, \"height_mm\": 2 } }]}}",
+          "validation": "failed",
+          "error": "2 validation errors for CADToolPlanResponse\nplan.components.0.keyways.0.axial_start_mm\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.05, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=-0.05, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        },
+        {
+          "index": 1,
+          "raw_output": "{ \"status\": \"ready\", \"plan\": { \"name\": \"sensor_enclosure_2_components\", \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\", \"components\": [ { \"id\": \"part1\", \"name\": \"sensor_head\", \"shape\": { \"kind\": \"box\", \"length_mm\": 72, \"width_mm\": 48, \"height_mm\": 24 }, \"holes\": [ { \"diameter_mm\": 0.5, \"depth_mm\": 2, \"start_mm\": [-0.05, -0.05, 0], \"axis\": [1, 0, 0] } ] }, { \"id\": \"part2\", \"name\": \"sensor_tail\", \"shape\": { \"kind\": \"box\", \"length_mm\": 72, \"width_mm\": 48, \"height_mm\": 24 }, \"holes\": [ { \"diameter_mm\": 0.5, \"depth_mm\": 2, \"start_mm\": [-0.05, -0.05, 0], \"axis\": [1, 0, 0] } ] } ], \"assumptions\": [\"component_count: 2\", \"separate_components_required: true\", \"local_minimun_translation: (0, 0, 0)\"] } }",
+          "tool_plan": {
+            "name": "sensor_enclosure_2_components",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "part1",
+                "name": "sensor_head",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 24.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 0.5,
+                    "depth_mm": 2.0,
+                    "start_mm": [
+                      -0.05,
+                      -0.05,
+                      0.0
+                    ],
+                    "axis": [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "part2",
+                "name": "sensor_tail",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 24.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 0.5,
+                    "depth_mm": 2.0,
+                    "start_mm": [
+                      -0.05,
+                      -0.05,
+                      0.0
+                    ],
+                    "axis": [
+                      1.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "component_count: 2",
+              "separate_components_required: true",
+              "local_minimun_translation: (0, 0, 0)"
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "sensor_enclosure_2_components",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "part1_length",
+            "value": 72.0,
+            "unit": "mm",
+            "description": "sensor_head length"
+          },
+          {
+            "name": "part1_width",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "sensor_head width"
+          },
+          {
+            "name": "part1_height",
+            "value": 24.0,
+            "unit": "mm",
+            "description": "sensor_head height"
+          },
+          {
+            "name": "part1_hole_1_diameter",
+            "value": 0.5,
+            "unit": "mm",
+            "description": "sensor_head hole 1 diameter"
+          },
+          {
+            "name": "part1_hole_1_depth",
+            "value": 2.0,
+            "unit": "mm",
+            "description": "sensor_head hole 1 depth"
+          },
+          {
+            "name": "part2_length",
+            "value": 72.0,
+            "unit": "mm",
+            "description": "sensor_tail length"
+          },
+          {
+            "name": "part2_width",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "sensor_tail width"
+          },
+          {
+            "name": "part2_height",
+            "value": 24.0,
+            "unit": "mm",
+            "description": "sensor_tail height"
+          },
+          {
+            "name": "part2_hole_1_diameter",
+            "value": 0.5,
+            "unit": "mm",
+            "description": "sensor_tail hole 1 diameter"
+          },
+          {
+            "name": "part2_hole_1_depth",
+            "value": 2.0,
+            "unit": "mm",
+            "description": "sensor_tail hole 1 depth"
+          }
+        ],
+        "operations": [
+          {
+            "id": "part1_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "part1_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "part1_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "part1_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "part1_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "part1_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "part1_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "part1_hole_001",
+            "kind": "hole",
+            "target": "part1_solid",
+            "diameter": {
+              "parameter": "part1_hole_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "part1_hole_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              -0.05,
+              -0.05,
+              0.0
+            ],
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "part2_solid",
+            "kind": "box",
+            "length": {
+              "parameter": "part2_length",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "part2_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "part2_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "part2_length",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "part2_width",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "part2_height",
+                "scale": 0.5,
+                "offset": 0.0
+              }
+            ]
+          },
+          {
+            "id": "part2_hole_001",
+            "kind": "hole",
+            "target": "part2_solid",
+            "diameter": {
+              "parameter": "part2_hole_1_diameter",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "depth": {
+              "parameter": "part2_hole_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "start": [
+              -0.05,
+              -0.05,
+              0.0
+            ],
+            "axis": [
+              1.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "part1",
+            "name": "sensor_head",
+            "operation": "part1_hole_001",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "part2",
+            "name": "sensor_tail",
+            "operation": "part2_hole_001",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "component_count: 2",
+          "separate_components_required: true",
+          "local_minimun_translation: (0, 0, 0)"
+        ]
+      },
+      "tool_plan": {
+        "name": "sensor_enclosure_2_components",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "part1",
+            "name": "sensor_head",
+            "shape": {
+              "kind": "box",
+              "length_mm": 72.0,
+              "width_mm": 48.0,
+              "height_mm": 24.0
+            },
+            "holes": [
+              {
+                "diameter_mm": 0.5,
+                "depth_mm": 2.0,
+                "start_mm": [
+                  -0.05,
+                  -0.05,
+                  0.0
+                ],
+                "axis": [
+                  1.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "face_holes": [],
+            "hole_patterns": [],
+            "keyways": [],
+            "circumferential_grooves": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "part2",
+            "name": "sensor_tail",
+            "shape": {
+              "kind": "box",
+              "length_mm": 72.0,
+              "width_mm": 48.0,
+              "height_mm": 24.0
+            },
+            "holes": [
+              {
+                "diameter_mm": 0.5,
+                "depth_mm": 2.0,
+                "start_mm": [
+                  -0.05,
+                  -0.05,
+                  0.0
+                ],
+                "axis": [
+                  1.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "face_holes": [],
+            "hole_patterns": [],
+            "keyways": [],
+            "circumferential_grooves": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "component_count: 2",
+          "separate_components_required: true",
+          "local_minimun_translation: (0, 0, 0)"
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 72.0,
+          "y": 48.0,
+          "z": 24.0
+        },
+        "volume_mm3": 165887.85698221924,
+        "solid_count": 2,
+        "overlap_pairs": [
+          {
+            "component_a": "part1",
+            "component_b": "part2",
+            "volume_mm3": 82943.92849110962
+          }
+        ]
+      },
+      "exports": {
+        "step_bytes": 46587,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 46587,
+          "geometry_count": 2,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 2,
+          "dimensions_mm": [
+            72.0,
+            48.0,
+            24.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "box",
+          "hole",
+          "box",
+          "hole"
+        ],
+        "operation_count": 4,
+        "components": 2,
+        "editable_parameters": 10,
+        "volume_mm3": 165887.85698221924,
+        "bounds_mm": {
+          "x": 72.0,
+          "y": 48.0,
+          "z": 24.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              26.0,
+              48.0,
+              72.0
+            ],
+            "observed_sorted_mm": [
+              24.0,
+              48.0,
+              72.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 2,
+            "observed": 2,
+            "passed": true
+          },
+          "hollow_component_count": {
+            "minimum": 1,
+            "observed": 0,
+            "passed": false
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 2,
+            "overlap_pairs": [
+              {
+                "component_a": "part1",
+                "component_b": "part2",
+                "volume_mm3": 82943.92849110962
+              }
+            ],
+            "passed": false
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 15.751
+    },
+    {
+      "case": "cylindrical_coupler_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make a two-part coaxial coupler assembly: a 28 mm diameter by 30 mm long plug and a separate 42 mm diameter by 8 mm long collar, placed end to end without overlap.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          38,
+          42,
+          42
+        ],
+        "components": 2
+      },
+      "draft_id": "6a558d12-0647-4399-a6dd-b48ba11af28e",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 19.374,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"Coaxial Coupler Assembly\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"plug\",\n      \"name\": \"Plug\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 30,\n        \"width_mm\": 28,\n        \"height_mm\": 10\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 5,\n          \"depth_mm\": 2,\n          \"start_mm\": [-4, -6, 0],\n          \"axis\": [-4, -6, 0]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 3,\n          \"axial_start_mm\": 1,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 2,\n          \"axial_start_mm\": 4,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"axial_center_mm\": 0,\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"axial_center_mm\": 1,\n          \"profile\": \"trapezoid\"\n        }\n      ]\n    },\n    {\n      \"id\": \"collar\",\n      \"name\": \"Collar\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 8,\n        \"width_mm\": 42,\n        \"height_mm\": 10\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 5,\n          \"depth_mm\": 2,\n          \"start_mm\": [-4, -6, 0],\n          \"axis\": [-4, -6, 0]\n        }\n      ],\n      \"keyways\": [\n        {\n          \"width_mm\": 3,\n          \"axial_start_mm\": 1,\n          \"reference\": \"cylinder_bore_axis\"\n        },\n        {\n          \"width_mm\": 2,\n          \"axial_start_mm\": 4,\n          \"reference\": \"cylinder_bore_axis\"\n        }\n      ],\n      \"circumferential_grooves\": [\n        {\n          \"axial_center_mm\": 0,\n          \"profile\": \"trapezoid\"\n        },\n        {\n          \"axial_center_mm\": 1,\n          \"profile\": \"trapezoid\"\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"Each component is a separate physical part\",\n    \"Holes are subtractive features of the same component\",\n    \"All dimensions and counts are exact\",\n    \"No benchmark recipes or unsupported verification claims\"\n  ]\n}\n}",
+          "validation": "failed",
+          "error": "2 validation errors for CADToolPlanResponse\nplan.components.0.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than\nplan.components.1.circumferential_grooves.0.axial_center_mm\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n\n\"status\": \"ready\",\n\"plan\": {\n  \"name\": \"Two-Part Coaxial Coupler Assembly\",\n  \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n  \"components\": [\n    {\n      \"id\": \"plug\",\n      \"name\": \"Plug\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 30,\n        \"width_mm\": 28,\n        \"height_mm\": 10\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 5,\n          \"depth_mm\": 2,\n          \"start_mm\": [-4, 0, 0],\n          \"axis\": [-4, 0, 0]\n        }\n      ]\n    },\n    {\n      \"id\": \"collar\",\n      \"name\": \"Collar\",\n      \"shape\": {\n        \"kind\": \"box\",\n        \"length_mm\": 8,\n        \"width_mm\": 42,\n        \"height_mm\": 10\n      },\n      \"holes\": [\n        {\n          \"diameter_mm\": 5,\n          \"depth_mm\": 2,\n          \"start_mm\": [-4, 0, 0],\n          \"axis\": [-4, 0, 0]\n        }\n      ]\n    }\n  ],\n  \"assumptions\": [\n    \"honor component count\",\n    \"features are not assembly components\",\n    \"holes in face_holes/holes arrays\",\n    \"rectangular_grid for hole rows/counts/margins\"\n  ]\n}\n}",
+          "tool_plan": {
+            "name": "Two-Part Coaxial Coupler Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "plug",
+                "name": "Plug",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 30.0,
+                  "width_mm": 28.0,
+                  "height_mm": 10.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 5.0,
+                    "depth_mm": 2.0,
+                    "start_mm": [
+                      -4.0,
+                      0.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -4.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "collar",
+                "name": "Collar",
+                "shape": {
+                  "kind": "box",
+                  "length_mm": 8.0,
+                  "width_mm": 42.0,
+                  "height_mm": 10.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 5.0,
+                    "depth_mm": 2.0,
+                    "start_mm": [
+                      -4.0,
+                      0.0,
+                      0.0
+                    ],
+                    "axis": [
+                      -4.0,
+                      0.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "honor component count",
+              "features are not assembly components",
+              "holes in face_holes/holes arrays",
+              "rectangular_grid for hole rows/counts/margins"
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'plug_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        }
+      ],
+      "error": "Hole operation 'plug_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 19.379
+    }
+  ],
+  "system_memory_bytes": {
+    "total": 16849256448,
+    "available_after_benchmark": 784449536
+  },
+  "completed_at": "2026-12-30T16:57:14.579119+00:00",
+  "preview_ready_count": 1,
+  "geometrically_correct_count": 0,
+  "unresolved_count": 4,
+  "geometrically_incorrect_preview_count": 1
+}

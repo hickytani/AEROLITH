@@ -10,18 +10,19 @@
   "held_out_split": "test",
   "output_dir": "../../.local-models/runs/qwen2.5-0.5b-aerolith-v2",
   "lora": {
-    "rank": 8,
-    "alpha": 16,
+    "rank": 4,
+    "alpha": 8,
     "dropout": 0.0,
     "target_modules": ["q_proj", "v_proj"]
   },
   "training": {
     "seed": 42,
-    "max_steps": 10,
-    "learning_rate": 0.0005,
+    "max_steps": 5,
+    "learning_rate": 0.0002,
     "per_device_train_batch_size": 1,
-    "gradient_accumulation_steps": 1,
-    "max_seq_length": 256,
+    "gradient_accumulation_steps": 4,
+    "max_seq_length": 128,
+    "max_gpu_memory_mib": 5200,
     "logging_steps": 1,
     "save_steps": 5,
     "val_samples": 19

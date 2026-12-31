@@ -2520,6 +2520,17 @@ def cad_draft_create_job_endpoint(body: cad_generation_engine.CADGenerationJobRe
     return {"id": job_id, "status": "generating", "pipeline": "experimental_staged", "current_stage": "requirements", "parent_draft_id": body.parent_draft_id}
 
 
+@app.post("/api/v1/cad/drafts/{draft_id}/retry-component", status_code=202)
+def cad_draft_retry_component_endpoint(draft_id: str, background_tasks: BackgroundTasks):
+    record = cad_generation_engine.get_draft(draft_id)
+    if record.get("status") not in {"unresolved_failure", "partial_ready"}:
+        raise HTTPException(status_code=409, detail="Only an unresolved staged system can resume component generation.")
+    if record.get("pipeline") not in {None, "experimental_staged"}:
+        raise HTTPException(status_code=409, detail="This CAD draft does not use staged system generation.")
+    background_tasks.add_task(cad_generation_engine.retry_failed_component, draft_id)
+    return {"id": draft_id, "status": "generating", "current_stage": "component_retry", "failed_component_id": record.get("failed_component_id"), "accepted_component_ids": record.get("accepted_component_ids", [])}
+
+
 @app.post("/api/v1/cad/drafts/direct-jobs", status_code=202)
 def cad_draft_direct_job_endpoint(body: cad_generation_engine.CADGenerationJobRequest, background_tasks: BackgroundTasks):
     """Run the constrained reusable-shape workflow used by Studio."""

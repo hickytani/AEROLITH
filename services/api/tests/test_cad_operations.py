@@ -1,7 +1,7 @@
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
-from aeropkmech.cad_operations import CADDocument, execute
+from aeropkmech.cad_operations import CADDocument, CADOperation, build_operation_dependency_graph, execute
 from aeropkmech.cad_generation import CADSLMResponse, _normalize_document, _semantic_completeness
 
 
@@ -80,6 +80,51 @@ def test_independent_holes_are_composed_and_numeric_dimensions_become_editable()
     assert any("Chained independent hole" in note for note in notes)
 
 
+def test_operation_dependency_graph_resolves_one_compatible_future_profile_and_stabilizes_ids():
+    operations = [
+        {"id": "freeform_extrude", "kind": "extrude", "profile": "rectangle.profile", "distance": 12},
+        {"id": "user_profile", "kind": "sketch", "profile": {"kind": "rectangle", "width": 40, "height": 20}},
+    ]
+    adapter = TypeAdapter(CADOperation)
+    parsed = [adapter.validate_python(item) for item in operations]
+    graph = build_operation_dependency_graph(parsed, resolve_unique_references=True, stable_ids=True, topological_order=True)
+    assert [operation.id for operation in graph.ordered_operations] == ["sketch_001", "extrude_001"]
+    assert graph.ordered_operations[1].profile == "sketch_001"
+    extrusion_node = next(node for node in graph.nodes if node.operation_id == "extrude_001")
+    assert extrusion_node.dependencies[0].target_id == "sketch_001"
+    again = build_operation_dependency_graph(parsed, resolve_unique_references=True, stable_ids=True, topological_order=True)
+    assert [operation.id for operation in again.ordered_operations] == ["sketch_001", "extrude_001"]
+
+
+def test_operation_dependency_graph_rejects_ambiguous_profile_and_incompatible_target():
+    adapter = TypeAdapter(CADOperation)
+    ambiguous = [
+        {"id": "extrusion", "kind": "extrude", "profile": "generic_profile.profile", "distance": 5},
+        {"id": "profile_a", "kind": "sketch", "profile": {"kind": "rectangle", "width": 10, "height": 5}},
+        {"id": "profile_b", "kind": "sketch", "profile": {"kind": "circle", "radius": 3}},
+    ]
+    with pytest.raises(ValueError, match="ambiguous"):
+        build_operation_dependency_graph([adapter.validate_python(item) for item in ambiguous], resolve_unique_references=True, topological_order=True)
+    explicit_rectangle = [
+        adapter.validate_python({"id": "extrusion", "kind": "extrude", "profile": "rectangle.profile", "distance": 5}),
+        adapter.validate_python({"id": "profile_a", "kind": "sketch", "profile": {"kind": "rectangle", "width": 10, "height": 5}}),
+        adapter.validate_python({"id": "profile_b", "kind": "sketch", "profile": {"kind": "circle", "radius": 3}}),
+    ]
+    graph = build_operation_dependency_graph(explicit_rectangle, resolve_unique_references=True, topological_order=True)
+    assert next(operation for operation in graph.ordered_operations if operation.kind == "extrude").profile == "profile_a"
+    no_profile = [adapter.validate_python({"id": "bad_extrude", "kind": "extrude", "profile": "rectangle.profile", "distance": 5})]
+    with pytest.raises(ValueError, match="has no compatible target"):
+        build_operation_dependency_graph(no_profile, resolve_unique_references=True, stable_ids=True, topological_order=True)
+
+    with pytest.raises(ValidationError, match="incompatible target kind 'box'"):
+        CADDocument.model_validate({
+            "name": "bad dependency",
+            "operations": [
+                {"id": "solid_box", "kind": "box", "length": 10, "width": 5, "height": 2},
+                {"id": "bad_extrude", "kind": "extrude", "profile": "solid_box", "distance": 3},
+            ],
+            "components": [{"id": "part", "name": "Part", "operation": "bad_extrude"}],
+        })
 def test_omitted_simple_parameter_values_are_recovered_from_prompt_dimensions():
     raw = {"status": "ready", "questions": [], "document": {"name": "cylinder", "operations": [
         {"id": "cylinder", "kind": "cylinder", "radius": {"parameter": "cylinder_radius", "scale": 1, "offset": 0}, "height": {"parameter": "cylinder_height", "scale": 1, "offset": 0}, "center": [0, 0, 0], "axis": [0, 0, 1]},

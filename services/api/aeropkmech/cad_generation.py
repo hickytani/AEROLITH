@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import time
@@ -14,7 +15,7 @@ from typing import Any, Literal
 import cadquery as cq
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .cad_operations import CADDocument, CADOperation, BooleanOp, BoxOp, ExtrudeOp, HoleOp, ParameterReference, NamedParameter, execute, operation_references, resolve
+from .cad_operations import CADDocument, CADComponent, CADOperation, BooleanOp, BoxOp, ExtrudeOp, HoleOp, ParameterReference, NamedParameter, build_operation_dependency_graph, execute, operation_references, resolve
 from .model_platform import ModelUnavailable, OllamaProvider
 from .cad_operations import StrictModel
 
@@ -135,6 +136,27 @@ class GridHolePatternTool(StrictModel):
         return self
 
 
+class KeywayTool(StrictModel):
+    width_mm: float = Field(gt=0, le=10000)
+    depth_mm: float | None = Field(default=None, gt=0, le=10000)
+    axial_start_mm: float = Field(default=0, ge=0, le=100000, description="Distance from cylinder z_min")
+    axial_length_mm: float | None = Field(default=None, gt=0, le=100000)
+    through_all: bool = True
+    reference: Literal["cylinder_bore_axis"] = "cylinder_bore_axis"
+
+
+class CircumferentialGrooveTool(StrictModel):
+    axial_center_mm: float | None = Field(default=None, gt=0, le=100000, description="Distance from cylinder z_min; omitted when symmetric")
+    count: int = Field(default=1, ge=1, le=64)
+    spacing_mm: float | None = Field(default=None, gt=0, le=100000)
+    symmetric: bool = False
+    reference_axis: Literal["cylinder_axis"] = "cylinder_axis"
+    width_mm: float | None = Field(default=None, gt=0, le=10000)
+    depth_mm: float | None = Field(default=None, gt=0, le=10000)
+    profile: Literal["v", "trapezoid"] = "v"
+    included_angle_deg: float = Field(default=40, gt=0, lt=180)
+
+
 CADToolShape = BoxTool | OpenBoxTool | CylinderTool | SphereTool
 
 
@@ -145,6 +167,8 @@ class CADToolComponent(StrictModel):
     holes: list[HoleTool] = Field(default_factory=list, max_length=128)
     face_holes: list[FaceHoleTool] = Field(default_factory=list, max_length=128)
     hole_patterns: list[GridHolePatternTool] = Field(default_factory=list, max_length=32)
+    keyways: list[KeywayTool] = Field(default_factory=list, max_length=32)
+    circumferential_grooves: list[CircumferentialGrooveTool] = Field(default_factory=list, max_length=32)
     # Translation locates the local bounding-box minimum corner in assembly coordinates.
     translation_mm: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
@@ -164,7 +188,7 @@ class CADToolPlanResponse(StrictModel):
 
 DIRECT_CAD_SYSTEM = """Create editable mechanical CAD using the supplied typed operation vocabulary. Return only JSON matching the schema. Use millimetres. Interpret components and their assembly placement from the engineering request. Coordinate convention: X is length, Y is width/depth, Z is height; XY sketches extrude along +Z; component translations are local-to-assembly and are applied exactly once after local geometry is built. Every component is a real distinct part with its own local geometry; do not use unrelated solids as placeholders. Use sketches with rectangle, circle, polygon, or closed/open path profiles; then extrude, revolve, loft, or sweep as needed. Use boxes, cylinders, spheres, booleans, holes, fillets, chamfers, patterns, and transforms when they fit the intent. For hollow bodies, create an outer solid and a correctly placed inner cutter, then subtract. For holes and other chained features, target the accumulated prior solid. Keep operation IDs unique and use exact earlier operation IDs when you can; the CAD compiler will assign stable IDs and resolve conventional profile/feature labels before validation. Components must reference the intended final solid operation. Preserve explicit dimensions and separate components. Use numeric dimensions; the CAD compiler promotes them to editable named parameters. Do not claim engineering verification."""
 
-TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. The hole_requirements list gives required cutout counts, diameters and locations. Include those exact holes or bores in component-local face_holes or holes arrays; prefer face_holes because the compiler sets the face normal and converts 2D face coordinates. On rectangular parts x_min/x_max use (u=Y,v=Z), y_min/y_max use (u=X,v=Z), and z_min/z_max use (u=X,v=Y); UV values are measured from the local bounding-box minimum. On cylinders, the base is at z_min and the solid grows along +Z; use z_min or z_max for an axial bore. The circular face center is exactly position_uv_mm=[diameter_mm/2, diameter_mm/2], not [diameter_mm/2, 0]. Use rectangular_grid for evenly spaced rows and columns: choose the physical face, exact count_x columns and count_y rows, hole diameter/depth and edge_margin_mm. Code computes the hole centers, spacing and inward axis from part dimensions. When a requirement names a part, place its features on that physical part. Use exact feature counts; validation feedback includes actual CAD failures and must be corrected. When correcting a plan, preserve the same physical component count and identities, change only fields implicated by validation, and never represent grooves, ribs, keyways, or other features as separate parts unless the request explicitly identifies them as physical components. Return only schema-conforming JSON. Units are mm. Coordinate convention is X=length, Y=width, Z=height. Each component's local bounding-box minimum is at (0,0,0); translation_mm places that corner in assembly coordinates and is applied once. Use one component per distinct physical part. Choose the simplest appropriate shape from box, open_box, cylinder, sphere. open_box is an open-top shell with four walls and a bottom, all equal to wall_thickness_mm; its external dimensions are length_mm, width_mm, height_mm. Use full requested diameter and enough depth to reach the opposite face for through holes. Do not make cutter shapes or duplicate the part as assembly components. A separate flat lid or plate is a box component. When a lid thickness is included in total height, the body height plus lid thickness must equal total height; place the lid with its lower face at the body's top. Verify the sum of component placements and heights mentally before responding. State assumptions including lid thickness explicitly. Preserve every explicit dimension. No benchmark-specific recipes, fabricated features, or claims of analysis. If the request cannot be represented by the available tools, ask a concise clarification."""
+TOOL_PLAN_SYSTEM = """Translate the engineering request and its separately extracted explicit_constraints into the supplied reusable CAD tool plan. Treat explicit_constraints as hard constraints. The requested component_count is the number of physical parts: honor it exactly; features and Boolean cutters stay within a part and are never assembly components. Include holes in component-local face_holes/holes arrays. For rectangles x_min/x_max use (u=Y,v=Z), y_min/y_max use (u=X,v=Z), z_min/z_max use (u=X,v=Y), measured from local minimum. On cylinders use z_min/z_max for axial bores; face center is [diameter_mm/2, diameter_mm/2]. For cylindrical parts use keyways entries with width_mm, depth_mm, axial_start_mm, axial_length_mm and reference=cylinder_bore_axis; use circumferential_grooves entries with axial_center_mm, width_mm, depth_mm, profile=v or trapezoid and included_angle_deg. These are subtractive features of the same component, never separate components. Use rectangular_grid for exact hole rows/counts/margins. The compiler resolves feature positions from the cylinder axis and z_min end face. Preserve every dimension and exact physical component count. CAD validation feedback is authoritative; correct the indicated error and preserve the rest of the plan. Return only schema-conforming JSON in mm. Each component local minimum is (0,0,0); translation is applied once. open_box means four walls and a bottom of equal thickness. A lid is a separate box component. Never emit cutters or features as physical components. No benchmark recipes or unsupported verification claims."""
 
 
 class CADPlanComponent(StrictModel):
@@ -177,6 +201,16 @@ class CADPlanComponent(StrictModel):
     wall_thickness_mm: float | None
     features: list[str] = Field(max_length=32)
     placement_translation_mm: tuple[float, float, float]
+
+    @field_validator("outer_dimensions_mm")
+    @classmethod
+    def require_positive_finite_envelope(cls, value: dict[str, float]) -> dict[str, float]:
+        if not value:
+            raise ValueError("A physical CAD component must declare a non-empty external envelope.")
+        invalid = {name: dimension for name, dimension in value.items() if not math.isfinite(dimension) or dimension <= 0}
+        if invalid:
+            raise ValueError(f"Every external envelope dimension must be finite and greater than zero; invalid dimensions: {invalid}.")
+        return value
 
     @field_validator("internal_dimensions_mm", mode="before")
     @classmethod
@@ -248,7 +282,7 @@ class CADPlanResponse(StrictModel):
 
 REQUIREMENTS_SYSTEM = """Interpret the natural-language engineering request into the supplied structured schema. Preserve explicit facts and units exactly. Separate explicit, derived, assumed, and unknown information. Do not invent performance requirements, materials, loads, safety factors, or analyses. Ask a clarification only when missing information prevents a meaningful conceptual geometry; otherwise list it as unknown and proceed with bounded assumptions. Keep at most six concise requirements. Group related dimensions in one requirement and do not repeat arithmetic already supplied as derived constraints. This stage does not generate CAD operations."""
 
-DECOMPOSITION_SYSTEM = """Decompose the requested engineering design into a generic hierarchy: system, subsystem, assembly, and component. Do not use a predefined project family or omit a major requested subsystem. Use stable lowercase IDs. Each component node must correspond to a distinct physical CAD part; use instance_count for repeated equivalent instances and state each component's responsibility and required geometric features. Parent IDs define the tree; depends_on records ordering or interface dependencies. Relationships describe intended packaging or interfaces without claiming they are mechanically solved. The hierarchy must be sufficient to guide independent component geometry generation. Return only schema-conforming JSON."""
+DECOMPOSITION_SYSTEM = """Decompose the requested engineering design into a generic hierarchy: system, subsystem, assembly, and component. Do not use a predefined project family or omit a major explicitly requested subsystem or physical item. Use stable lowercase IDs. Every component node represents exactly one physical part; set instance_count to 1 and give repeated physical parts distinct stable IDs so each can have its own placement. Keep assemblies and subsystems as containers, never physical CAD components. Each component node states its responsibility and required geometric features. Parent IDs define the tree; depends_on records ordering or interface dependencies. Relationships describe intended packaging or interfaces without claiming they are mechanically solved. The hierarchy must be sufficient to guide independent component geometry generation. Return only schema-conforming JSON."""
 
 
 def _validate_hierarchy(decomposition: SystemDecompositionResponse) -> list[str]:
@@ -283,16 +317,43 @@ def _validate_hierarchy(decomposition: SystemDecompositionResponse) -> list[str]
             current = by_id[current.parent_id]
     if not any(node.kind == "component" for node in decomposition.nodes):
         errors.append("Hierarchy must contain at least one component node.")
+    children: dict[str, list[SystemHierarchyNode]] = {}
+    for node in decomposition.nodes:
+        if node.parent_id is not None:
+            children.setdefault(node.parent_id, []).append(node)
+    for node in decomposition.nodes:
+        if node.kind not in {"subsystem", "assembly"}:
+            continue
+        pending = list(children.get(node.id, []))
+        has_component = False
+        visited: set[str] = set()
+        while pending:
+            child = pending.pop()
+            if child.id in visited:
+                continue
+            visited.add(child.id)
+            has_component |= child.kind == "component"
+            pending.extend(children.get(child.id, []))
+        if not has_component:
+            errors.append(f"Physical subsystem/assembly {node.id} has no component descendant. Mark its physical part as kind=component or add its parts beneath it using parent_id={node.id}; do not leave required geometry as an empty container or put every part directly under the root.")
     return list(dict.fromkeys(errors))
 
 
 def _normalize_hierarchy(decomposition: SystemDecompositionResponse) -> tuple[SystemDecompositionResponse, list[str]]:
-    """Turn model-authored parent links into one rooted tree without changing node identities."""
+    """Normalize model-authored parent links and physical leaf nodes into a rooted tree.
+
+    Small local models often call a physical part an ``assembly`` even when the
+    node has no children (for example, a fuselage shell). Treating that leaf as
+    a component keeps the model's identity, description, features and
+    relationships while making it eligible for geometry generation. Containers
+    with children remain containers, so this does not flatten a real hierarchy.
+    """
     by_id = {node.id: node for node in decomposition.nodes}
     root = by_id.get(decomposition.root_system_id)
     if root is None or root.kind != "system":
         return decomposition, ["root_system_id must identify a node with kind system."]
     changes: list[str] = []
+    child_ids = {node.parent_id for node in decomposition.nodes if node.parent_id is not None}
     nodes: list[SystemHierarchyNode] = []
     for node in decomposition.nodes:
         parent_id = node.parent_id
@@ -303,7 +364,11 @@ def _normalize_hierarchy(decomposition: SystemDecompositionResponse) -> tuple[Sy
         elif parent_id is None:
             parent_id = root.id
             changes.append(f"Attached unparented node {node.id} beneath root {root.id}.")
-        nodes.append(node.model_copy(update={"parent_id": parent_id}))
+        kind = node.kind
+        if node.id != root.id and kind in {"subsystem", "assembly"} and node.id not in child_ids:
+            kind = "component"
+            changes.append(f"Promoted childless physical hierarchy leaf {node.id} from {node.kind} to component for geometry generation.")
+        nodes.append(node.model_copy(update={"parent_id": parent_id, "kind": kind}))
     normalized = decomposition.model_copy(update={"nodes": nodes})
     errors = _validate_hierarchy(normalized)
     if errors:
@@ -311,7 +376,7 @@ def _normalize_hierarchy(decomposition: SystemDecompositionResponse) -> tuple[Sy
     return normalized, changes
 
 
-def _explicit_component_count(prompt: str) -> int | None:
+def _explicit_component_count(prompt: str, *, default_single: bool = True) -> int | None:
     text = prompt.lower()
     if re.search(r"\b(?:separate|removable)\b.{0,50}\b(?:lid|cover)\b|\b(?:lid|cover)\b.{0,50}\bseparate\b", text):
         if re.search(r"\b(?:enclosure|body|container|housing)\b", text):
@@ -326,17 +391,52 @@ def _explicit_component_count(prompt: str) -> int | None:
     if match:
         raw = match.group("count")
         return int(raw) if raw.isdigit() else words[raw]
-    if not re.search(r"\b(?:assembl(?:y|ies)|system|subsystem|multiple components|separate (?:parts|components)|multi-component)\b", text):
+    if default_single and not re.search(r"\b(?:assembl(?:y|ies)|system|subsystem|multiple components|separate (?:parts|components)|multi-component)\b", text):
         return 1
     return None
 
 
+def _explicit_physical_noun_counts(prompt: str) -> list[tuple[str, int, str]]:
+    """Extract explicit counts of common physical engineering entities."""
+    number_words = {"one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "twin": 2, "pair": 2}
+    nouns = "seats?|engines?|wheels?|propellers?|blades?|cylinders?|shafts?|bearings?|arms?|links?|rollers?|rails?|pulleys?|bolts?|fasteners?|legs?|feet|panels?|doors?|tanks?|motors?|nozzles?|pistons?"
+    pattern = re.compile(rf"\b(?P<count>\d+|{'|'.join(number_words)})\s*[- ]\s*(?P<noun>{nouns})\b", re.IGNORECASE)
+    found: dict[str, tuple[int, str]] = {}
+    for match in pattern.finditer(prompt):
+        raw_count = match.group("count").lower()
+        count = int(raw_count) if raw_count.isdigit() else number_words[raw_count]
+        noun = match.group("noun").lower()
+        noun = noun[:-1] if noun.endswith("s") and noun != "feet" else "foot" if noun == "feet" else noun
+        existing = found.get(noun)
+        if existing is None or (existing[0] == count and len(match.group(0)) > len(existing[1])):
+            found[noun] = (count, match.group(0))
+    return [(noun, count, phrase) for noun, (count, phrase) in sorted(found.items())]
+
+
+def _validate_named_component_counts(decomposition: SystemDecompositionResponse, prompt: str) -> list[str]:
+    errors: list[str] = []
+    components = [node for node in decomposition.nodes if node.kind == "component"]
+    for noun, expected, phrase in _explicit_physical_noun_counts(prompt):
+        matching = []
+        for node in components:
+            text = f"{node.id} {node.name}".lower().replace("-", " ").replace("_", " ")
+            if re.search(rf"\b{re.escape(noun)}(?:\s*(?:#|no\.?\s*)?\d+)?\b", text):
+                matching.append(node)
+        if len(matching) != expected:
+            errors.append(f"The explicit requirement '{phrase}' requires {expected} distinct {noun} component nodes, but the hierarchy contains {len(matching)}. Use one component node per physical item with unique stable IDs.")
+    return errors
+
+
 def _validate_decomposition_against_request(decomposition: SystemDecompositionResponse, prompt: str) -> list[str]:
-    expected = _explicit_component_count(prompt)
+    # A system request does not imply a single physical part just because the
+    # user did not literally say “assembly” or “multiple components”.
+    expected = _explicit_component_count(prompt, default_single=False)
     actual = sum(node.kind == "component" for node in decomposition.nodes)
+    errors = []
     if expected is not None and actual != expected:
-        return [f"The request specifies {expected} distinct physical component(s); the hierarchy contains {actual}. Assemblies and subsystems are containers, not additional physical CAD components. Preserve one component node per physical part and use geometry features inside each component."]
-    return []
+        errors.append(f"The request specifies {expected} distinct physical component(s); the hierarchy contains {actual}. Assemblies and subsystems are containers, not additional physical CAD components. Preserve one component node per physical part and use geometry features inside each component.")
+    errors.extend(_validate_named_component_counts(decomposition, prompt))
+    return errors
 
 
 def _validate_plan_hierarchy(plan: CADAssemblyPlan, decomposition: SystemDecompositionResponse) -> list[str]:
@@ -351,6 +451,41 @@ def _validate_plan_hierarchy(plan: CADAssemblyPlan, decomposition: SystemDecompo
     return errors
 
 
+def _normalize_plan_hierarchy(plan: CADAssemblyPlan, decomposition: SystemDecompositionResponse) -> tuple[CADAssemblyPlan, list[str]]:
+    """Fill omitted component parents from the already validated hierarchy."""
+    expected = {node.id: node.parent_id for node in decomposition.nodes if node.kind == "component"}
+    changes: list[str] = []
+    components: list[CADPlanComponent] = []
+    for component in plan.components:
+        parent_id = component.parent_id
+        if component.id in expected and parent_id is None:
+            parent_id = expected[component.id]
+            changes.append(f"Resolved omitted CAD plan parent for {component.id} from validated hierarchy as {parent_id}.")
+        components.append(component.model_copy(update={"parent_id": parent_id}))
+    return plan.model_copy(update={"components": components}), changes
+
+
+def _constrain_plan_component_schema(plan_schema: dict[str, Any], decomposition: SystemDecompositionResponse) -> dict[str, Any]:
+    """Constrain structured plan output to the already validated component IDs."""
+    component_nodes = [node for node in decomposition.nodes if node.kind == "component"]
+    component_ids = sorted(node.id for node in component_nodes)
+    parent_ids = sorted({node.parent_id for node in component_nodes if node.parent_id is not None})
+    definitions = plan_schema.get("$defs", {})
+    assembly_schema = definitions.get("CADAssemblyPlan", {})
+    component_schema = assembly_schema.get("properties", {}).get("components", {})
+    component_schema["minItems"] = len(component_ids)
+    component_schema["maxItems"] = len(component_ids)
+    component_definition = definitions.get("CADPlanComponent", {})
+    properties = component_definition.get("properties", {})
+    id_schema = properties.get("id", {})
+    id_schema["enum"] = component_ids
+    parent_schema = properties.get("parent_id", {})
+    for choice in parent_schema.get("anyOf", []):
+        if choice.get("type") == "string":
+            choice["enum"] = parent_ids
+    return plan_schema
+
+
 class CADPartOperationResponse(StrictModel):
     status: Literal["ready"]
     component_id: str
@@ -358,19 +493,20 @@ class CADPartOperationResponse(StrictModel):
 
 
 class CADOperationGenerationError(ValueError):
-    def __init__(self, message: str, attempts: list[dict[str, Any]]):
+    def __init__(self, message: str, attempts: list[dict[str, Any]], *, partial_document: CADDocument | None = None, failed_component_id: str | None = None):
         super().__init__(message)
         self.attempts = attempts
+        self.partial_document = partial_document
+        self.failed_component_id = failed_component_id
 
 
 def _normalize_component_operation_response(raw: str, expected_component_id: str) -> tuple[CADPartOperationResponse, dict[str, Any]]:
-    """Repair common SLM reference-label drift using only local sequence context.
+    """Resolve operation references through the typed dependency DAG.
 
-    The raw text remains recorded verbatim. An Extrude/Revolve may name its
-    sketch as ``sketch.profile`` or ``rectangle profile`` even though it has
-    just emitted one unambiguous preceding SketchOp. Resolve that reference to
-    the nearest preceding sketch ID; geometry validation still decides whether
-    the resulting sequence is acceptable.
+    Raw model text remains untouched in attempt evidence. Only unique
+    compatible references can be inferred; ambiguous sketches are rejected.
+    Operation IDs are canonicalized and the dependency order is made explicit
+    before schema and CAD validation.
     """
     payload = json.loads(raw)
     if not isinstance(payload, dict) or not isinstance(payload.get("operations"), list):
@@ -378,20 +514,19 @@ def _normalize_component_operation_response(raw: str, expected_component_id: str
     normalized = json.loads(json.dumps(payload))
     # Generation is requested for exactly one planned component at a time.
     normalized["component_id"] = expected_component_id
-    prior_sketch_ids: list[str] = []
-    for operation in normalized["operations"]:
-        if not isinstance(operation, dict):
-            continue
-        if operation.get("kind") == "sketch" and isinstance(operation.get("id"), str):
-            prior_sketch_ids.append(operation["id"])
-        elif operation.get("kind") in {"extrude", "revolve"}:
-            reference = operation.get("profile")
-            if isinstance(reference, str) and reference not in prior_sketch_ids and prior_sketch_ids:
-                cleaned = re.sub(r"(?:\s*\.\s*profile|\s+profile)$", "", reference, flags=re.IGNORECASE).strip()
-                exact = next((sketch_id for sketch_id in prior_sketch_ids if sketch_id.casefold() == cleaned.casefold()), None)
-                operation["profile"] = exact or prior_sketch_ids[-1]
     response = CADPartOperationResponse.model_validate(normalized)
-    return response, normalized
+    graph = build_operation_dependency_graph(
+        list(response.operations),
+        resolve_unique_references=True,
+        stable_ids=True,
+        stable_id_prefix=expected_component_id,
+        topological_order=True,
+    )
+    response = response.model_copy(update={"operations": list(graph.ordered_operations)})
+    normalized_response = response.model_dump(mode="json")
+    if graph.normalizations:
+        normalized_response["dependency_normalizations"] = list(graph.normalizations)
+    return response, normalized_response
 
 
 PLAN_SYSTEM = """Return one compact JSON object matching the supplied schema. Use mm and obey derived_request_constraints exactly. Axis convention is X=length, Y=width/depth, Z=height. Make one component record per separate physical part. If the request describes one integrated object, keep its base, legs, ribs, fins, bosses, and similar features inside one CAD component; do not turn features into separate parts. Component geometry is centered at its local origin; placement_translation_mm is applied once. A hollow open-top body has an internal cavity and a floor. A solid plate has empty internal_dimensions_mm, zero wall_thickness_mm, and no hollow feature. A removable lid is a separate solid plate. If lid thickness is an assumption, assumptions MUST contain the string 'lid_thickness_mm=<number>; included_in_overall_height=true'. Never place commentary or repeated instructions inside a dimension value. Do not emit CAD operations or claim engineering verification."""
@@ -431,16 +566,72 @@ def _operation_constraints(plan: CADAssemblyPlan) -> list[dict[str, Any]]:
     return constraints
 
 
-def _generate_planned_document(provider: OllamaProvider, prompt: str, plan: CADAssemblyPlan) -> tuple[CADDocument, list[dict[str, Any]]]:
+def _resolve_component_axis_swap(part: CADPlanComponent, document: CADDocument, result: dict[str, Any]) -> tuple[CADDocument, str | None]:
+    """Resolve a model's X/Y profile-order swap from the validated plan.
+
+    The feature sequence stays intact. This only applies a local component
+    frame rotation when OCCT proves the generated X/Y bounds are exactly the
+    planned pair in reverse order; every other mismatch remains an error.
+    """
+    dims = part.outer_dimensions_mm
+    expected_x = dims.get("length", dims.get("x"))
+    expected_y = dims.get("width", dims.get("y"))
+    shape = result["components"].get(part.id)
+    if expected_x is None or expected_y is None or shape is None:
+        return document, None
+    bounds = shape.BoundingBox()
+    actual_x, actual_y = bounds.xlen, bounds.ylen
+    tolerance = 0.05
+    swapped = (
+        abs(actual_x - expected_y) <= tolerance
+        and abs(actual_y - expected_x) <= tolerance
+        and abs(expected_x - expected_y) > tolerance
+    )
+    if not swapped:
+        return document, None
+    component = document.components[0]
+    if abs(float(component.rotation_deg)) > 1e-9:
+        return document, "Cannot resolve an X/Y swap automatically when the component already has an explicit rotation."
+    # execute() translates, then rotates around the assembly origin. Pre-rotate
+    # the translation by -90 degrees so the effective world origin stays fixed.
+    tx, ty, tz = component.translation
+    candidate = component.model_copy(update={"translation": (ty, -tx, tz), "rotation_axis": (0.0, 0.0, 1.0), "rotation_deg": 90.0})
+    corrected = document.model_copy(update={"components": [candidate]})
+    return corrected, f"Applied a local +90 degree Z rotation to resolve generated XY bounds {actual_x:g} x {actual_y:g} mm into planned X/Y bounds {expected_x:g} x {expected_y:g} mm; effective assembly origin retained at {list(part.placement_translation_mm)} mm."
+
+
+def _effective_component_translation(component: Any) -> tuple[float, float, float]:
+    translation = cq.Vector(*component.translation)
+    if abs(float(component.rotation_deg)) > 1e-9:
+        axis = cq.Vector(*component.rotation_axis)
+        if axis.Length > 1e-12:
+            axis = axis.normalized()
+            angle = math.radians(float(component.rotation_deg))
+            translation = translation * math.cos(angle) + axis.cross(translation) * math.sin(angle) + axis * (axis.dot(translation) * (1 - math.cos(angle)))
+    return (translation.x, translation.y, translation.z)
+
+
+def _generate_planned_document(
+    provider: OllamaProvider,
+    prompt: str,
+    plan: CADAssemblyPlan,
+    *,
+    existing_document: CADDocument | None = None,
+    prior_attempts: list[dict[str, Any]] | None = None,
+) -> tuple[CADDocument, list[dict[str, Any]]]:
     """Ask the SLM for one component's feature sequence at a time, validating each with OCCT."""
-    sequences: list[CADOperation] = []
-    final_operation_ids: list[str] = []
-    attempts: list[dict[str, Any]] = []
+    sequences: list[CADOperation] = list(existing_document.operations) if existing_document else []
+    final_components: list[Any] = list(existing_document.components) if existing_document else []
+    accepted_component_ids = {component.id for component in existing_document.components} if existing_document else set()
+    attempts: list[dict[str, Any]] = list(prior_attempts or [])
     constraints = {item["component_id"]: item for item in _operation_constraints(plan)}
     for part in plan.components:
+        if part.id in accepted_component_ids:
+            continue
         component_feedback = ""
         accepted: list[CADOperation] | None = None
         for index in range(MAX_CORRECTIONS + 1):
+            normalized_response: dict[str, Any] | None = None
             request = {
                 "user_request": prompt,
                 "validated_component_plan": part.model_dump(mode="json"),
@@ -482,28 +673,58 @@ def _generate_planned_document(provider: OllamaProvider, prompt: str, plan: CADA
                 result = execute(subdocument)
                 if result["solid_count"] != 1:
                     raise ValueError(f"One physical component must finish as exactly one connected solid; the operation sequence produced {result['solid_count']} solids.")
+                resolved_document, axis_normalization = _resolve_component_axis_swap(part, subdocument, result)
+                if axis_normalization:
+                    subdocument = resolved_document
+                    result = execute(subdocument)
+                    attempt["coordinate_normalization"] = axis_normalization
                 subplan = CADAssemblyPlan.model_validate({"name": plan.name, "coordinate_convention": plan.coordinate_convention, "overall_dimensions_mm": part.outer_dimensions_mm, "components": [part.model_dump(mode="json")], "assumptions": []})
                 errors = _validate_plan_document(subplan, subdocument, result)
                 if errors: raise ValueError("Component OCCT checks failed: " + "; ".join(errors))
                 accepted = part_ops
+                final_components.append(subdocument.components[0])
                 attempt["validation"] = "passed"
                 break
             except Exception as exc:
                 attempt["validation"] = "failed"
                 attempt["error"] = str(exc)[:1800]
-                component_feedback = json.dumps({"actual_occt_or_schema_error": str(exc)[:1800], "validated_component_plan": part.model_dump(mode="json"), "required_operation_targets": constraints[part.id], "instruction": "Correct only the operation list for this component. Return full corrected operations with local centers and exact dimensions. Do not ask clarification."})
+                error_text = str(exc)
+                if "has no compatible target" in error_text and "SketchOp" in error_text:
+                    targeted_instruction = "Repair the missing profile dependency only: add a SketchOp with a complete inline closed profile sized from the validated component plan before each dependent Extrude/Revolve, and reference that exact SketchOp id. Preserve every other valid operation and feature."
+                elif "is ambiguous" in error_text:
+                    targeted_instruction = "Repair the ambiguous dependency only: select one exact compatible existing operation id that matches the intended feature. Do not change geometry or use a label."
+                else:
+                    targeted_instruction = "Correct only the operation(s) identified by the validation error. Preserve all other valid operations, dimensions, features, and component identity."
+                try:
+                    previous_payload = json.loads(raw)
+                except (ValueError, TypeError):
+                    previous_payload = {"raw_output": raw[:6000]}
+                component_feedback = json.dumps({
+                    "actual_occt_or_schema_error": error_text[:1800],
+                    "previous_generated_component_operations": previous_payload.get("operations", previous_payload),
+                    "validated_component_plan": part.model_dump(mode="json"),
+                    "required_operation_targets": constraints[part.id],
+                    "targeted_correction_instruction": targeted_instruction,
+                }, ensure_ascii=False)
                 if index == MAX_CORRECTIONS:
-                    raise CADOperationGenerationError(f"Component {part.id} failed after {MAX_CORRECTIONS+1} SLM operation attempts: {exc}", attempts) from exc
+                    partial_document = None
+                    if sequences and final_components:
+                        partial_document = CADDocument.model_validate({"name": plan.name, "operations": [operation.model_dump(mode="json") for operation in sequences], "components": [component.model_dump(mode="json") for component in final_components], "model_notes": plan.assumptions})
+                    raise CADOperationGenerationError(f"Component {part.id} failed after {MAX_CORRECTIONS+1} SLM operation attempts: {exc}", attempts, partial_document=partial_document, failed_component_id=part.id) from exc
         if accepted is None: raise ValueError(f"SLM did not generate a validated operation sequence for component {part.id}.")
-        final_operation_ids.append(accepted[-1].id)
         sequences.extend(accepted)
-    components = [{"id": part.id, "name": part.name, "operation": final_id, "translation": list(part.placement_translation_mm)} for part, final_id in zip(plan.components, final_operation_ids)]
+    components = [component.model_dump(mode="json") for component in final_components]
     document = CADDocument.model_validate({"name": plan.name, "operations": [op.model_dump(mode="json") for op in sequences], "components": components, "model_notes": plan.assumptions})
     return document, attempts
 
 
 def _validate_plan_document(plan: CADAssemblyPlan, document: CADDocument, result: dict[str, Any]) -> list[str]:
     errors: list[str] = []
+    for overlap in result.get("overlap_pairs", []):
+        first = overlap.get("component_a", "component_a")
+        second = overlap.get("component_b", "component_b")
+        volume = overlap.get("volume_mm3")
+        errors.append(f"Assembly components {first} and {second} have an unintended positive-volume overlap{f' ({float(volume):.3f} mm^3)' if isinstance(volume, (int, float)) else ''}.")
     planned = {part.id: part for part in plan.components}
     if set(result["components"]) != set(planned):
         errors.append(f"Plan component IDs {sorted(planned)} do not match generated CAD component IDs {sorted(result['components'])}.")
@@ -516,8 +737,9 @@ def _validate_plan_document(plan: CADAssemblyPlan, document: CADDocument, result
             if dim in actual and abs(actual[dim] - expected) > 0.05:
                 errors.append(f"Component {component_id} external {dim} is {actual[dim]:.3f} mm; plan requires {expected:.3f} mm.")
         component = next((item for item in document.components if item.id == component_id), None)
-        if component and any(abs(float(a)-float(b)) > 0.05 for a,b in zip(component.translation, part.placement_translation_mm)):
-            errors.append(f"Component {component_id} translation must equal plan placement {list(part.placement_translation_mm)} mm; got {list(component.translation)}.")
+        effective_translation = _effective_component_translation(component) if component else None
+        if effective_translation and any(abs(float(a)-float(b)) > 0.05 for a,b in zip(effective_translation, part.placement_translation_mm)):
+            errors.append(f"Component {component_id} effective assembly origin must equal plan placement {list(part.placement_translation_mm)} mm; got {list(effective_translation)} after local rotation.")
         if any(abs(float(value)) > 1e-9 for value in part.internal_dimensions_mm.values()):
             operations = {item.id: item for item in document.operations}
             final = operations.get(component.operation) if component else None
@@ -569,10 +791,49 @@ def _validate_plan_document(plan: CADAssemblyPlan, document: CADDocument, result
     return errors
 
 
+def _named_linear_measurements(text: str) -> dict[str, float]:
+    """Convert named linear measurements to mm while retaining their semantic labels."""
+    unit = r"(?P<unit>millimet(?:er|re)s?|mm|centimet(?:er|re)s?|cm|met(?:er|re)s?|m)"
+    number = r"(?P<value>[\d,]+(?:\.\d+)?)"
+    aliases = {
+        "wingspan": ("wingspan", "wing span"),
+        "fuselage_length": ("fuselage length",),
+        "wheelbase": ("wheelbase", "wheel base"),
+        "track_width": ("track width",),
+    }
+    factors = {"mm": 1.0, "cm": 10.0, "m": 1000.0}
+    result: dict[str, float] = {}
+    for key, phrases in aliases.items():
+        for phrase in phrases:
+            escaped = re.escape(phrase).replace(r"\ ", r"\s+")
+            patterns = (
+                rf"{number}\s*{unit}\s*(?:overall\s+)?{escaped}\b",
+                rf"\b{escaped}\s*(?:of|is|to|=|:)??\s*{number}\s*{unit}\b",
+            )
+            match = next((candidate for pattern in patterns if (candidate := re.search(pattern, text, re.IGNORECASE))), None)
+            if match:
+                unit_value = match.group("unit").lower()
+                unit_key = unit_value[:1] if unit_value.startswith(("m", "c")) and len(unit_value) > 2 else unit_value
+                if unit_value.startswith("mill"):
+                    unit_key = "mm"
+                elif unit_value.startswith("centi"):
+                    unit_key = "cm"
+                elif unit_value.startswith("met"):
+                    unit_key = "m"
+                result[key] = float(match.group("value").replace(",", "")) * factors[unit_key]
+                break
+    return result
+
+
 def _validate_plan_against_request(plan: CADAssemblyPlan, prompt: str, baseline: dict[str, Any] | None = None, allow_multiple_components: bool | None = None) -> list[str]:
     text = prompt.lower()
     errors: list[str] = []
     expectations, wall = _extract_request_dimensions(text)
+    named_measurements = _named_linear_measurements(text)
+    if "fuselage_length" in named_measurements:
+        expectations.setdefault("length", named_measurements["fuselage_length"])
+    if "wingspan" in named_measurements:
+        expectations.setdefault("width", named_measurements["wingspan"])
     baseline_dimensions = (baseline or {}).get("overall_dimensions_mm", {})
     for dimension in ("length", "width", "height"):
         if dimension not in expectations and dimension in baseline_dimensions:
@@ -639,9 +900,16 @@ def _derived_request_constraints(prompt: str) -> dict[str, Any]:
     """Expose arithmetic constraints, not geometry, to the planner for cross-checking."""
     text = prompt.lower()
     values, wall = _extract_request_dimensions(text)
+    named_dimensions = _named_linear_measurements(text)
+    # A wingspan is the system's Y envelope and fuselage length is its X
+    # envelope. These are deterministic coordinate mappings, not inferred CAD.
+    if "fuselage_length" in named_dimensions:
+        values.setdefault("length", named_dimensions["fuselage_length"])
+    if "wingspan" in named_dimensions:
+        values.setdefault("width", named_dimensions["wingspan"])
     lid_match = re.search(r"(\d+(?:\.\d+)?)\s*mm\s*lid\s*thickness", text)
     lid_thickness = float(lid_match.group(1)) if lid_match else wall if "lid" in text and "included in the overall height" in text else None
-    result: dict[str, Any] = {"overall_dimensions_mm": values, "wall_thickness_mm": wall, "assumed_lid_thickness_mm": lid_thickness}
+    result: dict[str, Any] = {"overall_dimensions_mm": values, "named_dimensions_mm": named_dimensions, "wall_thickness_mm": wall, "assumed_lid_thickness_mm": lid_thickness}
     if lid_thickness is not None and wall is not None and {"length", "width", "height"} <= set(values):
         body_height = values["height"] - lid_thickness
         result["derived_component_constraints"] = {
@@ -694,9 +962,14 @@ def _generate_stage(provider: OllamaProvider, stage_name: str, request: dict[str
         if isinstance(requirement_schema.get("requirements"), dict): requirement_schema["requirements"]["maxItems"] = 6
         for field in ("assumptions", "missing_information", "required_analyses", "questions"):
             if isinstance(requirement_schema.get(field), dict): requirement_schema[field]["maxItems"] = 8
+    if stage_name == "system_decomposition":
+        node_schema = schema.get("$defs", {}).get("SystemHierarchyNode", {}).get("properties", {})
+        if isinstance(node_schema.get("instance_count"), dict):
+            node_schema["instance_count"] = {"type": "integer", "const": 1}
     for attempt_index in range(3):
         staged_request = {"task": request, "previous_validation_error": stage["correction_errors"][-1] if stage["correction_errors"] else None}
-        raw = __import__("asyncio").run(provider.generate(json.dumps(staged_request, ensure_ascii=False), system=system, max_output_chars=16000, format_schema=schema, max_output_tokens=max_tokens))
+        output_chars = 24000 if stage_name == "system_decomposition" else 16000
+        raw = __import__("asyncio").run(provider.generate(json.dumps(staged_request, ensure_ascii=False), system=system, max_output_chars=output_chars, format_schema=schema, max_output_tokens=max_tokens))
         stage["raw_outputs"].append(raw)
         _persist_draft(record)
         try:
@@ -1004,7 +1277,7 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
         parent = get_draft(draft_id)
         if parent.get("status") != "preview_ready": raise ValueError("The source generated design is not a validated preview.")
         prompt = json.dumps({"current_design_revision": parent.get("revision", 1), "current_design_document": parent.get("document"), "current_validated_plan": parent.get("plan"), "user_requested_change": user_prompt, "instruction": "Modify this same design and preserve every existing constraint not changed by the user."}, ensure_ascii=False)
-    record: dict[str, Any] = {"id": output_id or str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(), "prompt": user_prompt, "attempts": [], "status": "generating", "current_stage": "requirements", "engineering_verification": "not_performed"}
+    record: dict[str, Any] = {"id": output_id or str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(), "prompt": user_prompt, "pipeline": "experimental_staged", "attempts": [], "status": "generating", "current_stage": "requirements", "engineering_verification": "not_performed"}
     if parent is not None:
         record.update(parent_draft_id=parent["id"], base_revision=parent.get("revision", 1), proposal=True)
     start = time.perf_counter()
@@ -1035,7 +1308,7 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
         decomposition = None
         hierarchy_errors: list[str] = []
         for _ in range(3):
-            decomposition = _generate_stage(provider, "system_decomposition", {"user_request": request_text, "requirements": record["requirements"], "existing_hierarchy": parent.get("hierarchy") if parent else None}, DECOMPOSITION_SYSTEM, SystemDecompositionResponse, record, 1000)
+            decomposition = _generate_stage(provider, "system_decomposition", {"user_request": request_text, "requirements": record["requirements"], "existing_hierarchy": parent.get("hierarchy") if parent else None}, DECOMPOSITION_SYSTEM, SystemDecompositionResponse, record, 4000)
             decomposition, hierarchy_normalizations = _normalize_hierarchy(decomposition)
             hierarchy_errors = _validate_hierarchy(decomposition) + _validate_decomposition_against_request(decomposition, request_text)
             if not hierarchy_errors:
@@ -1074,11 +1347,10 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
     plan: CADAssemblyPlan | None = None
     planning_errors: list[str] = []
     planning_outputs: list[str] = []
+    planning_normalizations: list[str] = []
     plan_schema = CADPlanResponse.model_json_schema()
+    _constrain_plan_component_schema(plan_schema, decomposition)
     assembly_schema = plan_schema.get("$defs", {}).get("CADAssemblyPlan", {})
-    component_schema = assembly_schema.get("properties", {}).get("components", {})
-    component_schema["minItems"] = len(component_nodes)
-    component_schema["maxItems"] = len(component_nodes)
     assumed_lid_thickness = derived_constraints.get("assumed_lid_thickness_mm")
     if assumed_lid_thickness is not None:
         lid_node_ids = [node.id for node in component_nodes if re.search(r"\b(lid|cover)\b", f"{node.id} {node.name} {node.responsibility}".lower())]
@@ -1121,7 +1393,7 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
             plan_context = {"mandatory_derived_request_constraints": derived_constraints, "previous_validation_error": planning_errors[-1] if planning_errors else None}
             record["current_stage"] = "component_planning"
             _persist_draft(record)
-            plan_raw = __import__("asyncio").run(provider.generate(json.dumps({"request": plan_prompt, "correction_context": plan_context}, ensure_ascii=False), system=PLAN_SYSTEM, max_output_chars=12000, format_schema=plan_schema, max_output_tokens=1200))
+            plan_raw = __import__("asyncio").run(provider.generate(json.dumps({"request": plan_prompt, "correction_context": plan_context}, ensure_ascii=False), system=PLAN_SYSTEM, max_output_chars=24000, format_schema=plan_schema, max_output_tokens=3000))
             planning_outputs.append(plan_raw)
             raw_plan_response = json.loads(plan_raw)
             if isinstance(raw_plan_response, dict) and isinstance(raw_plan_response.get("plan"), dict):
@@ -1130,9 +1402,12 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
                     if isinstance(planned_component, dict) and planned_component.get("id") in expected_parents:
                         planned_component.setdefault("parent_id", expected_parents[planned_component["id"]])
             response = CADPlanResponse.model_validate(raw_plan_response)
+            proposed_plan = response.plan
+            if proposed_plan is not None:
+                proposed_plan, parent_normalizations = _normalize_plan_hierarchy(proposed_plan, decomposition)
+                planning_normalizations.extend(parent_normalizations)
             if response.status == "needs_clarification":
-                if response.plan is not None:
-                    proposed_plan = response.plan
+                if proposed_plan is not None:
                     request_errors = _validate_plan_against_request(proposed_plan, user_prompt if parent else prompt, parent.get("plan") if parent else None, allow_multiple_components)
                     request_errors.extend(_validate_plan_hierarchy(proposed_plan, decomposition))
                     if not request_errors:
@@ -1145,8 +1420,7 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
                     continue
                 record.update(status="needs_clarification", questions=response.questions, plan_raw=plan_raw)
                 break
-            if response.plan is None: raise ValueError("Ready plan did not contain an assembly plan.")
-            proposed_plan = response.plan
+            if proposed_plan is None: raise ValueError("Ready plan did not contain an assembly plan.")
             request_errors = _validate_plan_against_request(proposed_plan, user_prompt if parent else prompt, parent.get("plan") if parent else None, allow_multiple_components)
             request_errors.extend(_validate_plan_hierarchy(proposed_plan, decomposition))
             if request_errors:
@@ -1156,7 +1430,7 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
             break
         except Exception as exc:
             planning_errors.append(f"Plan schema/validation error: {exc}. Return a complete corrected plan matching the schema.")
-    record["planning"] = {"raw_output": plan_raw, "raw_outputs": planning_outputs, "correction_errors": planning_errors}
+    record["planning"] = {"raw_output": plan_raw, "raw_outputs": planning_outputs, "correction_errors": planning_errors, "normalizations": planning_normalizations}
     if record.get("status") == "needs_clarification":
         record["elapsed_seconds"] = round(time.perf_counter() - start, 3)
         _persist_draft(record)
@@ -1180,13 +1454,114 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
         if plan_errors: raise ValueError("Assembly plan checks failed: " + "; ".join(plan_errors))
         record.update(status="preview_ready", revision=(parent.get("revision", 1) + 1 if parent else 1), approved=False, document=document.model_dump(mode="json"), geometry={"bounds_mm": result["bounds_mm"], "volume_mm3": result["volume_mm3"], "solid_count": result["solid_count"], "overlap_pairs": result["overlap_pairs"]}, elapsed_seconds=round(time.perf_counter()-start, 3))
     except CADOperationGenerationError as exc:
-        record.update(attempts=exc.attempts, status="unresolved_failure", error=str(exc)[:1800], elapsed_seconds=round(time.perf_counter()-start, 3))
+        partial_geometry = None
+        if exc.partial_document is not None:
+            try:
+                partial_result = execute(exc.partial_document)
+                partial_geometry = {"bounds_mm": partial_result["bounds_mm"], "volume_mm3": partial_result["volume_mm3"], "solid_count": partial_result["solid_count"], "overlap_pairs": partial_result["overlap_pairs"]}
+                record["partial_document"] = exc.partial_document.model_dump(mode="json")
+                record["accepted_component_ids"] = [component.id for component in exc.partial_document.components]
+                record["partial_geometry"] = partial_geometry
+            except Exception as partial_exc:
+                record["partial_geometry_error"] = f"{type(partial_exc).__name__}: {partial_exc}"[:1000]
+        record.update(attempts=exc.attempts, failed_component_id=exc.failed_component_id, status="unresolved_failure", error=str(exc)[:1800], elapsed_seconds=round(time.perf_counter()-start, 3))
     except (ModelUnavailable, RuntimeError) as exc:
         record.update(status="inference_failed", error=str(exc)[:1800], elapsed_seconds=round(time.perf_counter()-start, 3))
     except Exception as exc:
         record.update(status="unresolved_failure", error=str(exc)[:1800], elapsed_seconds=round(time.perf_counter()-start, 3))
     record["elapsed_seconds"] = round(time.perf_counter()-start, 3)
     record["current_stage"] = "complete" if record.get("status") == "preview_ready" else record.get("current_stage")
+    _persist_draft(record)
+    return record
+
+
+def _recover_accepted_components(record: dict[str, Any], plan: CADAssemblyPlan) -> CADDocument | None:
+    """Rebuild only independently validated components from persisted raw attempts."""
+    saved_partial = record.get("partial_document")
+    if isinstance(saved_partial, dict):
+        document = CADDocument.model_validate(saved_partial)
+        execute(document)
+        return document
+    planned = {part.id: part for part in plan.components}
+    accepted: dict[str, tuple[list[CADOperation], CADComponent]] = {}
+    for attempt in record.get("attempts", []):
+        component_id = attempt.get("component_id")
+        if attempt.get("validation") != "passed" or component_id not in planned or component_id in accepted:
+            continue
+        raw = attempt.get("raw_output")
+        if not isinstance(raw, str):
+            continue
+        response, _normalization = _normalize_component_operation_response(raw, component_id)
+        part = planned[component_id]
+        tx, ty, tz = part.placement_translation_mm
+        rotation = 90.0 if attempt.get("coordinate_normalization") else 0.0
+        translation = (ty, -tx, tz) if rotation else (tx, ty, tz)
+        component = CADComponent(id=part.id, name=part.name, operation=response.operations[-1].id, translation=translation, rotation_axis=(0, 0, 1), rotation_deg=rotation)
+        accepted[component_id] = (list(response.operations), component)
+    if not accepted:
+        return None
+    operation_list = [operation for component_id in planned if component_id in accepted for operation in accepted[component_id][0]]
+    component_list = [accepted[component_id][1].model_dump(mode="json") for component_id in planned if component_id in accepted]
+    document = CADDocument.model_validate({"name": plan.name, "operations": [operation.model_dump(mode="json") for operation in operation_list], "components": component_list, "model_notes": plan.assumptions})
+    execute(document)
+    return document
+
+
+def retry_failed_component(draft_id: str) -> dict[str, Any]:
+    """Resume a staged assembly while retaining all independently accepted parts."""
+    record = get_draft(draft_id)
+    if record.get("pipeline") not in {None, "experimental_staged"} or record.get("status") not in {"unresolved_failure", "partial_ready"}:
+        raise ValueError("Only an unresolved staged CAD system can resume component generation.")
+    if not isinstance(record.get("plan"), dict):
+        raise ValueError("The system has no validated component plan to resume.")
+    plan = CADAssemblyPlan.model_validate(record["plan"])
+    partial = _recover_accepted_components(record, plan)
+    started = time.perf_counter()
+    if isinstance(record.get("hierarchy"), dict):
+        decomposition = SystemDecompositionResponse.model_validate(record["hierarchy"])
+        completeness_errors = _validate_hierarchy(decomposition) + _validate_decomposition_against_request(decomposition, record.get("prompt", ""))
+        if completeness_errors:
+            record.update(status="unresolved_failure", current_stage="system_completeness", error="Saved system hierarchy is incomplete under current requirement checks: " + " ".join(completeness_errors))
+            if partial is not None:
+                partial_result = execute(partial)
+                record["partial_document"] = partial.model_dump(mode="json")
+                record["accepted_component_ids"] = [component.id for component in partial.components]
+                record["partial_geometry"] = {"bounds_mm": partial_result["bounds_mm"], "volume_mm3": partial_result["volume_mm3"], "solid_count": partial_result["solid_count"], "overlap_pairs": partial_result["overlap_pairs"]}
+            _persist_draft(record)
+            return record
+    record.update(status="generating", current_stage="component_retry", retry_started_at=datetime.now(timezone.utc).isoformat())
+    if partial is not None:
+        record["partial_document"] = partial.model_dump(mode="json")
+        record["accepted_component_ids"] = [component.id for component in partial.components]
+        partial_geometry = execute(partial)
+        record["partial_geometry"] = {"bounds_mm": partial_geometry["bounds_mm"], "volume_mm3": partial_geometry["volume_mm3"], "solid_count": partial_geometry["solid_count"], "overlap_pairs": partial_geometry["overlap_pairs"]}
+    _persist_draft(record)
+    try:
+        document, attempts = _generate_planned_document(_provider(), record["prompt"], plan, existing_document=partial, prior_attempts=record.get("attempts", []))
+        document, normalizations = _normalize_document(document, record["prompt"])
+        _semantic_completeness(record["prompt"], document)
+        result = execute(document)
+        plan_errors = _validate_plan_document(plan, document, result)
+        if plan_errors:
+            raise ValueError("Resumed assembly plan checks failed: " + "; ".join(plan_errors))
+        record.update(status="preview_ready", current_stage="complete", revision=record.get("revision", 1), approved=False,
+                      document=document.model_dump(mode="json"), attempts=attempts,
+                      geometry={"bounds_mm": result["bounds_mm"], "volume_mm3": result["volume_mm3"], "solid_count": result["solid_count"], "overlap_pairs": result["overlap_pairs"]},
+                      resumed_normalizations=normalizations, elapsed_retry_seconds=round(time.perf_counter()-started, 3))
+        record.pop("failed_component_id", None)
+        record.pop("partial_document", None)
+        record.pop("partial_geometry", None)
+    except CADOperationGenerationError as exc:
+        record.update(status="unresolved_failure", current_stage="component_retry", attempts=exc.attempts,
+                      failed_component_id=exc.failed_component_id, error=str(exc)[:1800],
+                      elapsed_retry_seconds=round(time.perf_counter()-started, 3))
+        if exc.partial_document is not None:
+            partial_result = execute(exc.partial_document)
+            record["partial_document"] = exc.partial_document.model_dump(mode="json")
+            record["accepted_component_ids"] = [component.id for component in exc.partial_document.components]
+            record["partial_geometry"] = {"bounds_mm": partial_result["bounds_mm"], "volume_mm3": partial_result["volume_mm3"], "solid_count": partial_result["solid_count"], "overlap_pairs": partial_result["overlap_pairs"]}
+    except Exception as exc:
+        record.update(status="unresolved_failure", current_stage="component_retry", error=f"{type(exc).__name__}: {exc}"[:1800], elapsed_retry_seconds=round(time.perf_counter()-started, 3))
     _persist_draft(record)
     return record
 
@@ -1384,8 +1759,13 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
                 if isinstance(shape, CylinderTool) and hole.face not in {"z_min", "z_max"}:
                     raise ValueError(f"Cylindrical component '{cid}' only supports face-anchored axial holes on z_min or z_max.")
                 start, axis = face_geometry[hole.face]
-                if isinstance(shape, CylinderTool) and ((u - length / 2) ** 2 + (v - width / 2) ** 2) ** 0.5 + hole.diameter_mm / 2 > shape.diameter_mm / 2 + 1e-6:
-                    raise ValueError(f"Axial hole '{hole_index}' lies outside the flat end face of cylindrical component '{cid}': position_uv_mm={hole.position_uv_mm}, required center=[{shape.diameter_mm / 2:g}, {shape.diameter_mm / 2:g}] for a centered axial bore.")
+                if isinstance(shape, CylinderTool):
+                    if hole.diameter_mm >= shape.diameter_mm:
+                        raise ValueError(f"Axial bore diameter must be smaller than cylinder diameter on '{cid}'.")
+                    # Keep axis-centred holes centred when the parent diameter is edited.
+                    axis_center = {"parameter": d.parameter, "scale": 0.5}
+                    start = (axis_center, axis_center, 0.0 if hole.face == "z_min" else height)
+                    axis = (0.0, 0.0, 1.0 if hole.face == "z_min" else -1.0)
                 diameter = param(f"{cid}_face_hole_{hole_index}_diameter", hole.diameter_mm, f"{component.name} face hole {hole_index} diameter")
                 depth = param(f"{cid}_face_hole_{hole_index}_depth", hole.depth_mm, f"{component.name} face hole {hole_index} depth")
                 hole_id = op_id(cid, f"face_hole_{hole_index:03}")
@@ -1428,6 +1808,90 @@ def _compile_tool_plan(plan: CADToolPlan) -> CADDocument:
                                        "diameter": diameter.model_dump(), "depth": depth.model_dump(),
                                        "start": list(start), "axis": list(drill_axis)})
                     final_id = hole_id
+        if component.keyways or component.circumferential_grooves:
+            if not isinstance(shape, CylinderTool):
+                raise ValueError(f"Component '{cid}' uses cylinder-axis features but is not cylindrical.")
+            # Reuse the cylinder diameter parameter for all axis-relative features.
+            # Literal half-diameter coordinates silently moved off-axis after edits.
+            axis_x = {"parameter": d.parameter, "scale": 0.5}
+            axis_y = {"parameter": d.parameter, "scale": 0.5}
+            bore = max((hole.diameter_mm for hole in component.face_holes if hole.face in {"z_min", "z_max"}), default=0.0)
+            for index, keyway in enumerate(component.keyways, 1):
+                axial_start = 0.0 if keyway.through_all else keyway.axial_start_mm
+                axial_length = shape.height_mm if keyway.through_all else (keyway.axial_length_mm or shape.height_mm)
+                depth_value = keyway.depth_mm if keyway.depth_mm is not None else max(0.5, min(3.0, bore / 4 or 1.5))
+                if axial_start + axial_length > shape.height_mm + 1e-6:
+                    raise ValueError(f"Keyway {index} exceeds the cylinder axial length.")
+                if depth_value + bore / 2 >= shape.diameter_mm / 2:
+                    raise ValueError(f"Keyway {index} depth reaches or crosses the outside of the cylinder.")
+                cut_id = op_id(cid, f"keyway_{index:02}")
+                depth_ref = param(f"{cid}_keyway_{index}_depth", depth_value, f"{component.name} keyway depth (assumed when omitted)")
+                width_ref = param(f"{cid}_keyway_{index}_width", keyway.width_mm, f"{component.name} keyway width")
+                center_y = {"parameter": d.parameter, "scale": 0.5, "offset": bore / 2 + depth_value / 2}
+                operations.append({"kind": "box", "id": op_id(cid, f"keyway_tool_{index:02}"),
+                                   "length": width_ref.model_dump(), "width": depth_ref.model_dump(), "height": axial_length,
+                                   "center": [axis_x, center_y, axial_start + axial_length / 2]})
+                operations.append({"kind": "boolean", "id": cut_id, "operation": "subtract", "target": final_id,
+                                   "tool": op_id(cid, f"keyway_tool_{index:02}")})
+                final_id = cut_id
+            groove_group_count = len(component.circumferential_grooves)
+            all_groove_centers: list[tuple[float, float, int]] = []
+            for index, groove in enumerate(component.circumferential_grooves, 1):
+                count_for_assumption = sum(item.count for item in component.circumferential_grooves)
+                width_value = groove.width_mm if groove.width_mm is not None else min(6.0, shape.height_mm * 0.7 / (count_for_assumption + 1))
+                depth_value = groove.depth_mm if groove.depth_mm is not None else width_value / (2 * math.tan(math.radians(groove.included_angle_deg / 2)))
+                if depth_value + bore / 2 >= shape.diameter_mm / 2:
+                    raise ValueError(f"Circumferential groove {index} depth {depth_value:g} mm plus bore radius {bore / 2:g} mm leaves no parent material in radius {shape.diameter_mm / 2:g} mm.")
+                if groove.profile == "v":
+                    expected_opening = 2 * depth_value * math.tan(math.radians(groove.included_angle_deg / 2))
+                    if abs(width_value - expected_opening) > max(0.25, expected_opening * 0.1):
+                        raise ValueError(f"V-groove {index} dimensions conflict: width {width_value:g} mm, depth {depth_value:g} mm and included angle {groove.included_angle_deg:g} deg imply opening {expected_opening:.3f} mm.")
+                radius = shape.diameter_mm / 2
+                radius_ref = {"parameter": d.parameter, "scale": 0.5}
+                outer_radius_ref = {"parameter": d.parameter, "scale": 0.5, "offset": 0.01}
+                inner_radius_ref = {"parameter": d.parameter, "scale": 0.5, "offset": -depth_value}
+                inner = radius - depth_value
+                half = width_value / 2
+                if groove.symmetric:
+                    spacing = groove.spacing_mm or (shape.height_mm / (groove.count + 1))
+                    centers = [shape.height_mm / 2 + (i - (groove.count - 1) / 2) * spacing for i in range(groove.count)]
+                elif groove.count > 1:
+                    # When the request specifies a repeated count but no pitch,
+                    # distribute the features evenly from the actual axial length.
+                    # Do not turn an ordinary omitted dimension into a user error.
+                    spacing = groove.spacing_mm or (shape.height_mm / (groove.count + 1))
+                    center = groove.axial_center_mm if groove.axial_center_mm is not None else shape.height_mm / 2
+                    centers = [center + (i - (groove.count - 1) / 2) * spacing for i in range(groove.count)]
+                else:
+                    if groove.axial_center_mm is None and groove_group_count > 1 and groove.count == 1:
+                        centers = [shape.height_mm * index / (groove_group_count + 1)]
+                    elif groove.axial_center_mm is None and groove.count > 1:
+                        centers = [shape.height_mm * (i + 1) / (groove.count + 1) for i in range(groove.count)]
+                    else:
+                        centers = [groove.axial_center_mm if groove.axial_center_mm is not None else shape.height_mm / 2]
+                if len(centers) > 1 and width_value >= min((centers[i + 1] - centers[i] for i in range(len(centers) - 1)), default=shape.height_mm):
+                    raise ValueError(f"Circumferential groove pattern {index} overlaps itself: width {width_value:g} mm exceeds center spacing.")
+                all_groove_centers.extend((center, width_value, index) for center in centers)
+                for instance, center in enumerate(centers, 1):
+                    if center - half <= 0 or center + half >= shape.height_mm:
+                        raise ValueError(f"Circumferential groove {index} instance {instance} at axial center {center:g} mm lies outside cylinder length {shape.height_mm:g} mm.")
+                    groove_id = op_id(cid, f"groove_{index:02}_{instance:02}")
+                    sketch_id = op_id(cid, f"groove_profile_{index:02}_{instance:02}")
+                    cut_id = op_id(cid, f"groove_cutter_{index:02}_{instance:02}")
+                    profile_points = [[outer_radius_ref, center - half], [inner_radius_ref, center], [outer_radius_ref, center + half]]
+                    operations.append({"kind": "sketch", "id": sketch_id, "plane": "XZ",
+                                       "origin": [axis_x, axis_y, 0.0],
+                                       "profile": {"kind": "polygon", "points": profile_points}})
+                    operations.append({"kind": "revolve", "id": cut_id, "profile": sketch_id,
+                                   # RevolveOp axes are expressed in the sketch workplane frame.
+                                   # XZ workplane local +Y is global +Z; global center offsets
+                                   # are already carried by the sketch origin.
+                                       "axis_start": [0.0, 0.0, 0.0], "axis_end": [0.0, 1.0, 0.0], "angle_deg": 360.0})
+                    operations.append({"kind": "boolean", "id": groove_id, "operation": "subtract", "target": final_id, "tool": cut_id})
+                    final_id = groove_id
+            for left, right in zip(sorted(all_groove_centers), sorted(all_groove_centers)[1:]):
+                if left[0] + left[1] / 2 > right[0] - right[1] / 2:
+                    raise ValueError(f"Circumferential grooves {left[2]} and {right[2]} overlap axially; reduce width or adjust symmetric spacing.")
         components.append({"id": cid, "name": component.name, "operation": final_id, "translation": list(component.translation_mm)})
 
     return CADDocument.model_validate({"name": plan.name, "units": "mm", "parameters": parameters,
@@ -1655,6 +2119,37 @@ def _tool_plan_response_schema(prompt: str) -> dict[str, Any]:
     schema = CADToolPlanResponse.model_json_schema()
     component_count = _explicit_component_count(prompt)
     requirements = _structured_hole_requirements(prompt)
+    lowered_prompt = prompt.lower()
+    groove_fields = schema.get("$defs", {}).get("CircumferentialGrooveTool", {}).get("properties", {})
+    if not re.search(r"\b(?:groove|grooves)\s+(?:width|depth)|\b(?:width|depth)\s+(?:of\s+)?(?:the\s+)?(?:v[- ]?belt\s+)?grooves?\b", lowered_prompt):
+        groove_fields.pop("width_mm", None)
+        groove_fields.pop("depth_mm", None)
+    if "groove angle" not in lowered_prompt and "included angle" not in lowered_prompt:
+        groove_fields.pop("included_angle_deg", None)
+    if "keyway depth" not in lowered_prompt and "depth of the keyway" not in lowered_prompt:
+        keyway_fields = schema.get("$defs", {}).get("KeywayTool", {}).get("properties", {})
+        keyway_fields.pop("depth_mm", None)
+        keyway_fields.pop("axial_length_mm", None)
+    feature_word_counts = {"keyways": ("keyway", "keyways"), "circumferential_grooves": ("groove", "grooves")}
+    for field_name, (singular, plural) in feature_word_counts.items():
+        match = re.search(r"\b(one|single|two|three|four|five|six|\d+)\s+(?:[\w-]+\s+){0,2}" + plural + r"\b", prompt, re.IGNORECASE)
+        if not match and re.search(rf"\b{singular}\b", prompt, re.IGNORECASE):
+            count = 1
+        elif match:
+            raw_count = match.group(1).lower()
+            count = {"one": 1, "single": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}.get(raw_count, int(raw_count) if raw_count.isdigit() else 1)
+        else:
+            continue
+        component_schema = schema.get("$defs", {}).get("CADToolComponent", {})
+        component_schema.get("properties", {}).get(field_name, {})["minItems"] = 1
+        component_schema["required"] = list(dict.fromkeys([*component_schema.get("required", []), field_name]))
+        groove_schema = schema.get("$defs", {}).get("CircumferentialGrooveTool", {}) if field_name == "circumferential_grooves" else schema.get("$defs", {}).get("KeywayTool", {})
+        if field_name == "circumferential_grooves":
+            groove_schema.get("properties", {}).get("count", {})["const"] = count
+    if component_count is not None:
+        component_array = schema.get("$defs", {}).get("CADToolPlan", {}).get("properties", {}).get("components", {})
+        component_array["minItems"] = component_count
+        component_array["maxItems"] = component_count
     if component_count == 1 and requirements:
         count = sum(item["count"] for item in requirements)
         component_schema = schema.get("$defs", {}).get("CADToolComponent")
@@ -1720,9 +2215,7 @@ def create_tool_plan_draft(prompt: str, parent_draft_id: str | None = None, outp
         record["attempts"].append(attempt)
         try:
             envelope = CADToolPlanResponse.model_validate_json(raw)
-            if envelope.status == "needs_clarification":
-                if index:
-                    raise ValueError("Model returned clarification instead of correcting the validated CAD constraints.")
+            if envelope.status == "needs_clarification" and index == 0:
                 record.update(status="needs_clarification", questions=envelope.questions)
                 break
             if envelope.plan is None:

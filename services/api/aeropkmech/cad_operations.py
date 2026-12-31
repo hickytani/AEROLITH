@@ -1,6 +1,9 @@
 """Typed, non-executable CAD intermediate representation and CadQuery executor."""
 from __future__ import annotations
 
+from dataclasses import dataclass
+from heapq import heappop, heappush
+import hashlib
 from typing import Annotated, Any, Literal, Union
 import math
 import re
@@ -193,6 +196,186 @@ class SweepOp(OperationBase):
 CADOperation = Annotated[Union[SketchOp, ExtrudeOp, RevolveOp, BoxOp, CylinderOp, SphereOp, BooleanOp, HoleOp, FilletOp, ChamferOp, LinearPatternOp, CircularPatternOp, TransformOp, LoftOp, SweepOp], Field(discriminator="kind")]
 
 
+@dataclass(frozen=True)
+class OperationDependency:
+    consumer_id: str
+    field: str
+    target_id: str
+    expected_type: str
+
+
+@dataclass(frozen=True)
+class OperationGraphNode:
+    operation_id: str
+    operation_kind: str
+    dependencies: tuple[OperationDependency, ...]
+
+
+@dataclass(frozen=True)
+class OperationDependencyGraph:
+    nodes: tuple[OperationGraphNode, ...]
+    ordered_operations: tuple[CADOperation, ...]
+    normalizations: tuple[str, ...]
+
+
+def _typed_operation_refs(operation: CADOperation) -> list[tuple[str, str, type | None]]:
+    """Return references with the type expected at each CAD operation input."""
+    if isinstance(operation, (ExtrudeOp, RevolveOp)):
+        return [("profile", operation.profile, SketchOp)]
+    if isinstance(operation, BooleanOp):
+        return [("target", operation.target, "solid"), ("tool", operation.tool, "solid")]
+    if isinstance(operation, (HoleOp, FilletOp, ChamferOp)):
+        return [("target", operation.target, "solid")]
+    if isinstance(operation, (LinearPatternOp, CircularPatternOp, TransformOp)):
+        return [("source", operation.source, None)]
+    if isinstance(operation, LoftOp):
+        return [(f"profiles[{index}]", target, SketchOp) for index, target in enumerate(operation.profiles)]
+    if isinstance(operation, SweepOp):
+        return [("profile", operation.profile, SketchOp), ("path", operation.path, SketchOp)]
+    return []
+
+
+def build_operation_dependency_graph(
+    operations: list[CADOperation] | tuple[CADOperation, ...],
+    *,
+    resolve_unique_references: bool = False,
+    stable_ids: bool = False,
+    stable_id_prefix: str | None = None,
+    topological_order: bool = False,
+) -> OperationDependencyGraph:
+    """Build and validate a typed operation DAG.
+
+    Unknown labels may resolve only when a reference has exactly one compatible
+    target in this component. Multiple compatible targets remain ambiguous and
+    are rejected. The caller can request deterministic IDs and a stable
+    topological ordering after references are resolved.
+    """
+    source = list(operations)
+    ids = [operation.id for operation in source]
+    if len(ids) != len(set(ids)):
+        raise ValueError("CAD operation IDs must be unique before dependency resolution.")
+    by_id = {operation.id: operation for operation in source}
+    resolved: list[CADOperation] = []
+    normalizations: list[str] = []
+
+    def compatible(target: CADOperation, expected: type | str | None) -> bool:
+        if expected is None:
+            return True
+        if expected == "solid":
+            return not isinstance(target, SketchOp)
+        return isinstance(target, expected)
+
+    for operation in source:
+        updates: dict[str, Any] = {}
+        refs = _typed_operation_refs(operation)
+        for field_name, reference, expected in refs:
+            target = by_id.get(reference)
+            if target is not None and not compatible(target, expected):
+                expected_name = expected if isinstance(expected, str) else expected.__name__ if expected else "shape-producing operation"
+                raise ValueError(f"CAD operation '{operation.id}' reference {field_name}='{reference}' has incompatible target kind '{target.kind}'; expected {expected_name}.")
+            if target is None and resolve_unique_references:
+                cleaned = re.sub(r"(?:\s*\.\s*profile|\s+profile)$", "", reference, flags=re.IGNORECASE).strip()
+                label_match = next((candidate for candidate in source if candidate.id.casefold() == cleaned.casefold() and compatible(candidate, expected)), None)
+                if label_match is not None:
+                    target = label_match
+                else:
+                    profile_kind_matches = [candidate for candidate in source if isinstance(candidate, SketchOp) and candidate.profile.kind.casefold() == cleaned.casefold()]
+                    if len(profile_kind_matches) == 1:
+                        target = profile_kind_matches[0]
+                    elif len(profile_kind_matches) > 1:
+                        raise ValueError(f"CAD operation '{operation.id}' reference {field_name}='{reference}' is ambiguous: {len(profile_kind_matches)} sketch profiles have the explicitly named profile kind '{cleaned}'. Select a sketch ID explicitly.")
+                    candidates = [candidate for candidate in source if compatible(candidate, expected)]
+                if target is None and not label_match:
+                    candidates = [candidate for candidate in source if compatible(candidate, expected)]
+                    if len(candidates) == 1:
+                        target = candidates[0]
+                    elif len(candidates) > 1:
+                        expected_name = expected if isinstance(expected, str) else expected.__name__ if expected else "compatible operation"
+                        raise ValueError(f"CAD operation '{operation.id}' reference {field_name}='{reference}' is ambiguous: {len(candidates)} compatible {expected_name} targets exist; select one explicitly.")
+                if target is not None:
+                    normalizations.append(f"Resolved {operation.id}.{field_name} reference '{reference}' to the unique compatible operation '{target.id}'.")
+                    if field_name.startswith("profiles["):
+                        index = int(field_name[field_name.find("[") + 1:field_name.find("]")])
+                        values = list(operation.profiles)
+                        values[index] = target.id
+                        updates["profiles"] = values
+                    else:
+                        updates[field_name] = target.id
+                else:
+                    expected_name = expected if isinstance(expected, str) else expected.__name__ if expected else "compatible operation"
+                    raise ValueError(f"CAD operation '{operation.id}' reference {field_name}='{reference}' has no compatible target; expected one {expected_name} operation already present in this component.")
+            elif target is None:
+                raise ValueError(f"CAD operation '{operation.id}' references unknown/forward dependency '{reference}' at {field_name}.")
+        resolved.append(operation.model_copy(update=updates) if updates else operation)
+
+    if stable_ids:
+        counters: dict[str, int] = {}
+        id_map: dict[str, str] = {}
+        for operation in resolved:
+            counters[operation.kind] = counters.get(operation.kind, 0) + 1
+            prefix = ""
+            if stable_id_prefix:
+                raw_prefix = re.sub(r"[^a-z0-9_-]", "_", stable_id_prefix.lower()).strip("_-") or "component"
+                if len(raw_prefix) > 40:
+                    raw_prefix = raw_prefix[:31] + "_" + hashlib.sha256(raw_prefix.encode("utf-8")).hexdigest()[:8]
+                prefix = raw_prefix + "_"
+            id_map[operation.id] = f"{prefix}{operation.kind}_{counters[operation.kind]:03d}"[:64]
+        canonical: list[CADOperation] = []
+        for operation in resolved:
+            updates: dict[str, Any] = {"id": id_map[operation.id]}
+            for field_name, reference, _expected in _typed_operation_refs(operation):
+                if field_name.startswith("profiles["):
+                    index = int(field_name[field_name.find("[") + 1:field_name.find("]")])
+                    values = list(updates.get("profiles", operation.profiles))
+                    values[index] = id_map[reference]
+                    updates["profiles"] = values
+                else:
+                    updates[field_name] = id_map[reference]
+            canonical.append(operation.model_copy(update=updates))
+        resolved = canonical
+
+    position = {operation.id: index for index, operation in enumerate(resolved)}
+    graph_nodes: list[OperationGraphNode] = []
+    indegree = {operation.id: 0 for operation in resolved}
+    outgoing: dict[str, list[str]] = {operation.id: [] for operation in resolved}
+    for operation in resolved:
+        dependencies: list[OperationDependency] = []
+        for field_name, reference, expected in _typed_operation_refs(operation):
+            target = next((candidate for candidate in resolved if candidate.id == reference), None)
+            if target is None:
+                raise ValueError(f"CAD operation '{operation.id}' has unresolved dependency '{reference}' at {field_name}.")
+            if not compatible(target, expected):
+                expected_name = expected if isinstance(expected, str) else expected.__name__ if expected else "shape-producing operation"
+                raise ValueError(f"CAD operation '{operation.id}' dependency '{reference}' has incompatible target kind '{target.kind}'; expected {expected_name}.")
+            if position[target.id] >= position[operation.id] and not topological_order:
+                raise ValueError(f"CAD operation '{operation.id}' references forward dependency '{reference}' at {field_name}.")
+            expected_name = expected if isinstance(expected, str) else expected.__name__ if expected else "operation"
+            dependencies.append(OperationDependency(operation.id, field_name, reference, expected_name))
+            indegree[operation.id] += 1
+            outgoing[reference].append(operation.id)
+        graph_nodes.append(OperationGraphNode(operation.id, operation.kind, tuple(dependencies)))
+
+    ordered = resolved
+    if topological_order:
+        ready: list[tuple[int, str]] = []
+        for operation in resolved:
+            if indegree[operation.id] == 0:
+                heappush(ready, (position[operation.id], operation.id))
+        ordered_ids: list[str] = []
+        while ready:
+            _index, operation_id = heappop(ready)
+            ordered_ids.append(operation_id)
+            for child_id in outgoing[operation_id]:
+                indegree[child_id] -= 1
+                if indegree[child_id] == 0:
+                    heappush(ready, (position[child_id], child_id))
+        if len(ordered_ids) != len(resolved):
+            raise ValueError("CAD operation dependency graph contains a cycle.")
+        ordered_by_id = {operation.id: operation for operation in resolved}
+        ordered = [ordered_by_id[operation_id] for operation_id in ordered_ids]
+    return OperationDependencyGraph(tuple(graph_nodes), tuple(ordered), tuple(normalizations))
+
+
 class CADComponent(StrictModel):
     id: str = Field(pattern=r"^[a-z][a-z0-9_-]{1,63}$")
     name: str = Field(min_length=1, max_length=120)
@@ -222,6 +405,7 @@ class CADDocument(StrictModel):
             missing = set(refs) - operation_ids
             if missing: raise ValueError(f"Operation '{operation.id}' references unknown or forward operation(s): {sorted(missing)}.")
             operation_ids.add(operation.id)
+        build_operation_dependency_graph(self.operations)
         component_ids = [item.id for item in self.components]
         if len(component_ids) != len(set(component_ids)): raise ValueError("Component IDs must be unique.")
         for component in self.components:
@@ -387,9 +571,17 @@ def execute(document: CADDocument | dict[str, Any]) -> dict[str, Any]:
     solids = sum(len(shape.Solids()) for shape in components.values())
     if solids <= 0: raise ValueError("CAD document produced no solid bodies.")
     box = compound.BoundingBox()
+    overlap_pairs: list[dict[str, Any]] = []
+    component_items = list(components.items())
+    for index, (left_id, left_shape) in enumerate(component_items):
+        for right_id, right_shape in component_items[index + 1:]:
+            intersection = left_shape.intersect(right_shape)
+            overlap_volume = intersection.Volume() if not intersection.isNull() else 0.0
+            if overlap_volume > 1e-6:
+                overlap_pairs.append({"component_a": left_id, "component_b": right_id, "volume_mm3": overlap_volume})
     return {"document": doc, "components": components, "assembly": assembly, "solid_count": solids,
             "bounds_mm": {"x": box.xlen, "y": box.ylen, "z": box.zlen},
-            "volume_mm3": sum(shape.Volume() for shape in components.values())}
+            "volume_mm3": sum(shape.Volume() for shape in components.values()), "overlap_pairs": overlap_pairs}
 
 
 class CADExecutionError(RuntimeError):

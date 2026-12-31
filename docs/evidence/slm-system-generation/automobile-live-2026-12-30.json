@@ -1,0 +1,1257 @@
+﻿{
+    "id":  "6fdb6bd9-32a6-402a-bda8-5c414985c97a",
+    "created_at":  "2026-12-30T17:46:23.396189+00:00",
+    "prompt":  "Design a two-seat electric sports automobile with a wheelbase of 2,700 mm, a track width of 1,600 mm, rear electric propulsion and a centrally positioned battery system.",
+    "attempts":  [
+                     {
+                         "component_id":  "body_assembly",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"body_assembly\",\n  \"operations\": [\n    {\n      \"id\": \"create_body_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 250.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_seats_holes\",\n      \"kind\": \"hole\",\n      \"target\": \"create_body_box\",\n      \"diameter\": 100.0,\n      \"depth\": 30.0,\n      \"start\": [0, 0, 250],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_lid_holes\",\n      \"kind\": \"hole\",\n      \"target\": \"create_body_box\",\n      \"diameter\": 80.0,\n      \"depth\": 30.0,\n      \"start\": [1500, 900, 250],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_rear_wheels_holes\",\n      \"kind\": \"hole\",\n      \"target\": \"create_body_box\",\n      \"diameter\": 70.0,\n      \"depth\": 30.0,\n      \"start\": [1500, -900, 250],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_front_wheels_holes\",\n      \"kind\": \"hole\",\n      \"target\": \"create_body_box\",\n      \"diameter\": 70.0,\n      \"depth\": 30.0,\n      \"start\": [1500, -900, 250],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "body_assembly",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_body_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  250.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "cut_seats_holes",
+                                                                            "kind":  "hole",
+                                                                            "target":  "create_body_box",
+                                                                            "diameter":  100.0,
+                                                                            "depth":  30.0,
+                                                                            "start":  [
+                                                                                          0,
+                                                                                          0,
+                                                                                          250
+                                                                                      ],
+                                                                            "axis":  [
+                                                                                         -1,
+                                                                                         0,
+                                                                                         0
+                                                                                     ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "cut_lid_holes",
+                                                                            "kind":  "hole",
+                                                                            "target":  "create_body_box",
+                                                                            "diameter":  80.0,
+                                                                            "depth":  30.0,
+                                                                            "start":  [
+                                                                                          1500,
+                                                                                          900,
+                                                                                          250
+                                                                                      ],
+                                                                            "axis":  [
+                                                                                         -1,
+                                                                                         0,
+                                                                                         0
+                                                                                     ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "cut_rear_wheels_holes",
+                                                                            "kind":  "hole",
+                                                                            "target":  "create_body_box",
+                                                                            "diameter":  70.0,
+                                                                            "depth":  30.0,
+                                                                            "start":  [
+                                                                                          1500,
+                                                                                          -900,
+                                                                                          250
+                                                                                      ],
+                                                                            "axis":  [
+                                                                                         -1,
+                                                                                         0,
+                                                                                         0
+                                                                                     ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "cut_front_wheels_holes",
+                                                                            "kind":  "hole",
+                                                                            "target":  "create_body_box",
+                                                                            "diameter":  70.0,
+                                                                            "depth":  30.0,
+                                                                            "start":  [
+                                                                                          1500,
+                                                                                          -900,
+                                                                                          250
+                                                                                      ],
+                                                                            "axis":  [
+                                                                                         -1,
+                                                                                         0,
+                                                                                         0
+                                                                                     ]
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_body_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "body_assembly",
+                         "index":  1,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"body_assembly\",\n  \"operations\": [\n    {\n      \"id\": \"create_body_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 3000,\n        \"height\": 1800\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_body_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_body_box_profile.profile\",\n      \"distance\": 250,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "body_assembly",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_body_box_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  3000,
+                                                                                            "height":  1800
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "create_body_box_extrude",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "create_body_box_profile",
+                                                                            "distance":  250,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "passed"
+                     },
+                     {
+                         "component_id":  "seats_assembly",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"seats_assembly\",\n  \"operations\": [\n    {\n      \"id\": \"seat_1_component\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"seat_2_component\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle_profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "seats_assembly",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "seat_1_component",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle_profile",
+                                                                            "distance":  30.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "seat_2_component",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle_profile",
+                                                                            "distance":  30.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude seat_1_component.profile=\u0027rectangle_profile\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "seats_assembly",
+                         "index":  1,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"seats_assembly\",\n  \"operations\": [\n    {\n      \"id\": \"seat_1_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 300.0,\n        \"height\": 250.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"seat_1_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"seat_1_sketch.profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "seats_assembly",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "seat_1_sketch",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  300.0,
+                                                                                            "height":  250.0
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "seat_1_extrude",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "seat_1_sketch",
+                                                                            "distance":  30.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "passed"
+                     },
+                     {
+                         "component_id":  "seat_1_component",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"seat_1_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_seat_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "seat_1_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_seat_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  30.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_seat_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "seat_1_component",
+                         "index":  1,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"seat_1_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_seat_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 300,\n        \"height\": 250\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_seat_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_seat_box_profile.profile\",\n      \"distance\": 30,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "seat_1_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_seat_box_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  300,
+                                                                                            "height":  250
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "create_seat_box_extrude",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "create_seat_box_profile",
+                                                                            "distance":  30,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "passed"
+                     },
+                     {
+                         "component_id":  "seat_2_component",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"seat_2_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_seat_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"cut_hole_1\",\n      \"kind\": \"hole\",\n      \"target\": \"create_seat_box\",\n      \"diameter\": 50.0,\n      \"depth\": 20.0,\n      \"start\": [0, 0, 30],\n      \"axis\": [-1, 0, 0]\n    },\n    {\n      \"id\": \"cut_hole_2\",\n      \"kind\": \"hole\",\n      \"target\": \"create_seat_box\",\n      \"diameter\": 50.0,\n      \"depth\": 20.0,\n      \"start\": [150, 0, 30],\n      \"axis\": [-1, 0, 0]\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "seat_2_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_seat_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  30.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "cut_hole_1",
+                                                                            "kind":  "hole",
+                                                                            "target":  "create_seat_box",
+                                                                            "diameter":  50.0,
+                                                                            "depth":  20.0,
+                                                                            "start":  [
+                                                                                          0,
+                                                                                          0,
+                                                                                          30
+                                                                                      ],
+                                                                            "axis":  [
+                                                                                         -1,
+                                                                                         0,
+                                                                                         0
+                                                                                     ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "cut_hole_2",
+                                                                            "kind":  "hole",
+                                                                            "target":  "create_seat_box",
+                                                                            "diameter":  50.0,
+                                                                            "depth":  20.0,
+                                                                            "start":  [
+                                                                                          150,
+                                                                                          0,
+                                                                                          30
+                                                                                      ],
+                                                                            "axis":  [
+                                                                                         -1,
+                                                                                         0,
+                                                                                         0
+                                                                                     ]
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_seat_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "seat_2_component",
+                         "index":  1,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"seat_2_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_seat_box_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 300.0,\n        \"height\": 250.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"create_seat_box_extrude\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_seat_box_profile.profile\",\n      \"distance\": 30.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "seat_2_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_seat_box_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  300.0,
+                                                                                            "height":  250.0
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "create_seat_box_extrude",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "create_seat_box_profile",
+                                                                            "distance":  30.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "passed"
+                     },
+                     {
+                         "component_id":  "wheelbase_component",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wheelbase_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_wheelbase_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wheelbase_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wheelbase_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  10.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "wheelbase_component",
+                         "index":  1,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wheelbase_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_wheelbase_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wheelbase_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wheelbase_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  10.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "wheelbase_component",
+                         "index":  2,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wheelbase_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_wheelbase_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wheelbase_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wheelbase_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  10.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "wheelbase_component",
+                         "index":  3,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wheelbase_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_wheelbase_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wheelbase_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wheelbase_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  10.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "wheelbase_component",
+                         "index":  4,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wheelbase_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_wheelbase_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wheelbase_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wheelbase_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  10.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "wheelbase_component",
+                         "index":  5,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wheelbase_component\",\n  \"operations\": [\n    {\n      \"id\": \"create_wheelbase_box\",\n      \"kind\": \"extrude\",\n      \"profile\": \"ExtrudeProfile:rectangle\",\n      \"distance\": 10.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wheelbase_component",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wheelbase_box",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "ExtrudeProfile:rectangle",
+                                                                            "distance":  10.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     }
+                 ],
+    "status":  "unresolved_failure",
+    "current_stage":  "component_geometry",
+    "engineering_verification":  "not_performed",
+    "stages":  {
+                   "requirements":  {
+                                        "raw_outputs":  [
+                                                            "{\n  \"status\": \"ready\",\n  \"intended_function\": \"design_electric_sports_car\",\n  \"requirements\": [\n    {\n      \"id\": \"seat_count\",\n      \"category\": \"interface\",\n      \"statement\": \"The car should have two seats.\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"wheelbase_mm\",\n      \"category\": \"dimension\",\n      \"statement\": \"The wheelbase of the car is 2,700 mm.\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"track_width_mm\",\n      \"category\": \"dimension\",\n      \"statement\": \"The track width of the car is 1,600 mm.\",\n      \"source\": \"derived\"\n    },\n    {\n      \"id\": \"rear_propulsion_type\",\n      \"category\": \"function\",\n      \"statement\": \"The rear propulsion system should be electric.\",\n      \"source\": \"explicit\"\n    },\n    {\n      \"id\": \"battery_positioning\",\n      \"category\": \"function\",\n      \"statement\": \"The battery system should be centrally positioned.\",\n      \"source\": \"explicit\"\n    }\n  ],\n  \"assumptions\": [\n    \"wall_thickness_mm = 10.0 mm (assumed)\",\n    \"lid_thickness_mm = 20.0 mm (assumed)\"\n  ],\n  \"missing_information\": [],\n  \"required_analyses\": []\n}"
+                                                        ],
+                                        "correction_errors":  [
+
+                                                              ],
+                                        "response":  {
+                                                         "status":  "ready",
+                                                         "intended_function":  "design_electric_sports_car",
+                                                         "requirements":  [
+                                                                              {
+                                                                                  "id":  "seat_count",
+                                                                                  "category":  "interface",
+                                                                                  "statement":  "The car should have two seats.",
+                                                                                  "value":  null,
+                                                                                  "source":  "derived"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "wheelbase_mm",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "The wheelbase of the car is 2,700 mm.",
+                                                                                  "value":  null,
+                                                                                  "source":  "derived"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "track_width_mm",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "The track width of the car is 1,600 mm.",
+                                                                                  "value":  null,
+                                                                                  "source":  "derived"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "rear_propulsion_type",
+                                                                                  "category":  "function",
+                                                                                  "statement":  "The rear propulsion system should be electric.",
+                                                                                  "value":  null,
+                                                                                  "source":  "explicit"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "battery_positioning",
+                                                                                  "category":  "function",
+                                                                                  "statement":  "The battery system should be centrally positioned.",
+                                                                                  "value":  null,
+                                                                                  "source":  "explicit"
+                                                                              }
+                                                                          ],
+                                                         "assumptions":  [
+                                                                             "wall_thickness_mm = 10.0 mm (assumed)",
+                                                                             "lid_thickness_mm = 20.0 mm (assumed)"
+                                                                         ],
+                                                         "missing_information":  [
+
+                                                                                 ],
+                                                         "required_analyses":  [
+
+                                                                               ],
+                                                         "questions":  [
+
+                                                                       ]
+                                                     },
+                                        "selected_attempt":  0
+                                    },
+                   "system_decomposition":  {
+                                                "raw_outputs":  [
+                                                                    "{\n  \"status\": \"ready\",\n  \"root_system_id\": \"car_system\",\n  \"nodes\": [\n    {\n      \"id\": \"car_system\",\n      \"name\": \"Car System\",\n      \"kind\": \"system\",\n      \"responsibility\": \"Overall design and coordination of the electric sports automobile.\",\n      \"required_features\": [],\n      \"depends_on\": []\n    },\n    {\n      \"id\": \"body_subsystem\",\n      \"name\": \"Body Subsystem\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Designing the body structure, including seats, wheelbase, and track width.\",\n      \"required_features\": [\n        \"seat_count = 2\",\n        \"wheelbase_mm = 2700\",\n        \"track_width_mm = 1600\"\n      ],\n      \"depends_on\": [\"car_system\"]\n    },\n    {\n      \"id\": \"seats_assembly\",\n      \"name\": \"Seats Assembly\",\n      \"kind\": \"assembly\",\n      \"responsibility\": \"Assembling the two seats.\",\n      \"required_features\": [],\n      \"depends_on\": [\"body_subsystem\", \"seat_count = 2\"]\n    },\n    {\n      \"id\": \"wheelbase_component\",\n      \"name\": \"Wheelbase Component\",\n      \"kind\": \"component\",\n      \"responsibility\": \"Designing and manufacturing the wheelbase.\",\n      \"required_features\": [],\n      \"depends_on\": [\"body_subsystem\", \"wheelbase_mm = 2700\"]\n    },\n    {\n      \"id\": \"track_width_component\",\n      \"name\": \"Track Width Component\",\n      \"kind\": \"component\",\n      \"responsibility\": \"Designing and manufacturing the track width.\",\n      \"required_features\": [],\n      \"depends_on\": [\"body_subsystem\", \"track_width_mm = 1600\"]\n    },\n    {\n      \"id\": \"rear_propulsion_system\",\n      \"name\": \"Rear Propulsion System\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Designing the rear electric propulsion system.\",\n      \"required_features\": [\"rear_propulsion_type = electric\"],\n      \"depends_on\": [\"car_system\"]\n    },\n    {\n      \"id\": \"battery_subsystem\",\n      \"name\": \"Battery Subsystem\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Designing and positioning the centrally positioned battery system.\",\n      \"required_features\": [\"battery_positioning = central\"],\n      \"depends_on\": [\"car_system\"]\n    },\n    {\n      \"id\": \"battery_component\",\n      \"name\": \"Battery Component\",\n      \"kind\": \"component\",\n      \"responsibility\": \"Designing and manufacturing the battery component.\",\n      \"required_features\": [],\n      \"depends_on\": [\"battery_subsystem\", \"battery_positioning = central\"]\n    }\n  ],\n  \"relationships\": [\n    {\n      \"source_id\": \"body_subsystem\",\n      \"target_id\": \"seats_assembly\",\n      \"kind\": \"packaging\",\n      \"description\": \"Seats are assembled within the body.\"\n    },\n    {\n      \"source_id\": \"body_subsystem\",\n      \"target_id\": \"wheelbase_component\",\n      \"kind\": \"packaging\",\n      \"description\": \"Wheelbase is integrated into the body structure.\"\n    },\n    {\n      \"source_id\": \"body_subsystem\",\n      \"target_id\": \"track_width_component\",\n      \"kind\": \"packaging\",\n      \"description\": \"Track width is incorporated into the body structure.\"\n    },\n    {\n      \"source_id\": \"car_system\",\n      \"target_id\": \"rear_propulsion_system\",\n      \"kind\": \"interface\",\n      \"description\": \"Rear propulsion system interfaces with car system.\"\n    },\n    {\n      \"source_id\": \"car_system\",\n      \"target_id\": \"battery_subsystem\",\n      \"kind\": \"interface\",\n      \"description\": \"Battery subsystem interfaces with car system.\"\n    }\n  ]\n}",
+                                                                    "{\n    \"status\": \"ready\",\n    \"root_system_id\": \"car_system\",\n    \"nodes\": [\n        {\n            \"id\": \"car_system\",\n            \"name\": \"Car System\",\n            \"kind\": \"system\",\n            \"responsibility\": \"Overall design and coordination of the electric sports automobile.\",\n            \"required_features\": [],\n            \"depends_on\": []\n        },\n        {\n            \"id\": \"body_assembly\",\n            \"name\": \"Body Assembly\",\n            \"kind\": \"assembly\",\n            \"responsibility\": \"Assembly of the car body components.\",\n            \"required_features\": [\"seat_count\", \"wheelbase_mm\", \"track_width_mm\"],\n            \"depends_on\": [\n                \"seats_assembly\",\n                \"wheelbase_component\",\n                \"track_width_component\"\n            ]\n        },\n        {\n            \"id\": \"seats_assembly\",\n            \"name\": \"Seats Assembly\",\n            \"kind\": \"assembly\",\n            \"responsibility\": \"Assembly of the car seats.\",\n            \"required_features\": [\"seat_count\"],\n            \"depends_on\": [\n                \"seat_1_component\",\n                \"seat_2_component\"\n            ]\n        },\n        {\n            \"id\": \"seat_1_component\",\n            \"name\": \"Seat 1 Component\",\n            \"kind\": \"component\",\n            \"responsibility\": \"Design and geometry of the first seat.\",\n            \"required_features\": [\"seat_count\"],\n            \"depends_on\": []\n        },\n        {\n            \"id\": \"seat_2_component\",\n            \"name\": \"Seat 2 Component\",\n            \"kind\": \"component\",\n            \"responsibility\": \"Design and geometry of the second seat.\",\n            \"required_features\": [\"seat_count\"],\n            \"depends_on\": []\n        },\n        {\n            \"id\": \"wheelbase_component\",\n            \"name\": \"Wheelbase Component\",\n            \"kind\": \"component\",\n            \"responsibility\": \"Design and geometry of the wheelbase.\",\n            \"required_features\": [\"wheelbase_mm\"],\n            \"depends_on\": []\n        },\n        {\n            \"id\": \"track_width_component\",\n            \"name\": \"Track Width Component\",\n            \"kind\": \"component\",\n            \"responsibility\": \"Design and geometry of the track width.\",\n            \"required_features\": [\"track_width_mm\"],\n            \"depends_on\": []\n        },\n        {\n            \"id\": \"rear_propulsion_system_assembly\",\n            \"name\": \"Rear Propulsion System Assembly\",\n            \"kind\": \"assembly\",\n            \"responsibility\": \"Assembly of the rear propulsion system components.\",\n            \"required_features\": [\"rear_propulsion_type\"],\n            \"depends_on\": [\n                \"electric_motor_component\"\n            ]\n        },\n        {\n            \"id\": \"electric_motor_component\",\n            \"name\": \"Electric Motor Component\",\n            \"kind\": \"component\",\n            \"responsibility\": \"Design and geometry of the electric motor.\",\n            \"required_features\": [\"rear_propulsion_type\"],\n            \"depends_on\": []\n        },\n        {\n            \"id\": \"battery_system_assembly\",\n            \"name\": \"Battery System Assembly\",\n            \"kind\": \"assembly\",\n            \"responsibility\": \"Assembly of the battery system components.\",\n            \"required_features\": [\"battery_positioning\"],\n            \"depends_on\": [\n                \"central_battery_component\"\n            ]\n        },\n        {\n            \"id\": \"central_battery_component\",\n            \"name\": \"Central Battery Component\",\n            \"kind\": \"component\",\n            \"responsibility\": \"Design and geometry of the central battery.\",\n            \"required_features\": [\"battery_positioning\"],\n            \"depends_on\": []\n        }\n    ],\n    \"relationships\": [\n        {\n            \"source_id\": \"body_assembly\",\n            \"target_id\": \"seats_assembly\",\n            \"kind\": \"packaging\",\n            \"description\": \"Seats are integrated into the body assembly.\"\n        },\n        {\n            \"source_id\": \"body_assembly\",\n            \"target_id\": \"wheelbase_component\",\n            \"kind\": \"packaging\",\n            \"description\": \"Wheelbase is part of the body assembly.\"\n        },\n        {\n            \"source_id\": \"body_assembly\",\n            \"target_id\": \"track_width_component\",\n            \"kind\": \"packaging\",\n            \"description\": \"Track width is part of the body assembly.\"\n        },\n        {\n            \"source_id\": \"rear_propulsion_system_assembly\",\n            \"target_id\": \"electric_motor_component\",\n            \"kind\": \"packaging\",\n            \"description\": \"Electric motor is integrated into the rear propulsion system assembly.\"\n        },\n        {\n            \"source_id\": \"battery_system_assembly\",\n            \"target_id\": \"central_battery_component\",\n            \"kind\": \"packaging\",\n            \"description\": \"Central battery is part of the battery system assembly.\"\n        }\n    ]\n}"
+                                                                ],
+                                                "correction_errors":  [
+                                                                          "Hierarchy must satisfy these deterministic checks: Hierarchy node seats_assembly has missing dependencies [\u0027seat_count = 2\u0027]. Hierarchy node wheelbase_component has missing dependencies [\u0027wheelbase_mm = 2700\u0027]. Hierarchy node track_width_component has missing dependencies [\u0027track_width_mm = 1600\u0027]. Hierarchy node battery_component has missing dependencies [\u0027battery_positioning = central\u0027]."
+                                                                      ],
+                                                "response":  {
+                                                                 "status":  "ready",
+                                                                 "root_system_id":  "car_system",
+                                                                 "nodes":  [
+                                                                               {
+                                                                                   "id":  "car_system",
+                                                                                   "name":  "Car System",
+                                                                                   "kind":  "system",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Overall design and coordination of the electric sports automobile.",
+                                                                                   "required_features":  [
+
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "body_assembly",
+                                                                                   "name":  "Body Assembly",
+                                                                                   "kind":  "assembly",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Assembly of the car body components.",
+                                                                                   "required_features":  [
+                                                                                                             "seat_count",
+                                                                                                             "wheelbase_mm",
+                                                                                                             "track_width_mm"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "seats_assembly",
+                                                                                                      "wheelbase_component",
+                                                                                                      "track_width_component"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "seats_assembly",
+                                                                                   "name":  "Seats Assembly",
+                                                                                   "kind":  "assembly",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Assembly of the car seats.",
+                                                                                   "required_features":  [
+                                                                                                             "seat_count"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "seat_1_component",
+                                                                                                      "seat_2_component"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "seat_1_component",
+                                                                                   "name":  "Seat 1 Component",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and geometry of the first seat.",
+                                                                                   "required_features":  [
+                                                                                                             "seat_count"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "seat_2_component",
+                                                                                   "name":  "Seat 2 Component",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and geometry of the second seat.",
+                                                                                   "required_features":  [
+                                                                                                             "seat_count"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "wheelbase_component",
+                                                                                   "name":  "Wheelbase Component",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and geometry of the wheelbase.",
+                                                                                   "required_features":  [
+                                                                                                             "wheelbase_mm"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "track_width_component",
+                                                                                   "name":  "Track Width Component",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and geometry of the track width.",
+                                                                                   "required_features":  [
+                                                                                                             "track_width_mm"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "rear_propulsion_system_assembly",
+                                                                                   "name":  "Rear Propulsion System Assembly",
+                                                                                   "kind":  "assembly",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Assembly of the rear propulsion system components.",
+                                                                                   "required_features":  [
+                                                                                                             "rear_propulsion_type"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "electric_motor_component"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "electric_motor_component",
+                                                                                   "name":  "Electric Motor Component",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and geometry of the electric motor.",
+                                                                                   "required_features":  [
+                                                                                                             "rear_propulsion_type"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "battery_system_assembly",
+                                                                                   "name":  "Battery System Assembly",
+                                                                                   "kind":  "assembly",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Assembly of the battery system components.",
+                                                                                   "required_features":  [
+                                                                                                             "battery_positioning"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "central_battery_component"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "central_battery_component",
+                                                                                   "name":  "Central Battery Component",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and geometry of the central battery.",
+                                                                                   "required_features":  [
+                                                                                                             "battery_positioning"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               }
+                                                                           ],
+                                                                 "relationships":  [
+                                                                                       {
+                                                                                           "source_id":  "body_assembly",
+                                                                                           "target_id":  "seats_assembly",
+                                                                                           "kind":  "packaging",
+                                                                                           "description":  "Seats are integrated into the body assembly."
+                                                                                       },
+                                                                                       {
+                                                                                           "source_id":  "body_assembly",
+                                                                                           "target_id":  "wheelbase_component",
+                                                                                           "kind":  "packaging",
+                                                                                           "description":  "Wheelbase is part of the body assembly."
+                                                                                       },
+                                                                                       {
+                                                                                           "source_id":  "body_assembly",
+                                                                                           "target_id":  "track_width_component",
+                                                                                           "kind":  "packaging",
+                                                                                           "description":  "Track width is part of the body assembly."
+                                                                                       },
+                                                                                       {
+                                                                                           "source_id":  "rear_propulsion_system_assembly",
+                                                                                           "target_id":  "electric_motor_component",
+                                                                                           "kind":  "packaging",
+                                                                                           "description":  "Electric motor is integrated into the rear propulsion system assembly."
+                                                                                       },
+                                                                                       {
+                                                                                           "source_id":  "battery_system_assembly",
+                                                                                           "target_id":  "central_battery_component",
+                                                                                           "kind":  "packaging",
+                                                                                           "description":  "Central battery is part of the battery system assembly."
+                                                                                       }
+                                                                                   ],
+                                                                 "questions":  [
+
+                                                                               ]
+                                                             },
+                                                "selected_attempt":  0
+                                            }
+               },
+    "requirements":  {
+                         "status":  "ready",
+                         "intended_function":  "design_electric_sports_car",
+                         "requirements":  [
+                                              {
+                                                  "id":  "seat_count",
+                                                  "category":  "interface",
+                                                  "statement":  "The car should have two seats.",
+                                                  "value":  null,
+                                                  "source":  "derived"
+                                              },
+                                              {
+                                                  "id":  "wheelbase_mm",
+                                                  "category":  "dimension",
+                                                  "statement":  "The wheelbase of the car is 2,700 mm.",
+                                                  "value":  null,
+                                                  "source":  "derived"
+                                              },
+                                              {
+                                                  "id":  "track_width_mm",
+                                                  "category":  "dimension",
+                                                  "statement":  "The track width of the car is 1,600 mm.",
+                                                  "value":  null,
+                                                  "source":  "derived"
+                                              },
+                                              {
+                                                  "id":  "rear_propulsion_type",
+                                                  "category":  "function",
+                                                  "statement":  "The rear propulsion system should be electric.",
+                                                  "value":  null,
+                                                  "source":  "explicit"
+                                              },
+                                              {
+                                                  "id":  "battery_positioning",
+                                                  "category":  "function",
+                                                  "statement":  "The battery system should be centrally positioned.",
+                                                  "value":  null,
+                                                  "source":  "explicit"
+                                              }
+                                          ],
+                         "assumptions":  [
+                                             "wall_thickness_mm = 10.0 mm (assumed)",
+                                             "lid_thickness_mm = 20.0 mm (assumed)"
+                                         ],
+                         "missing_information":  [
+
+                                                 ],
+                         "required_analyses":  [
+
+                                               ],
+                         "questions":  [
+
+                                       ]
+                     },
+    "hierarchy":  {
+                      "status":  "ready",
+                      "root_system_id":  "car_system",
+                      "nodes":  [
+                                    {
+                                        "id":  "car_system",
+                                        "name":  "Car System",
+                                        "kind":  "system",
+                                        "parent_id":  null,
+                                        "responsibility":  "Overall design and coordination of the electric sports automobile.",
+                                        "required_features":  [
+
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "body_assembly",
+                                        "name":  "Body Assembly",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Assembly of the car body components.",
+                                        "required_features":  [
+                                                                  "seat_count",
+                                                                  "wheelbase_mm",
+                                                                  "track_width_mm"
+                                                              ],
+                                        "depends_on":  [
+                                                           "seats_assembly",
+                                                           "wheelbase_component",
+                                                           "track_width_component"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "seats_assembly",
+                                        "name":  "Seats Assembly",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Assembly of the car seats.",
+                                        "required_features":  [
+                                                                  "seat_count"
+                                                              ],
+                                        "depends_on":  [
+                                                           "seat_1_component",
+                                                           "seat_2_component"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "seat_1_component",
+                                        "name":  "Seat 1 Component",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Design and geometry of the first seat.",
+                                        "required_features":  [
+                                                                  "seat_count"
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "seat_2_component",
+                                        "name":  "Seat 2 Component",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Design and geometry of the second seat.",
+                                        "required_features":  [
+                                                                  "seat_count"
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "wheelbase_component",
+                                        "name":  "Wheelbase Component",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Design and geometry of the wheelbase.",
+                                        "required_features":  [
+                                                                  "wheelbase_mm"
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "track_width_component",
+                                        "name":  "Track Width Component",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Design and geometry of the track width.",
+                                        "required_features":  [
+                                                                  "track_width_mm"
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "rear_propulsion_system_assembly",
+                                        "name":  "Rear Propulsion System Assembly",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Assembly of the rear propulsion system components.",
+                                        "required_features":  [
+                                                                  "rear_propulsion_type"
+                                                              ],
+                                        "depends_on":  [
+                                                           "electric_motor_component"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "electric_motor_component",
+                                        "name":  "Electric Motor Component",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Design and geometry of the electric motor.",
+                                        "required_features":  [
+                                                                  "rear_propulsion_type"
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "battery_system_assembly",
+                                        "name":  "Battery System Assembly",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Assembly of the battery system components.",
+                                        "required_features":  [
+                                                                  "battery_positioning"
+                                                              ],
+                                        "depends_on":  [
+                                                           "central_battery_component"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "central_battery_component",
+                                        "name":  "Central Battery Component",
+                                        "kind":  "component",
+                                        "parent_id":  "car_system",
+                                        "responsibility":  "Design and geometry of the central battery.",
+                                        "required_features":  [
+                                                                  "battery_positioning"
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    }
+                                ],
+                      "relationships":  [
+                                            {
+                                                "source_id":  "body_assembly",
+                                                "target_id":  "seats_assembly",
+                                                "kind":  "packaging",
+                                                "description":  "Seats are integrated into the body assembly."
+                                            },
+                                            {
+                                                "source_id":  "body_assembly",
+                                                "target_id":  "wheelbase_component",
+                                                "kind":  "packaging",
+                                                "description":  "Wheelbase is part of the body assembly."
+                                            },
+                                            {
+                                                "source_id":  "body_assembly",
+                                                "target_id":  "track_width_component",
+                                                "kind":  "packaging",
+                                                "description":  "Track width is part of the body assembly."
+                                            },
+                                            {
+                                                "source_id":  "rear_propulsion_system_assembly",
+                                                "target_id":  "electric_motor_component",
+                                                "kind":  "packaging",
+                                                "description":  "Electric motor is integrated into the rear propulsion system assembly."
+                                            },
+                                            {
+                                                "source_id":  "battery_system_assembly",
+                                                "target_id":  "central_battery_component",
+                                                "kind":  "packaging",
+                                                "description":  "Central battery is part of the battery system assembly."
+                                            }
+                                        ],
+                      "questions":  [
+
+                                    ]
+                  },
+    "hierarchy_normalizations":  [
+                                     "Attached unparented node body_assembly beneath root car_system.",
+                                     "Promoted childless physical hierarchy leaf body_assembly from assembly to component for geometry generation.",
+                                     "Attached unparented node seats_assembly beneath root car_system.",
+                                     "Promoted childless physical hierarchy leaf seats_assembly from assembly to component for geometry generation.",
+                                     "Attached unparented node seat_1_component beneath root car_system.",
+                                     "Attached unparented node seat_2_component beneath root car_system.",
+                                     "Attached unparented node wheelbase_component beneath root car_system.",
+                                     "Attached unparented node track_width_component beneath root car_system.",
+                                     "Attached unparented node rear_propulsion_system_assembly beneath root car_system.",
+                                     "Promoted childless physical hierarchy leaf rear_propulsion_system_assembly from assembly to component for geometry generation.",
+                                     "Attached unparented node electric_motor_component beneath root car_system.",
+                                     "Attached unparented node battery_system_assembly beneath root car_system.",
+                                     "Promoted childless physical hierarchy leaf battery_system_assembly from assembly to component for geometry generation.",
+                                     "Attached unparented node central_battery_component beneath root car_system."
+                                 ],
+    "planning":  {
+                     "raw_output":  "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Electric Sports Car Design Plan\",\n    \"coordinate_convention\": \"local_component_center_then_one_assembly_translation\",\n    \"overall_dimensions_mm\": {\"X\": 3000, \"Y\": 1800, \"Z\": 250},\n    \"components\": [\n      {\n        \"id\": \"body_assembly\",\n        \"name\": \"Body Assembly\",\n        \"role\": \"car_body\",\n        \"outer_dimensions_mm\": {\"X\": 3000, \"Y\": 1800, \"Z\": 250},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": 10.0,\n        \"features\": [\n          \"seats_assembly\",\n          \"wheelbase_component\",\n          \"track_width_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"seats_assembly\",\n        \"name\": \"Seats Assembly\",\n        \"role\": \"car_seats\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 450, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"seat_1_component\",\n          \"seat_2_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"seat_1_component\",\n        \"name\": \"Seat 1 Component\",\n        \"role\": \"car_seat\",\n        \"outer_dimensions_mm\": {\"X\": 300, \"Y\": 250, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"seat_2_component\",\n        \"name\": \"Seat 2 Component\",\n        \"role\": \"car_seat\",\n        \"outer_dimensions_mm\": {\"X\": 300, \"Y\": 250, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [1200, -900, 0]\n      },\n      {\n        \"id\": \"wheelbase_component\",\n        \"name\": \"Wheelbase Component\",\n        \"role\": \"car_wheelbase\",\n        \"outer_dimensions_mm\": {\"X\": 3000, \"Y\": 50, \"Z\": 10},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"track_width_component\",\n        \"name\": \"Track Width Component\",\n        \"role\": \"car_track_width\",\n        \"outer_dimensions_mm\": {\"X\": 1600, \"Y\": 50, \"Z\": 10},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"rear_propulsion_system_assembly\",\n        \"name\": \"Rear Propulsion System Assembly\",\n        \"role\": \"car_rear_propulsion\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"electric_motor_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"electric_motor_component\",\n        \"name\": \"Electric Motor Component\",\n        \"role\": \"car_electric_motor\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"battery_system_assembly\",\n        \"name\": \"Battery System Assembly\",\n        \"role\": \"car_battery_system\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"central_battery_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"central_battery_component\",\n        \"name\": \"Central Battery Component\",\n        \"role\": \"car_battery\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      }\n    ]\n  }\n}",
+                     "raw_outputs":  [
+                                         "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Electric Sports Car Design Plan\",\n    \"coordinate_convention\": \"local_component_center_then_one_assembly_translation\",\n    \"overall_dimensions_mm\": {\"X\": 3000, \"Y\": 1800, \"Z\": 250},\n    \"components\": [\n      {\n        \"id\": \"body_assembly\",\n        \"name\": \"Body Assembly\",\n        \"role\": \"car_body\",\n        \"outer_dimensions_mm\": {\"X\": 3000, \"Y\": 1800, \"Z\": 250},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": 10.0,\n        \"features\": [\n          \"seats_assembly\",\n          \"wheelbase_component\",\n          \"track_width_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"seats_assembly\",\n        \"name\": \"Seats Assembly\",\n        \"role\": \"car_seats\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 450, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"seat_1_component\",\n          \"seat_2_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"seat_1_component\",\n        \"name\": \"Seat 1 Component\",\n        \"role\": \"car_seat\",\n        \"outer_dimensions_mm\": {\"X\": 300, \"Y\": 250, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"seat_2_component\",\n        \"name\": \"Seat 2 Component\",\n        \"role\": \"car_seat\",\n        \"outer_dimensions_mm\": {\"X\": 300, \"Y\": 250, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [1200, -900, 0]\n      },\n      {\n        \"id\": \"wheelbase_component\",\n        \"name\": \"Wheelbase Component\",\n        \"role\": \"car_wheelbase\",\n        \"outer_dimensions_mm\": {\"X\": 3000, \"Y\": 50, \"Z\": 10},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"track_width_component\",\n        \"name\": \"Track Width Component\",\n        \"role\": \"car_track_width\",\n        \"outer_dimensions_mm\": {\"X\": 1600, \"Y\": 50, \"Z\": 10},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"rear_propulsion_system_assembly\",\n        \"name\": \"Rear Propulsion System Assembly\",\n        \"role\": \"car_rear_propulsion\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"electric_motor_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"electric_motor_component\",\n        \"name\": \"Electric Motor Component\",\n        \"role\": \"car_electric_motor\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"battery_system_assembly\",\n        \"name\": \"Battery System Assembly\",\n        \"role\": \"car_battery_system\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"central_battery_component\"\n        ],\n        \"placement_translation_mm\": [0, -900, 0]\n      },\n      {\n        \"id\": \"central_battery_component\",\n        \"name\": \"Central Battery Component\",\n        \"role\": \"car_battery\",\n        \"outer_dimensions_mm\": {\"X\": 1200, \"Y\": 50, \"Z\": 30},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [],\n        \"placement_translation_mm\": [0, -900, 0]\n      }\n    ]\n  }\n}"
+                                     ],
+                     "correction_errors":  [
+
+                                           ],
+                     "normalizations":  [
+
+                                        ]
+                 },
+    "plan":  {
+                 "name":  "Electric Sports Car Design Plan",
+                 "coordinate_convention":  "local_component_center_then_one_assembly_translation",
+                 "overall_dimensions_mm":  {
+                                               "X":  3000.0,
+                                               "Y":  1800.0,
+                                               "Z":  250.0
+                                           },
+                 "components":  [
+                                    {
+                                        "id":  "body_assembly",
+                                        "name":  "Body Assembly",
+                                        "role":  "car_body",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  3000.0,
+                                                                    "Y":  1800.0,
+                                                                    "Z":  250.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  10.0,
+                                        "features":  [
+                                                         "seats_assembly",
+                                                         "wheelbase_component",
+                                                         "track_width_component"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "seats_assembly",
+                                        "name":  "Seats Assembly",
+                                        "role":  "car_seats",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  1200.0,
+                                                                    "Y":  450.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "seat_1_component",
+                                                         "seat_2_component"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "seat_1_component",
+                                        "name":  "Seat 1 Component",
+                                        "role":  "car_seat",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  300.0,
+                                                                    "Y":  250.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "seat_2_component",
+                                        "name":  "Seat 2 Component",
+                                        "role":  "car_seat",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  300.0,
+                                                                    "Y":  250.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         1200.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "wheelbase_component",
+                                        "name":  "Wheelbase Component",
+                                        "role":  "car_wheelbase",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  3000.0,
+                                                                    "Y":  50.0,
+                                                                    "Z":  10.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "track_width_component",
+                                        "name":  "Track Width Component",
+                                        "role":  "car_track_width",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  1600.0,
+                                                                    "Y":  50.0,
+                                                                    "Z":  10.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "rear_propulsion_system_assembly",
+                                        "name":  "Rear Propulsion System Assembly",
+                                        "role":  "car_rear_propulsion",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  1200.0,
+                                                                    "Y":  50.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "electric_motor_component"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "electric_motor_component",
+                                        "name":  "Electric Motor Component",
+                                        "role":  "car_electric_motor",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  1200.0,
+                                                                    "Y":  50.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "battery_system_assembly",
+                                        "name":  "Battery System Assembly",
+                                        "role":  "car_battery_system",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  1200.0,
+                                                                    "Y":  50.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "central_battery_component"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "central_battery_component",
+                                        "name":  "Central Battery Component",
+                                        "role":  "car_battery",
+                                        "parent_id":  "car_system",
+                                        "outer_dimensions_mm":  {
+                                                                    "X":  1200.0,
+                                                                    "Y":  50.0,
+                                                                    "Z":  30.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         -900.0,
+                                                                         0.0
+                                                                     ]
+                                    }
+                                ],
+                 "assumptions":  [
+
+                                 ]
+             },
+    "error":  "Component wheelbase_component failed after 6 SLM operation attempts: Extrude create_wheelbase_box.profile=\u0027ExtrudeProfile:rectangle\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes.",
+    "elapsed_seconds":  120.493
+}

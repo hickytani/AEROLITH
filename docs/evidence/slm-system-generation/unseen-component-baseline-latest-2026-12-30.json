@@ -1,0 +1,1120 @@
+{
+  "started_at": "2026-12-30T16:52:24.420809+00:00",
+  "model": "qwen2.5-coder:3b",
+  "runtime": "Ollama local; constrained typed tool-plan Studio path",
+  "cohort_filter": "additional_unseen_5",
+  "cases_completed": 5,
+  "original_cases": 15,
+  "additional_unseen_cases": 5,
+  "cases": [
+    {
+      "case": "cable_gland_plate_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make one cable-gland mounting plate, 90 mm long, 55 mm wide and 8 mm thick, with a centered 22 mm through opening and four 6 mm mounting holes, one near each corner.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          8,
+          55,
+          90
+        ],
+        "components": 1,
+        "minimum_holes": 5,
+        "hole_diameter_counts": {
+          "6": 4,
+          "22": 1
+        }
+      },
+      "draft_id": "19c3470b-fbb3-492c-b236-3b358608c891",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 97.36,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"cable_gland_mounting_plate\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"cable_gland_mounting_plate\",\n        \"name\": \"cable_gland_mounting_plate\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 90.0,\n          \"width_mm\": 55.0,\n          \"height_mm\": 8.0,\n          \"wall_thickness_mm\": 4.0\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 2.0,\n            \"count_x\": 1,\n            \"count_y\": 4,\n            \"edge_margin_mm\": 2.0\n          },\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 22.0,\n            \"depth_mm\": 2.0,\n            \"count_x\": 1,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 2.0\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"cable_gland_mounting_plate\",\n      \"lid\"\n    ]\n  }\n}",
+          "validation": "failed",
+          "error": "1 validation error for CADToolPlanResponse\nplan.components.0.hole_patterns.1\n  Value error, A rectangular hole grid must contain at least two holes. [type=value_error, input_value={'pattern': 'rectangular_..., 'edge_margin_mm': 2.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"plan\": {\n    \"name\": \"cable_gland_mounting_plate\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"mounting_plate\",\n        \"name\": \"Mounting Plate\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 90.0,\n          \"width_mm\": 55.0,\n          \"height_mm\": 8.0,\n          \"wall_thickness_mm\": 4.0\n        },\n        \"hole_patterns\": [\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 6.0,\n            \"depth_mm\": 2.0,\n            \"count_x\": 1,\n            \"count_y\": 4,\n            \"edge_margin_mm\": 2.0\n          },\n          {\n            \"pattern\": \"rectangular_grid\",\n            \"face\": \"z_min\",\n            \"diameter_mm\": 22.0,\n            \"depth_mm\": 2.0,\n            \"count_x\": 1,\n            \"count_y\": 1,\n            \"edge_margin_mm\": 2.0\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"All dimensions are measured from the local minimum of the component.\"\n    ]\n  }\n}",
+          "validation": "failed",
+          "error": "1 validation error for CADToolPlanResponse\nplan.components.0.hole_patterns.1\n  Value error, A rectangular hole grid must contain at least two holes. [type=value_error, input_value={'pattern': 'rectangular_..., 'edge_margin_mm': 2.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+        }
+      ],
+      "error": "1 validation error for CADToolPlanResponse\nplan.components.0.hole_patterns.1\n  Value error, A rectangular hole grid must contain at least two holes. [type=value_error, input_value={'pattern': 'rectangular_..., 'edge_margin_mm': 2.0}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 97.366
+    },
+    {
+      "case": "spacer_sleeve_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create one hollow cylindrical spacer sleeve, 48 mm long, 36 mm outside diameter and 24 mm inside diameter, with both ends open.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          36,
+          36,
+          48
+        ],
+        "components": 1,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "fb8c3218-433b-4d9a-9c29-2d5d927fb808",
+      "status": "preview_ready",
+      "elapsed_seconds": 26.045,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"cylindrical_spacer_sleeve\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"cylinder_spacer_sleeve\",\n        \"name\": \"cylinder_spacer_sleeve\",\n        \"shape\": {\n          \"kind\": \"cylinder\",\n          \"diameter_mm\": 36,\n          \"height_mm\": 48\n        },\n        \"holes\": [],\n        \"face_holes\": [],\n        \"keyways\": [\n          {\n            \"width_mm\": 24,\n            \"reference\": \"cylinder_bore_axis\"\n          }\n        ],\n        \"circumferential_grooves\": []\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "cylindrical_spacer_sleeve",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "cylinder_spacer_sleeve",
+                "name": "cylinder_spacer_sleeve",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 36.0,
+                  "height_mm": 48.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [
+                  {
+                    "width_mm": 24.0,
+                    "depth_mm": null,
+                    "axial_start_mm": 0.0,
+                    "axial_length_mm": null,
+                    "through_all": true,
+                    "reference": "cylinder_bore_axis"
+                  }
+                ],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "cylindrical_spacer_sleeve",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "cylinder_spacer_sleeve_diameter",
+            "value": 36.0,
+            "unit": "mm",
+            "description": "cylinder_spacer_sleeve diameter"
+          },
+          {
+            "name": "cylinder_spacer_sleeve_height",
+            "value": 48.0,
+            "unit": "mm",
+            "description": "cylinder_spacer_sleeve height"
+          },
+          {
+            "name": "cylinder_spacer_sleeve_keyway_1_depth",
+            "value": 1.5,
+            "unit": "mm",
+            "description": "cylinder_spacer_sleeve keyway depth (assumed when omitted)"
+          },
+          {
+            "name": "cylinder_spacer_sleeve_keyway_1_width",
+            "value": 24.0,
+            "unit": "mm",
+            "description": "cylinder_spacer_sleeve keyway width"
+          }
+        ],
+        "operations": [
+          {
+            "id": "cylinder_spacer_sleeve_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "cylinder_spacer_sleeve_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "cylinder_spacer_sleeve_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "cylinder_spacer_sleeve_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "cylinder_spacer_sleeve_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "cylinder_spacer_sleeve_keyway_tool_01",
+            "kind": "box",
+            "length": {
+              "parameter": "cylinder_spacer_sleeve_keyway_1_width",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "width": {
+              "parameter": "cylinder_spacer_sleeve_keyway_1_depth",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "height": 48.0,
+            "center": [
+              {
+                "parameter": "cylinder_spacer_sleeve_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "cylinder_spacer_sleeve_diameter",
+                "scale": 0.5,
+                "offset": 0.75
+              },
+              24.0
+            ]
+          },
+          {
+            "id": "cylinder_spacer_sleeve_keyway_01",
+            "kind": "boolean",
+            "operation": "subtract",
+            "target": "cylinder_spacer_sleeve_solid",
+            "tool": "cylinder_spacer_sleeve_keyway_tool_01"
+          }
+        ],
+        "components": [
+          {
+            "id": "cylinder_spacer_sleeve",
+            "name": "cylinder_spacer_sleeve",
+            "operation": "cylinder_spacer_sleeve_keyway_01",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": []
+      },
+      "tool_plan": {
+        "name": "cylindrical_spacer_sleeve",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "cylinder_spacer_sleeve",
+            "name": "cylinder_spacer_sleeve",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 36.0,
+              "height_mm": 48.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "keyways": [
+              {
+                "width_mm": 24.0,
+                "depth_mm": null,
+                "axial_start_mm": 0.0,
+                "axial_length_mm": null,
+                "through_all": true,
+                "reference": "cylinder_bore_axis"
+              }
+            ],
+            "circumferential_grooves": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": []
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 36.0,
+          "y": 36.0,
+          "z": 48.0
+        },
+        "volume_mm3": 47130.048948628464,
+        "solid_count": 1,
+        "overlap_pairs": []
+      },
+      "exports": {
+        "step_bytes": 19060,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 19060,
+          "geometry_count": 1,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 1,
+          "dimensions_mm": [
+            36.0,
+            36.0,
+            48.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "cylinder",
+          "box",
+          "boolean"
+        ],
+        "operation_count": 3,
+        "components": 1,
+        "editable_parameters": 4,
+        "volume_mm3": 47130.048948628464,
+        "bounds_mm": {
+          "x": 36.0,
+          "y": 36.0,
+          "z": 48.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              36.0,
+              36.0,
+              48.0
+            ],
+            "observed_sorted_mm": [
+              36.0,
+              36.0,
+              48.0
+            ],
+            "passed": true
+          },
+          "component_count": {
+            "expected": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "hollow_component_count": {
+            "minimum": 1,
+            "observed": 1,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 1,
+            "overlap_pairs": [],
+            "passed": true
+          }
+        },
+        "geometrically_correct": true
+      },
+      "wall_seconds": 26.269
+    },
+    {
+      "case": "column_pedestal_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a single support pedestal with a 42 x 42 x 10 mm square base and a centered 18 x 18 mm column rising 40 mm above the base.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          42,
+          42,
+          50
+        ],
+        "components": 1,
+        "minimum_operations": 2
+      },
+      "draft_id": "8108f1fc-c7b5-4521-ab75-a1fdeb2aa533",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 17.223,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Support Pedestal\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"support_pedestal\",\n        \"name\": \"Support Pedestal\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 42,\n          \"width_mm\": 42,\n          \"height_mm\": 50, \"wall_thickness_mm\": 1\n        },\n        \"holes\": [\n          {\n            \"diameter_mm\": 8,\n            \"depth_mm\": 3,\n            \"start_mm\": [-20, -20, 0],\n            \"axis\": [0, 0, 1]\n          }\n        ],\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 8,\n            \"depth_mm\": 3,\n            \"position_uv_mm\": [-20, -20]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 8,\n            \"depth_mm\": 3,\n            \"position_uv_mm\": [-20, -20]\n          }\n        ]\n      }\n    ],\n    \"assumptions\": [\n      \"The base is centered on the z-axis.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Support Pedestal",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "support_pedestal",
+                "name": "Support Pedestal",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 42.0,
+                  "width_mm": 42.0,
+                  "height_mm": 50.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 8.0,
+                    "depth_mm": 3.0,
+                    "start_mm": [
+                      -20.0,
+                      -20.0,
+                      0.0
+                    ],
+                    "axis": [
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  }
+                ],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 3.0,
+                    "position_uv_mm": [
+                      -20.0,
+                      -20.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 3.0,
+                    "position_uv_mm": [
+                      -20.0,
+                      -20.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "The base is centered on the z-axis."
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'support_pedestal_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"plan\": {\n    \"name\": \"Support Pedestal\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"support_pedestal_base\",\n        \"name\": \"Base of Support Pedestal\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 42.0,\n          \"width_mm\": 42.0,\n          \"height_mm\": 10.0,\n          \"wall_thickness_mm\": 1.0\n        },\n        \"holes\": [],\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 3.0,\n            \"position_uv_mm\": [-20.0, -20.0]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 8.0,\n            \"depth_mm\": 3.0,\n            \"position_uv_mm\": [-20.0, -20.0]\n          }\n        ],\n        \"hole_patterns\": [],\n        \"keyways\": [],\n        \"circumferential_grooves\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      }\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Support Pedestal",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "support_pedestal_base",
+                "name": "Base of Support Pedestal",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 42.0,
+                  "width_mm": 42.0,
+                  "height_mm": 10.0,
+                  "wall_thickness_mm": 1.0
+                },
+                "holes": [],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 3.0,
+                    "position_uv_mm": [
+                      -20.0,
+                      -20.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 8.0,
+                    "depth_mm": 3.0,
+                    "position_uv_mm": [
+                      -20.0,
+                      -20.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": []
+          },
+          "validation": "failed",
+          "error": "Hole operation 'support_pedestal_base_face_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        }
+      ],
+      "error": "Hole operation 'support_pedestal_base_face_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 17.226
+    },
+    {
+      "case": "sensor_cover_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Create a two-component sensor enclosure with a 72 x 48 x 24 mm hollow open-top body, 2 mm walls and floor, plus a separate 2 mm flat lid included in the 26 mm assembled height.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          48,
+          72,
+          26
+        ],
+        "components": 2,
+        "minimum_hollow_components": 1
+      },
+      "draft_id": "e8a3c63c-4552-4b6a-9c03-066637074b15",
+      "status": "unresolved_failure",
+      "elapsed_seconds": 28.728,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n    \"status\": \"ready\",\n    \"plan\": {\n        \"name\": \"Sensor Enclosure\",\n        \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n        \"components\": [\n            {\n                \"id\": \"sensor_enclosure_body\",\n                \"name\": \"Hollow Open-Topped Body\",\n                \"shape\": {\n                    \"kind\": \"open_box\",\n                    \"length_mm\": 72,\n                    \"width_mm\": 48,\n                    \"height_mm\": 24,\n                    \"wall_thickness_mm\": 2\n                },\n                \"holes\": [\n                    {\n\"diameter_mm\": 10, \"depth_mm\": 5, \"start_mm\": [-36, -24, 0], \"axis\": [0, 1, 0]\n}\n                ],\n                \"face_holes\": [\n                    {\n\"face\": \"x_min\", \"diameter_mm\": 10, \"depth_mm\": 5, \"position_uv_mm\": [-36, -24]\n},\n{\n\"face\": \"y_min\", \"diameter_mm\": 10, \"depth_mm\": 5, \"position_uv_mm\": [36, -24]\n}\n                ]\n            },\n            {\n                \"id\": \"sensor_enclosure_lid\",\n                \"name\": \"Flat Lid\",\n                \"shape\": {\n                    \"kind\": \"open_box\",\n                    \"length_mm\": 72,\n                    \"width_mm\": 48,\n                    \"height_mm\": 26,\n                    \"wall_thickness_mm\": 2\n                },\n                \"holes\": [\n                    {\n\"diameter_mm\": 10, \"depth_mm\": 5, \"start_mm\": [-36, -24, 24], \"axis\": [0, 1, 0]\n}\n                ],\n                \"face_holes\": [\n                    {\n\"face\": \"x_min\", \"diameter_mm\": 10, \"depth_mm\": 5, \"position_uv_mm\": [-36, -24]\n},\n{\n\"face\": \"y_min\", \"diameter_mm\": 10, \"depth_mm\": 5, \"position_uv_mm\": [36, -24]\n}\n                ]\n            }\n        ],\n        \"assumptions\": [\n            \"The lid is included in the assembled height of 26 mm.\"\n        ]\n    }\n}",
+          "tool_plan": {
+            "name": "Sensor Enclosure",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "sensor_enclosure_body",
+                "name": "Hollow Open-Topped Body",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 24.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "start_mm": [
+                      -36.0,
+                      -24.0,
+                      0.0
+                    ],
+                    "axis": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      -36.0,
+                      -24.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      36.0,
+                      -24.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "sensor_enclosure_lid",
+                "name": "Flat Lid",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 26.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "start_mm": [
+                      -36.0,
+                      -24.0,
+                      24.0
+                    ],
+                    "axis": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      -36.0,
+                      -24.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      36.0,
+                      -24.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "The lid is included in the assembled height of 26 mm."
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'sensor_enclosure_body_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        },
+        {
+          "index": 1,
+          "raw_output": "{\n  \"status\": \"needs_clarification\",\n  \"plan\": {\n    \"name\": \"Sensor Enclosure\",\n    \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n    \"components\": [\n      {\n        \"id\": \"sensor_enclosure_body\",\n        \"name\": \"Hollow Open-Topped Body\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 72.0,\n          \"width_mm\": 48.0,\n          \"height_mm\": 24.0,\n          \"wall_thickness_mm\": 2.0\n        },\n        \"holes\": [\n          {\n            \"diameter_mm\": 10.0,\n            \"depth_mm\": 5.0,\n            \"start_mm\": [-36.0, -24.0, 0.0],\n            \"axis\": [0.0, 1.0, 0.0]\n          }\n        ],\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 10.0,\n            \"depth_mm\": 5.0,\n            \"position_uv_mm\": [-36.0, -24.0]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 10.0,\n            \"depth_mm\": 5.0,\n            \"position_uv_mm\": [36.0, -24.0]\n          }\n        ],\n        \"hole_patterns\": [],\n        \"keyways\": [],\n        \"circumferential_grooves\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      },\n      {\n        \"id\": \"sensor_enclosure_lid\",\n        \"name\": \"Flat Lid\",\n        \"shape\": {\n          \"kind\": \"open_box\",\n          \"length_mm\": 72.0,\n          \"width_mm\": 48.0,\n          \"height_mm\": 26.0,\n          \"wall_thickness_mm\": 2.0\n        },\n        \"holes\": [\n          {\n            \"diameter_mm\": 10.0,\n            \"depth_mm\": 5.0,\n            \"start_mm\": [-36.0, -24.0, 24.0],\n            \"axis\": [0.0, 1.0, 0.0]\n          }\n        ],\n        \"face_holes\": [\n          {\n            \"face\": \"x_min\",\n            \"diameter_mm\": 10.0,\n            \"depth_mm\": 5.0,\n            \"position_uv_mm\": [-36.0, -24.0]\n          },\n          {\n            \"face\": \"y_min\",\n            \"diameter_mm\": 10.0,\n            \"depth_mm\": 5.0,\n            \"position_uv_mm\": [36.0, -24.0]\n          }\n        ],\n        \"hole_patterns\": [],\n        \"keyways\": [],\n        \"circumferential_grooves\": [],\n        \"translation_mm\": [0.0, 0.0, 0.0]\n      }\n    ],\n    \"assumptions\": [\n      \"The lid is included in the assembled height of 26 mm.\"\n    ]\n  }\n}",
+          "tool_plan": {
+            "name": "Sensor Enclosure",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "sensor_enclosure_body",
+                "name": "Hollow Open-Topped Body",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 24.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "start_mm": [
+                      -36.0,
+                      -24.0,
+                      0.0
+                    ],
+                    "axis": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      -36.0,
+                      -24.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      36.0,
+                      -24.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "sensor_enclosure_lid",
+                "name": "Flat Lid",
+                "shape": {
+                  "kind": "open_box",
+                  "length_mm": 72.0,
+                  "width_mm": 48.0,
+                  "height_mm": 26.0,
+                  "wall_thickness_mm": 2.0
+                },
+                "holes": [
+                  {
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "start_mm": [
+                      -36.0,
+                      -24.0,
+                      24.0
+                    ],
+                    "axis": [
+                      0.0,
+                      1.0,
+                      0.0
+                    ]
+                  }
+                ],
+                "face_holes": [
+                  {
+                    "face": "x_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      -36.0,
+                      -24.0
+                    ]
+                  },
+                  {
+                    "face": "y_min",
+                    "diameter_mm": 10.0,
+                    "depth_mm": 5.0,
+                    "position_uv_mm": [
+                      36.0,
+                      -24.0
+                    ]
+                  }
+                ],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "The lid is included in the assembled height of 26 mm."
+            ]
+          },
+          "validation": "failed",
+          "error": "Hole operation 'sensor_enclosure_body_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material."
+        }
+      ],
+      "error": "Hole operation 'sensor_enclosure_body_hole_001' removed no material from its target. Check that its start lies on the part and its axis points into the material.",
+      "questions": [],
+      "feature_evidence": null,
+      "geometric_acceptance": {
+        "checks": {},
+        "geometrically_correct": false
+      },
+      "wall_seconds": 28.731
+    },
+    {
+      "case": "cylindrical_coupler_unseen",
+      "cohort": "additional_unseen_5",
+      "prompt": "Make a two-part coaxial coupler assembly: a 28 mm diameter by 30 mm long plug and a separate 42 mm diameter by 8 mm long collar, placed end to end without overlap.",
+      "acceptance_expectations": {
+        "bounds_sorted_mm": [
+          38,
+          42,
+          42
+        ],
+        "components": 2
+      },
+      "draft_id": "b080dd6d-c47f-46c3-a17a-9063fc6d66ec",
+      "status": "preview_ready",
+      "elapsed_seconds": 5.678,
+      "attempts": [
+        {
+          "index": 0,
+          "raw_output": "{\n    \"status\": \"ready\",\n    \"plan\": {\n        \"name\": \"Coaxial Coupler Assembly\",\n        \"coordinate_convention\": \"X_length_Y_width_Z_height_origin_at_component_minimum\",\n        \"components\": [\n            {\n                \"id\": \"plug\",\n                \"name\": \"Plug\",\n                \"shape\": {\n                    \"kind\": \"cylinder\",\n                    \"diameter_mm\": 28,\n                    \"height_mm\": 30\n                },\n                \"face_holes\": [],\n                \"hole_patterns\": []\n            },\n            {\n                \"id\": \"collar\",\n                \"name\": \"Collar\",\n                \"shape\": {\n                    \"kind\": \"cylinder\",\n                    \"diameter_mm\": 42,\n                    \"height_mm\": 8\n                },\n                \"face_holes\": [],\n                \"hole_patterns\": []\n            }\n        ],\n        \"assumptions\": [\n            \"The plug and collar are placed end to end without overlap.\"\n        ]\n    }\n}",
+          "tool_plan": {
+            "name": "Coaxial Coupler Assembly",
+            "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+            "components": [
+              {
+                "id": "plug",
+                "name": "Plug",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 28.0,
+                  "height_mm": 30.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "id": "collar",
+                "name": "Collar",
+                "shape": {
+                  "kind": "cylinder",
+                  "diameter_mm": 42.0,
+                  "height_mm": 8.0
+                },
+                "holes": [],
+                "face_holes": [],
+                "hole_patterns": [],
+                "keyways": [],
+                "circumferential_grooves": [],
+                "translation_mm": [
+                  0.0,
+                  0.0,
+                  0.0
+                ]
+              }
+            ],
+            "assumptions": [
+              "The plug and collar are placed end to end without overlap."
+            ]
+          },
+          "validation": "passed"
+        }
+      ],
+      "error": null,
+      "questions": [],
+      "document": {
+        "schema_version": "1.0",
+        "name": "Coaxial Coupler Assembly",
+        "units": "mm",
+        "parameters": [
+          {
+            "name": "plug_diameter",
+            "value": 28.0,
+            "unit": "mm",
+            "description": "Plug diameter"
+          },
+          {
+            "name": "plug_height",
+            "value": 30.0,
+            "unit": "mm",
+            "description": "Plug height"
+          },
+          {
+            "name": "collar_diameter",
+            "value": 42.0,
+            "unit": "mm",
+            "description": "Collar diameter"
+          },
+          {
+            "name": "collar_height",
+            "value": 8.0,
+            "unit": "mm",
+            "description": "Collar height"
+          }
+        ],
+        "operations": [
+          {
+            "id": "plug_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "plug_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "plug_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "plug_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "plug_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          {
+            "id": "collar_solid",
+            "kind": "cylinder",
+            "radius": {
+              "parameter": "collar_diameter",
+              "scale": 0.5,
+              "offset": 0.0
+            },
+            "height": {
+              "parameter": "collar_height",
+              "scale": 1.0,
+              "offset": 0.0
+            },
+            "center": [
+              {
+                "parameter": "collar_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              {
+                "parameter": "collar_diameter",
+                "scale": 0.5,
+                "offset": 0.0
+              },
+              0.0
+            ],
+            "axis": [
+              0.0,
+              0.0,
+              1.0
+            ]
+          }
+        ],
+        "components": [
+          {
+            "id": "plug",
+            "name": "Plug",
+            "operation": "plug_solid",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          },
+          {
+            "id": "collar",
+            "name": "Collar",
+            "operation": "collar_solid",
+            "translation": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "rotation_axis": [
+              0.0,
+              0.0,
+              1.0
+            ],
+            "rotation_deg": 0.0
+          }
+        ],
+        "model_notes": [
+          "The plug and collar are placed end to end without overlap."
+        ]
+      },
+      "tool_plan": {
+        "name": "Coaxial Coupler Assembly",
+        "coordinate_convention": "X_length_Y_width_Z_height_origin_at_component_minimum",
+        "components": [
+          {
+            "id": "plug",
+            "name": "Plug",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 28.0,
+              "height_mm": 30.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "keyways": [],
+            "circumferential_grooves": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "id": "collar",
+            "name": "Collar",
+            "shape": {
+              "kind": "cylinder",
+              "diameter_mm": 42.0,
+              "height_mm": 8.0
+            },
+            "holes": [],
+            "face_holes": [],
+            "hole_patterns": [],
+            "keyways": [],
+            "circumferential_grooves": [],
+            "translation_mm": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        ],
+        "assumptions": [
+          "The plug and collar are placed end to end without overlap."
+        ]
+      },
+      "geometry": {
+        "bounds_mm": {
+          "x": 42.0,
+          "y": 42.0,
+          "z": 30.0
+        },
+        "volume_mm3": 29556.103684972783,
+        "solid_count": 2,
+        "overlap_pairs": [
+          {
+            "component_a": "plug",
+            "component_b": "collar",
+            "volume_mm3": 4518.680587095283
+          }
+        ]
+      },
+      "exports": {
+        "step_bytes": 12960,
+        "step_validation": {
+          "format": "STEP",
+          "valid": true,
+          "file_size_bytes": 12960,
+          "geometry_count": 2,
+          "geometry_count_kind": "solids",
+          "expected_solid_count": 2,
+          "dimensions_mm": [
+            42.0,
+            42.0,
+            30.0
+          ],
+          "bounds_tolerance_mm": 1.0,
+          "reopened_by": "Open CASCADE"
+        }
+      },
+      "feature_evidence": {
+        "operation_kinds": [
+          "cylinder",
+          "cylinder"
+        ],
+        "operation_count": 2,
+        "components": 2,
+        "editable_parameters": 4,
+        "volume_mm3": 29556.103684972783,
+        "bounds_mm": {
+          "x": 42.0,
+          "y": 42.0,
+          "z": 30.0
+        }
+      },
+      "geometric_acceptance": {
+        "checks": {
+          "external_dimensions": {
+            "expected_sorted_mm": [
+              38.0,
+              42.0,
+              42.0
+            ],
+            "observed_sorted_mm": [
+              30.0,
+              42.0,
+              42.0
+            ],
+            "passed": false
+          },
+          "component_count": {
+            "expected": 2,
+            "observed": 2,
+            "passed": true
+          },
+          "valid_nonoverlapping_solids": {
+            "solid_count": 2,
+            "overlap_pairs": [
+              {
+                "component_a": "plug",
+                "component_b": "collar",
+                "volume_mm3": 4518.680587095283
+              }
+            ],
+            "passed": false
+          }
+        },
+        "geometrically_correct": false
+      },
+      "wall_seconds": 5.908
+    }
+  ],
+  "system_memory_bytes": {
+    "total": 16849256448,
+    "available_after_benchmark": 1694633984
+  },
+  "completed_at": "2026-12-30T16:55:19.932730+00:00",
+  "preview_ready_count": 2,
+  "geometrically_correct_count": 1,
+  "unresolved_count": 3,
+  "geometrically_incorrect_preview_count": 1
+}

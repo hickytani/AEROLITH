@@ -1,0 +1,885 @@
+﻿{
+    "id":  "b0478cd1-32ef-4d74-bc51-128d5f9da61c",
+    "created_at":  "2026-12-30T17:43:10.804526+00:00",
+    "prompt":  "Design a four-seat twin-engine propeller aircraft with a wingspan of 12 metres, a fuselage length of 9 metres, a conventional tail configuration and tricycle landing gear.",
+    "attempts":  [
+                     {
+                         "component_id":  "wing",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wing\",\n  \"operations\": [\n    {\n      \"id\": \"create_wing_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 6000, \"height\": 3000},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_wing_profile_along_z_axis\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_wing_profile.profile\",\n      \"distance\": 150,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wing",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wing_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  6000,
+                                                                                            "height":  3000
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "extrude_wing_profile_along_z_axis",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "create_wing_profile",
+                                                                            "distance":  150,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "passed"
+                     },
+                     {
+                         "component_id":  "wing_area",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"wing_area\",\n  \"operations\": [\n    {\n      \"id\": \"create_wing_sketch\",\n      \"kind\": \"sketch\",\n      \"profile\": {\"kind\": \"rectangle\", \"width\": 6000, \"height\": 3000},\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_wing_sketch\",\n      \"kind\": \"extrude\",\n      \"profile\": \"create_wing_sketch.profile\",\n      \"distance\": 150,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "wing_area",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "create_wing_sketch",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  6000,
+                                                                                            "height":  3000
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "extrude_wing_sketch",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "create_wing_sketch",
+                                                                            "distance":  150,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "passed"
+                     },
+                     {
+                         "component_id":  "engine",
+                         "index":  0,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_wing\",\n      \"kind\": \"extrude\",\n      \"profile\": \"Extrude from sketch profile id: \u003csketch_profile_id\u003e\",\n      \"distance\": 1200.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_fuselage\",\n      \"kind\": \"extrude\",\n      \"profile\": \"Extrude from sketch profile id: \u003csketch_profile_id\u003e\",\n      \"distance\": 900.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_tail\",\n      \"kind\": \"extrude\",\n      \"profile\": \"Extrude from sketch profile id: \u003csketch_profile_id\u003e\",\n      \"distance\": 150.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_landing_gear\",\n      \"kind\": \"extrude\",\n      \"profile\": \"Extrude from sketch profile id: \u003csketch_profile_id\u003e\",\n      \"distance\": 300.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "engine",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "sketch_wing",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "Extrude from sketch profile id: \u003csketch_profile_id\u003e",
+                                                                            "distance":  1200.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_fuselage",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "Extrude from sketch profile id: \u003csketch_profile_id\u003e",
+                                                                            "distance":  900.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_tail",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "Extrude from sketch profile id: \u003csketch_profile_id\u003e",
+                                                                            "distance":  150.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_landing_gear",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "Extrude from sketch profile id: \u003csketch_profile_id\u003e",
+                                                                            "distance":  300.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude sketch_wing.profile=\u0027Extrude from sketch profile id: \u003csketch_profile_id\u003e\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "engine",
+                         "index":  1,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_wing_profile\",\n      \"kind\": \"extrude\",\n      \"profile\": \"\u003csketch_profile_id\u003e\",\n      \"distance\": 1200.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_fuselage_profile\",\n      \"kind\": \"extrude\",\n      \"profile\": \"\u003csketch_profile_id\u003e\",\n      \"distance\": 900.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"realize_wing\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_wing_profile\",\n      \"tool\": \"\u003csketch_fuselage_profile\u003e\"\n    },\n    {\n      \"id\": \"realize_fuselage\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_fuselage_profile\",\n      \"tool\": \"\u003csketch_wing_profile\u003e\"\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "engine",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "sketch_wing_profile",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "\u003csketch_profile_id\u003e",
+                                                                            "distance":  1200.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_fuselage_profile",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "\u003csketch_profile_id\u003e",
+                                                                            "distance":  900.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "realize_wing",
+                                                                            "kind":  "boolean",
+                                                                            "operation":  "union",
+                                                                            "target":  "sketch_wing_profile",
+                                                                            "tool":  "\u003csketch_fuselage_profile\u003e"
+                                                                        },
+                                                                        {
+                                                                            "id":  "realize_fuselage",
+                                                                            "kind":  "boolean",
+                                                                            "operation":  "union",
+                                                                            "target":  "sketch_fuselage_profile",
+                                                                            "tool":  "\u003csketch_wing_profile\u003e"
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude sketch_wing_profile.profile=\u0027\u003csketch_profile_id\u003e\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "engine",
+                         "index":  2,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_wing_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 1200.0,\n        \"height\": 300.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_wing_profile\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_wing_profile.profile\",\n      \"distance\": 900.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_fuselage_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 1200.0,\n        \"height\": 300.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_fuselage_profile\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_fuselage_profile.profile\",\n      \"distance\": 900.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_tail_profile\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 1200.0,\n        \"height\": 300.0\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_tail_profile\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_tail_profile.profile\",\n      \"distance\": 900.0,\n      \"symmetric\": false\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "engine",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "sketch_wing_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  1200.0,
+                                                                                            "height":  300.0
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "extrude_wing_profile",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "sketch_wing_profile",
+                                                                            "distance":  900.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_fuselage_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  1200.0,
+                                                                                            "height":  300.0
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "extrude_fuselage_profile",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "sketch_fuselage_profile",
+                                                                            "distance":  900.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_tail_profile",
+                                                                            "kind":  "sketch",
+                                                                            "profile":  {
+                                                                                            "kind":  "rectangle",
+                                                                                            "width":  1200.0,
+                                                                                            "height":  300.0
+                                                                                        },
+                                                                            "origin":  [
+                                                                                           0,
+                                                                                           0,
+                                                                                           0
+                                                                                       ]
+                                                                        },
+                                                                        {
+                                                                            "id":  "extrude_tail_profile",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "sketch_tail_profile",
+                                                                            "distance":  900.0,
+                                                                            "symmetric":  false
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Component OCCT checks failed: Assembled external x is 1200.000 mm; plan requires 150.000 mm.; Assembled external z is 900.000 mm; plan requires 200.000 mm."
+                     },
+                     {
+                         "component_id":  "engine",
+                         "index":  3,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 900,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 1200,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"solid_1\",\n      \"kind\": \"boolean\",\n      \"operation\": \"union\",\n      \"target\": \"sketch_1.id\",\n      \"tool\": \"sketch_2.id\"\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "engine",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "sketch_1",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  900,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_2",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  1200,
+                                                                            "symmetric":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "solid_1",
+                                                                            "kind":  "boolean",
+                                                                            "operation":  "union",
+                                                                            "target":  "sketch_1.id",
+                                                                            "tool":  "sketch_2.id"
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude sketch_1.profile=\u0027rectangle.profile\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "engine",
+                         "index":  4,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_4\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_5\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_6\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "engine",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "sketch_1",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_2",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_3",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_4",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_5",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_6",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude sketch_1.profile=\u0027rectangle.profile\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     },
+                     {
+                         "component_id":  "engine",
+                         "index":  5,
+                         "raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_3\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_4\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_5\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_6\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    },\n    {\n      \"id\": \"sketch_7\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 90.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_8\",\n      \"kind\": \"extrude\",\n      \"profile\": \"rectangle.profile\",\n      \"distance\": 180.0,\n      \"symmetric\": true\n    }\n  ]\n}",
+                         "normalized_response":  {
+                                                     "status":  "ready",
+                                                     "component_id":  "engine",
+                                                     "operations":  [
+                                                                        {
+                                                                            "id":  "sketch_1",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_2",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_3",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_4",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_5",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_6",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_7",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  90.0,
+                                                                            "symmetric":  false
+                                                                        },
+                                                                        {
+                                                                            "id":  "sketch_8",
+                                                                            "kind":  "extrude",
+                                                                            "profile":  "rectangle.profile",
+                                                                            "distance":  180.0,
+                                                                            "symmetric":  true
+                                                                        }
+                                                                    ]
+                                                 },
+                         "validation":  "failed",
+                         "error":  "Extrude sketch_1.profile=\u0027rectangle.profile\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes."
+                     }
+                 ],
+    "status":  "unresolved_failure",
+    "current_stage":  "component_geometry",
+    "engineering_verification":  "not_performed",
+    "stages":  {
+                   "requirements":  {
+                                        "raw_outputs":  [
+                                                            "{\"status\": \"ready\", \"intended_function\": \"design aircraft\", \"requirements\": [\n  {\"id\": \"length\", \"category\": \"dimension\", \"statement\": \"fuselage length is 9 meters\", \"source\": \"derived\"},\n  {\"id\": \"width\", \"category\": \"dimension\", \"statement\": \"wingspan is 12 meters\", \"source\": \"derived\"},\n  {\"id\": \"wing_area\", \"category\": \"dimension\", \"statement\": \"wing area = wingspan * fuselage length\", \"source\": \"derived\"},\n  {\"id\": \"engine_count\", \"category\": \"dimension\", \"statement\": \"number of engines is 2\", \"source\": \"explicit\"},\n  {\"id\": \"landing_gear_type\", \"category\": \"dimension\", \"statement\": \"tricycle landing gear\", \"source\": \"explicit\"},\n  {\"id\": \"tail_configuration\", \"category\": \"dimension\", \"statement\": \"conventional tail configuration\", \"source\": \"explicit\"}\n], \"assumptions\": [\n  \"wall_thickness_mm is unknown\",\n  \"lid_thickness_mm is unknown\"\n],\"missing_information\": [],\"required_analyses\": [],\"questions\": []}"
+                                                        ],
+                                        "correction_errors":  [
+
+                                                              ],
+                                        "response":  {
+                                                         "status":  "ready",
+                                                         "intended_function":  "design aircraft",
+                                                         "requirements":  [
+                                                                              {
+                                                                                  "id":  "length",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "fuselage length is 9 meters",
+                                                                                  "value":  null,
+                                                                                  "source":  "derived"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "width",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "wingspan is 12 meters",
+                                                                                  "value":  null,
+                                                                                  "source":  "derived"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "wing_area",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "wing area = wingspan * fuselage length",
+                                                                                  "value":  null,
+                                                                                  "source":  "derived"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "engine_count",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "number of engines is 2",
+                                                                                  "value":  null,
+                                                                                  "source":  "explicit"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "landing_gear_type",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "tricycle landing gear",
+                                                                                  "value":  null,
+                                                                                  "source":  "explicit"
+                                                                              },
+                                                                              {
+                                                                                  "id":  "tail_configuration",
+                                                                                  "category":  "dimension",
+                                                                                  "statement":  "conventional tail configuration",
+                                                                                  "value":  null,
+                                                                                  "source":  "explicit"
+                                                                              }
+                                                                          ],
+                                                         "assumptions":  [
+                                                                             "wall_thickness_mm is unknown",
+                                                                             "lid_thickness_mm is unknown"
+                                                                         ],
+                                                         "missing_information":  [
+
+                                                                                 ],
+                                                         "required_analyses":  [
+
+                                                                               ],
+                                                         "questions":  [
+
+                                                                       ]
+                                                     },
+                                        "selected_attempt":  0
+                                    },
+                   "system_decomposition":  {
+                                                "raw_outputs":  [
+                                                                    "{\n  \"status\": \"ready\",\n  \"root_system_id\": \"aircraft\",\n  \"nodes\": [\n    {\n      \"id\": \"aircraft\",\n      \"name\": \"Aircraft\",\n      \"kind\": \"system\",\n      \"responsibility\": \"Design and manufacture a four-seat twin-engine propeller aircraft.\",\n      \"required_features\": [],\n      \"depends_on\": []\n    },\n    {\n      \"id\": \"wing\",\n      \"name\": \"Wing\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Provide lift for the aircraft.\",\n      \"required_features\": [\n        \"wingspan\",\n        \"fuselage_length\"\n      ],\n      \"depends_on\": [\"aircraft\"]\n    },\n    {\n      \"id\": \"wing_area\",\n      \"name\": \"Wing Area\",\n      \"kind\": \"component\",\n      \"responsibility\": \"Calculate the wing area.\",\n      \"required_features\": [\n        \"wingspan\",\n        \"fuselage_length\"\n      ],\n      \"depends_on\": [\"wing\"],\n      \"instance_count\": 1\n    },\n    {\n      \"id\": \"engine\",\n      \"name\": \"Engine\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Provide propulsion for the aircraft.\",\n      \"required_features\": [\n        \"engine_count\"\n      ],\n      \"depends_on\": [\"aircraft\"]\n    },\n    {\n      \"id\": \"landing_gear\",\n      \"name\": \"Landing Gear\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Support the aircraft during takeoff and landing.\",\n      \"required_features\": [\n        \"landing_gear_type\"\n      ],\n      \"depends_on\": [\"aircraft\"]\n    },\n    {\n      \"id\": \"tail\",\n      \"name\": \"Tail\",\n      \"kind\": \"subsystem\",\n      \"responsibility\": \"Provide stability for the aircraft during flight.\",\n      \"required_features\": [\n        \"tail_configuration\"\n      ],\n      \"depends_on\": [\"aircraft\"]\n    }\n  ],\n  \"relationships\": []\n}"
+                                                                ],
+                                                "correction_errors":  [
+
+                                                                      ],
+                                                "response":  {
+                                                                 "status":  "ready",
+                                                                 "root_system_id":  "aircraft",
+                                                                 "nodes":  [
+                                                                               {
+                                                                                   "id":  "aircraft",
+                                                                                   "name":  "Aircraft",
+                                                                                   "kind":  "system",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Design and manufacture a four-seat twin-engine propeller aircraft.",
+                                                                                   "required_features":  [
+
+                                                                                                         ],
+                                                                                   "depends_on":  [
+
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "wing",
+                                                                                   "name":  "Wing",
+                                                                                   "kind":  "subsystem",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Provide lift for the aircraft.",
+                                                                                   "required_features":  [
+                                                                                                             "wingspan",
+                                                                                                             "fuselage_length"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "aircraft"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "wing_area",
+                                                                                   "name":  "Wing Area",
+                                                                                   "kind":  "component",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Calculate the wing area.",
+                                                                                   "required_features":  [
+                                                                                                             "wingspan",
+                                                                                                             "fuselage_length"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "wing"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "engine",
+                                                                                   "name":  "Engine",
+                                                                                   "kind":  "subsystem",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Provide propulsion for the aircraft.",
+                                                                                   "required_features":  [
+                                                                                                             "engine_count"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "aircraft"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "landing_gear",
+                                                                                   "name":  "Landing Gear",
+                                                                                   "kind":  "subsystem",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Support the aircraft during takeoff and landing.",
+                                                                                   "required_features":  [
+                                                                                                             "landing_gear_type"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "aircraft"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               },
+                                                                               {
+                                                                                   "id":  "tail",
+                                                                                   "name":  "Tail",
+                                                                                   "kind":  "subsystem",
+                                                                                   "parent_id":  null,
+                                                                                   "responsibility":  "Provide stability for the aircraft during flight.",
+                                                                                   "required_features":  [
+                                                                                                             "tail_configuration"
+                                                                                                         ],
+                                                                                   "depends_on":  [
+                                                                                                      "aircraft"
+                                                                                                  ],
+                                                                                   "instance_count":  1
+                                                                               }
+                                                                           ],
+                                                                 "relationships":  [
+
+                                                                                   ],
+                                                                 "questions":  [
+
+                                                                               ]
+                                                             },
+                                                "selected_attempt":  0
+                                            }
+               },
+    "requirements":  {
+                         "status":  "ready",
+                         "intended_function":  "design aircraft",
+                         "requirements":  [
+                                              {
+                                                  "id":  "length",
+                                                  "category":  "dimension",
+                                                  "statement":  "fuselage length is 9 meters",
+                                                  "value":  null,
+                                                  "source":  "derived"
+                                              },
+                                              {
+                                                  "id":  "width",
+                                                  "category":  "dimension",
+                                                  "statement":  "wingspan is 12 meters",
+                                                  "value":  null,
+                                                  "source":  "derived"
+                                              },
+                                              {
+                                                  "id":  "wing_area",
+                                                  "category":  "dimension",
+                                                  "statement":  "wing area = wingspan * fuselage length",
+                                                  "value":  null,
+                                                  "source":  "derived"
+                                              },
+                                              {
+                                                  "id":  "engine_count",
+                                                  "category":  "dimension",
+                                                  "statement":  "number of engines is 2",
+                                                  "value":  null,
+                                                  "source":  "explicit"
+                                              },
+                                              {
+                                                  "id":  "landing_gear_type",
+                                                  "category":  "dimension",
+                                                  "statement":  "tricycle landing gear",
+                                                  "value":  null,
+                                                  "source":  "explicit"
+                                              },
+                                              {
+                                                  "id":  "tail_configuration",
+                                                  "category":  "dimension",
+                                                  "statement":  "conventional tail configuration",
+                                                  "value":  null,
+                                                  "source":  "explicit"
+                                              }
+                                          ],
+                         "assumptions":  [
+                                             "wall_thickness_mm is unknown",
+                                             "lid_thickness_mm is unknown"
+                                         ],
+                         "missing_information":  [
+
+                                                 ],
+                         "required_analyses":  [
+
+                                               ],
+                         "questions":  [
+
+                                       ]
+                     },
+    "hierarchy":  {
+                      "status":  "ready",
+                      "root_system_id":  "aircraft",
+                      "nodes":  [
+                                    {
+                                        "id":  "aircraft",
+                                        "name":  "Aircraft",
+                                        "kind":  "system",
+                                        "parent_id":  null,
+                                        "responsibility":  "Design and manufacture a four-seat twin-engine propeller aircraft.",
+                                        "required_features":  [
+
+                                                              ],
+                                        "depends_on":  [
+
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "wing",
+                                        "name":  "Wing",
+                                        "kind":  "component",
+                                        "parent_id":  "aircraft",
+                                        "responsibility":  "Provide lift for the aircraft.",
+                                        "required_features":  [
+                                                                  "wingspan",
+                                                                  "fuselage_length"
+                                                              ],
+                                        "depends_on":  [
+                                                           "aircraft"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "wing_area",
+                                        "name":  "Wing Area",
+                                        "kind":  "component",
+                                        "parent_id":  "aircraft",
+                                        "responsibility":  "Calculate the wing area.",
+                                        "required_features":  [
+                                                                  "wingspan",
+                                                                  "fuselage_length"
+                                                              ],
+                                        "depends_on":  [
+                                                           "wing"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "engine",
+                                        "name":  "Engine",
+                                        "kind":  "component",
+                                        "parent_id":  "aircraft",
+                                        "responsibility":  "Provide propulsion for the aircraft.",
+                                        "required_features":  [
+                                                                  "engine_count"
+                                                              ],
+                                        "depends_on":  [
+                                                           "aircraft"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "landing_gear",
+                                        "name":  "Landing Gear",
+                                        "kind":  "component",
+                                        "parent_id":  "aircraft",
+                                        "responsibility":  "Support the aircraft during takeoff and landing.",
+                                        "required_features":  [
+                                                                  "landing_gear_type"
+                                                              ],
+                                        "depends_on":  [
+                                                           "aircraft"
+                                                       ],
+                                        "instance_count":  1
+                                    },
+                                    {
+                                        "id":  "tail",
+                                        "name":  "Tail",
+                                        "kind":  "component",
+                                        "parent_id":  "aircraft",
+                                        "responsibility":  "Provide stability for the aircraft during flight.",
+                                        "required_features":  [
+                                                                  "tail_configuration"
+                                                              ],
+                                        "depends_on":  [
+                                                           "aircraft"
+                                                       ],
+                                        "instance_count":  1
+                                    }
+                                ],
+                      "relationships":  [
+
+                                        ],
+                      "questions":  [
+
+                                    ]
+                  },
+    "hierarchy_normalizations":  [
+                                     "Attached unparented node wing beneath root aircraft.",
+                                     "Promoted childless physical hierarchy leaf wing from subsystem to component for geometry generation.",
+                                     "Attached unparented node wing_area beneath root aircraft.",
+                                     "Attached unparented node engine beneath root aircraft.",
+                                     "Promoted childless physical hierarchy leaf engine from subsystem to component for geometry generation.",
+                                     "Attached unparented node landing_gear beneath root aircraft.",
+                                     "Promoted childless physical hierarchy leaf landing_gear from subsystem to component for geometry generation.",
+                                     "Attached unparented node tail beneath root aircraft.",
+                                     "Promoted childless physical hierarchy leaf tail from subsystem to component for geometry generation."
+                                 ],
+    "planning":  {
+                     "raw_output":  "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Aircraft Design Plan\",\n    \"coordinate_convention\": \"local_component_center_then_one_assembly_translation\",\n    \"overall_dimensions_mm\": {\"length\": 9000.0, \"width\": 12000.0},\n    \"components\": [\n      {\n        \"id\": \"wing\",\n        \"name\": \"Wing\",\n        \"role\": \"Provide lift for the aircraft.\",\n        \"outer_dimensions_mm\": {\"x\": 6000.0, \"y\": 3000.0, \"z\": 150.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"wingspan\",\n          \"fuselage_length\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"wing_area\",\n        \"name\": \"Wing Area\",\n        \"role\": \"Calculate the wing area.\",\n        \"outer_dimensions_mm\": {\"x\": 6000.0, \"y\": 3000.0, \"z\": 150.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"wingspan\",\n          \"fuselage_length\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"engine\",\n        \"name\": \"Engine\",\n        \"role\": \"Provide propulsion for the aircraft.\",\n        \"outer_dimensions_mm\": {\"x\": 150.0, \"y\": 300.0, \"z\": 200.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"engine_count\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"landing_gear\",\n        \"name\": \"Landing Gear\",\n        \"role\": \"Support the aircraft during takeoff and landing.\",\n        \"outer_dimensions_mm\": {\"x\": 150.0, \"y\": 300.0, \"z\": 200.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"landing_gear_type\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"tail\",\n        \"name\": \"Tail\",\n        \"role\": \"Provide stability for the aircraft during flight.\",\n        \"outer_dimensions_mm\": {\"x\": 150.0, \"y\": 300.0, \"z\": 200.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"tail_configuration\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      }\n    ]\n  }\n}",
+                     "raw_outputs":  [
+                                         "{\n  \"status\": \"ready\",\n  \"plan\": {\n    \"name\": \"Aircraft Design Plan\",\n    \"coordinate_convention\": \"local_component_center_then_one_assembly_translation\",\n    \"overall_dimensions_mm\": {\"length\": 9000.0, \"width\": 12000.0},\n    \"components\": [\n      {\n        \"id\": \"wing\",\n        \"name\": \"Wing\",\n        \"role\": \"Provide lift for the aircraft.\",\n        \"outer_dimensions_mm\": {\"x\": 6000.0, \"y\": 3000.0, \"z\": 150.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"wingspan\",\n          \"fuselage_length\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"wing_area\",\n        \"name\": \"Wing Area\",\n        \"role\": \"Calculate the wing area.\",\n        \"outer_dimensions_mm\": {\"x\": 6000.0, \"y\": 3000.0, \"z\": 150.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"wingspan\",\n          \"fuselage_length\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"engine\",\n        \"name\": \"Engine\",\n        \"role\": \"Provide propulsion for the aircraft.\",\n        \"outer_dimensions_mm\": {\"x\": 150.0, \"y\": 300.0, \"z\": 200.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"engine_count\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"landing_gear\",\n        \"name\": \"Landing Gear\",\n        \"role\": \"Support the aircraft during takeoff and landing.\",\n        \"outer_dimensions_mm\": {\"x\": 150.0, \"y\": 300.0, \"z\": 200.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"landing_gear_type\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      },\n      {\n        \"id\": \"tail\",\n        \"name\": \"Tail\",\n        \"role\": \"Provide stability for the aircraft during flight.\",\n        \"outer_dimensions_mm\": {\"x\": 150.0, \"y\": 300.0, \"z\": 200.0},\n        \"internal_dimensions_mm\": {},\n        \"wall_thickness_mm\": null,\n        \"features\": [\n          \"tail_configuration\"\n        ],\n        \"placement_translation_mm\": [0, 0, 0]\n      }\n    ]\n  }\n}"
+                                     ],
+                     "correction_errors":  [
+
+                                           ],
+                     "normalizations":  [
+
+                                        ]
+                 },
+    "plan":  {
+                 "name":  "Aircraft Design Plan",
+                 "coordinate_convention":  "local_component_center_then_one_assembly_translation",
+                 "overall_dimensions_mm":  {
+                                               "length":  9000.0,
+                                               "width":  12000.0
+                                           },
+                 "components":  [
+                                    {
+                                        "id":  "wing",
+                                        "name":  "Wing",
+                                        "role":  "Provide lift for the aircraft.",
+                                        "parent_id":  "aircraft",
+                                        "outer_dimensions_mm":  {
+                                                                    "x":  6000.0,
+                                                                    "y":  3000.0,
+                                                                    "z":  150.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "wingspan",
+                                                         "fuselage_length"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         0.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "wing_area",
+                                        "name":  "Wing Area",
+                                        "role":  "Calculate the wing area.",
+                                        "parent_id":  "aircraft",
+                                        "outer_dimensions_mm":  {
+                                                                    "x":  6000.0,
+                                                                    "y":  3000.0,
+                                                                    "z":  150.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "wingspan",
+                                                         "fuselage_length"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         0.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "engine",
+                                        "name":  "Engine",
+                                        "role":  "Provide propulsion for the aircraft.",
+                                        "parent_id":  "aircraft",
+                                        "outer_dimensions_mm":  {
+                                                                    "x":  150.0,
+                                                                    "y":  300.0,
+                                                                    "z":  200.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "engine_count"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         0.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "landing_gear",
+                                        "name":  "Landing Gear",
+                                        "role":  "Support the aircraft during takeoff and landing.",
+                                        "parent_id":  "aircraft",
+                                        "outer_dimensions_mm":  {
+                                                                    "x":  150.0,
+                                                                    "y":  300.0,
+                                                                    "z":  200.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "landing_gear_type"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         0.0,
+                                                                         0.0
+                                                                     ]
+                                    },
+                                    {
+                                        "id":  "tail",
+                                        "name":  "Tail",
+                                        "role":  "Provide stability for the aircraft during flight.",
+                                        "parent_id":  "aircraft",
+                                        "outer_dimensions_mm":  {
+                                                                    "x":  150.0,
+                                                                    "y":  300.0,
+                                                                    "z":  200.0
+                                                                },
+                                        "internal_dimensions_mm":  {
+
+                                                                   },
+                                        "wall_thickness_mm":  null,
+                                        "features":  [
+                                                         "tail_configuration"
+                                                     ],
+                                        "placement_translation_mm":  [
+                                                                         0.0,
+                                                                         0.0,
+                                                                         0.0
+                                                                     ]
+                                    }
+                                ],
+                 "assumptions":  [
+
+                                 ]
+             },
+    "error":  "Component engine failed after 6 SLM operation attempts: Extrude sketch_1.profile=\u0027rectangle.profile\u0027 has no earlier SketchOp with that exact id. Add a SketchOp first with its inline profile object, then set Extrude.profile to only the sketch id; do not use labels or \u0027.profile\u0027 suffixes.",
+    "elapsed_seconds":  85.728
+}
