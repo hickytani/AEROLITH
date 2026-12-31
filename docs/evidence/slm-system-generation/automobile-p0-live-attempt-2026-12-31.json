@@ -1,0 +1,42 @@
+﻿{
+    "id":  "p0-auto-countctx-20261231-2b110691",
+    "step_export":  false,
+    "stage":  "component_geometry",
+    "accepted_component_ids":  [
+                                   null
+                               ],
+    "runtime":  "Local Ollama qwen2.5-coder:3b; current source staged workflow",
+    "failed_component_plan":  {
+                                  "id":  "chassis",
+                                  "name":  "Chassis",
+                                  "role":  "structural_support",
+                                  "parent_id":  "automobile",
+                                  "outer_dimensions_mm":  {
+                                                              "length":  2700.0,
+                                                              "width":  800.0,
+                                                              "height":  150.0
+                                                          },
+                                  "internal_dimensions_mm":  {
+                                                                 "length":  2690.0,
+                                                                 "width":  790.0,
+                                                                 "height":  140.0
+                                                             },
+                                  "wall_thickness_mm":  10.0,
+                                  "features":  [
+                                                   "wheelbase_2700",
+                                                   "track_width_1600"
+                                               ],
+                                  "placement_translation_mm":  [
+                                                                   0.0,
+                                                                   -800.0,
+                                                                   0.0
+                                                               ]
+                              },
+    "prompt":  "Design a two-seat electric sports automobile with a wheelbase of 2700 mm and track width of 1600 mm. Include a chassis, body, battery, electric propulsion, suspension, steering, braking, cabin, and four separate wheels.",
+    "status":  "unresolved_failure",
+    "error":  "Component chassis failed after 6 SLM operation attempts: Component OCCT checks failed: Hollow component chassis must use a dimensioned box cutter for its planned rectangular cavity.",
+    "failed_component_id":  "chassis",
+    "date":  "2026-12-31",
+    "complete_assembly":  false,
+    "last_failed_raw_output":  "{\"status\": \"ready\", \"component_id\": \"chassis\", \"operations\": [{\"id\": \"box_outer\", \"kind\": \"extrude\", \"profile\": \"sketch_1\", \"distance\": 150.0, \"symmetric\": false}, {\"id\": \"sketch_1\", \"kind\": \"sketch\", \"profile\": { \"kind\": \"rectangle\", \"width\": 800.0, \"height\": 2700.0 }}, {\"id\": \"box_cavity_cutter\", \"kind\": \"extrude\", \"profile\": \"sketch_2\", \"distance\": 140.0, \"symmetric\": false}, {\"id\": \"sketch_2\", \"kind\": \"sketch\", \"profile\": { \"kind\": \"rectangle\", \"width\": 790.0, \"height\": 2690.0 }}, {\"id\": \"boolean_subtract_outer_minus_cutter\", \"kind\": \"boolean\", \"operation\": \"subtract\", \"target\": \"box_outer\", \"tool\": \"box_cavity_cutter\"}]}"
+}
