@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pytest
-from aeropkmech.cad_operations import CADDocument
+from aeropkmech.cad_operations import CADDocument, BoxOp, BooleanOp
 
 from aeropkmech.cad_generation import (
     CADToolPlan,
@@ -41,6 +41,8 @@ from aeropkmech.cad_generation import (
     PLAN_SYSTEM,
     _validate_requirement_scope,
     _component_operation_system,
+    _component_operation_schema,
+    _resolve_planned_cavity_center,
 )
 
 
@@ -772,7 +774,8 @@ def test_decomposition_retry_passes_prior_hierarchy_and_targeted_validation_erro
     prior = {"nodes": [{"id": "wing_left", "kind": "component"}, {"id": "engine_left", "kind": "component"}]}
     errors = ["The explicit requirement 'four-seat' requires 4 distinct seat component nodes, but the hierarchy contains 0."]
     request = _system_decomposition_request("Design a four-seat aircraft.", {"requirements": []}, prior, errors)
-    assert request["existing_hierarchy"] is prior
+    assert [node["id"] for node in request["existing_hierarchy"]["nodes"]] == ["wing_left", "engine_left"]
+    assert "responsibility" not in request["existing_hierarchy"]["nodes"][0]
     assert request["correction_context"]["validation_errors"] == errors
     assert "Preserve valid nodes" in request["correction_context"]["instruction"]
     assert request["explicit_physical_component_counts"] == [{"noun": "seat", "count": 4, "source_phrase": "four-seat"}]
@@ -808,6 +811,9 @@ def test_component_operation_context_only_requests_hollow_geometry_when_plan_has
     specified = CADAssemblyPlan.model_validate({"name": "Concept", "coordinate_convention": "local_component_center_then_one_assembly_translation",
         "overall_dimensions_mm": {}, "components": [base | {"wall_thickness_mm": 5.0}]})
     assert "The validated component plan specifies a hollow body" in _component_operation_system(specified.components[0])
+    operation_schema = _component_operation_schema(specified.components[0])["properties"]["operations"]
+    assert {item["$ref"].rsplit("/", 1)[-1] for item in operation_schema["items"]["oneOf"]} == {"BoxOp", "BooleanOp"}
+    assert operation_schema["minItems"] == 3
 
 
 def test_component_plan_rejects_assembly_roles_and_features_owned_by_sibling_parts():
@@ -827,6 +833,33 @@ def test_component_plan_rejects_assembly_roles_and_features_owned_by_sibling_par
     assert any("nonphysical role 'container'" in error for error in errors)
     assert any("sibling physical components ['wing_left']" in error for error in errors)
     assert any("internal_dimensions_mm without a positive wall_thickness_mm" in error for error in errors)
+
+
+def test_cavity_cutter_center_resolves_only_after_exact_dimensions_and_single_boolean_match():
+    operations = [BoxOp(id="outer", kind="box", length=2700, width=800, height=150),
+        BoxOp(id="cutter", kind="box", length=2690, width=790, height=140),
+        BooleanOp(id="cut", kind="boolean", operation="subtract", target="outer", tool="cutter")]
+    targets = {"cavity_cutter": {"dimensions_mm": {"length": 2690, "width": 790, "height": 140}, "center_mm": [0, 0, 5]}}
+    resolved, note = _resolve_planned_cavity_center(operations, targets)
+    assert resolved[1].center == pytest.approx((0, 0, 5))
+    assert "validated component-local cavity center" in note
+    with pytest.raises(ValueError, match="do not match the validated internal dimensions"):
+        _resolve_planned_cavity_center([operations[0], operations[1].model_copy(update={"height": 139}), operations[2]], targets)
+    with pytest.raises(ValueError, match="one unambiguous subtractive Boolean"):
+        _resolve_planned_cavity_center([*operations, BooleanOp(id="cut_again", kind="boolean", operation="subtract", target="outer", tool="cutter")], targets)
+
+
+def test_hollow_component_dimensions_must_match_wall_thickness_before_cad_execution():
+    hierarchy = SystemDecompositionResponse.model_validate({"status": "ready", "root_system_id": "frame",
+        "nodes": [{"id": "frame", "name": "Frame", "kind": "system", "responsibility": "Root frame", "required_features": [], "depends_on": []},
+            {"id": "housing", "name": "Housing", "kind": "component", "parent_id": "frame", "responsibility": "Housing part", "required_features": [], "depends_on": []}], "relationships": []})
+    plan = CADAssemblyPlan.model_validate({"name": "Housing", "coordinate_convention": "local_component_center_then_one_assembly_translation",
+        "overall_dimensions_mm": {}, "components": [{"id": "housing", "name": "Housing", "role": "shell", "parent_id": "frame",
+            "outer_dimensions_mm": {"length": 100, "width": 60, "height": 30},
+            "internal_dimensions_mm": {"length": 81, "width": 40, "height": 20}, "wall_thickness_mm": 10,
+            "features": [], "placement_translation_mm": [0, 0, 0]}]})
+    errors = _validate_plan_hierarchy(plan, hierarchy)
+    assert any("expected 80 mm for the planned open cavity" in error for error in errors)
 
 
 def test_explicit_automobile_subsystems_cannot_be_silently_omitted():

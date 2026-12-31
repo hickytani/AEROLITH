@@ -1,0 +1,89 @@
+﻿{
+    "date":  "2026-12-31",
+    "runtime":  "Local Ollama qwen2.5-coder:3b; current source staged workflow",
+    "prompt":  "Design a two-seat electric sports automobile with a wheelbase of 2700 mm and track width of 1600 mm. Include a chassis, body, battery, electric propulsion, suspension, steering, braking, cabin, and four separate wheels.",
+    "acceptance":  {
+                       "step_export":  false,
+                       "reason":  "No run passed full component geometry, assembly relationship, completeness, and dimensional validation.",
+                       "complete_assembly":  false
+                   },
+    "runs":  [
+                 {
+                     "id":  "p0-auto-countctx-20261231-2b110691",
+                     "failed_component_id":  "chassis",
+                     "failed_component_plan":  [
+                                                   {
+                                                       "id":  "chassis",
+                                                       "name":  "Chassis",
+                                                       "role":  "structural_support",
+                                                       "parent_id":  "automobile",
+                                                       "outer_dimensions_mm":  {
+                                                                                   "length":  2700.0,
+                                                                                   "width":  800.0,
+                                                                                   "height":  150.0
+                                                                               },
+                                                       "internal_dimensions_mm":  {
+                                                                                      "length":  2690.0,
+                                                                                      "width":  790.0,
+                                                                                      "height":  140.0
+                                                                                  },
+                                                       "wall_thickness_mm":  10.0,
+                                                       "features":  [
+                                                                        "wheelbase_2700",
+                                                                        "track_width_1600"
+                                                                    ],
+                                                       "placement_translation_mm":  [
+                                                                                        0.0,
+                                                                                        -800.0,
+                                                                                        0.0
+                                                                                    ]
+                                                   }
+                                               ],
+                     "last_failed_raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"chassis\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"box\",\n      \"length\": 2700,\n      \"width\": 800,\n      \"height\": 150\n    },\n    {\n      \"id\": \"box_cavity_cutter\",\n      \"kind\": \"box\",\n      \"length\": 2690,\n      \"width\": 790,\n      \"height\": 140\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"box_cavity_cutter\"\n    }\n  ]\n}",
+                     "error":  "Component chassis failed after 6 SLM operation attempts: Component OCCT checks failed: Component chassis length-side wall is 5.000 mm, not the planned 10.000 mm.; Component chassis width-side wall is 5.000 mm, not the planned 10.000 mm.",
+                     "partial_geometry":  null,
+                     "accepted_component_ids":  [
+                                                    null
+                                                ],
+                     "status":  "unresolved_failure",
+                     "stage":  "component_retry",
+                     "system_decomposition_errors":  [
+                                                         "Hierarchy must satisfy these deterministic checks: The explicit requirement \u0027two-seat\u0027 requires 2 distinct seat component nodes, but the hierarchy contains 0. Use one component node per physical item with unique stable IDs. The request explicitly names \u0027seat\u0027, but no physical component node covers that entity in its id, name, responsibility, or required features."
+                                                     ]
+                 },
+                 {
+                     "id":  "p0-auto-wallfix-20261231-2f01453d",
+                     "failed_component_id":  null,
+                     "failed_component_plan":  null,
+                     "last_failed_raw_output":  null,
+                     "error":  "Structured engineering stage failed: Model context exceeds the configured character limit.",
+                     "partial_geometry":  null,
+                     "accepted_component_ids":  [
+                                                    null
+                                                ],
+                     "status":  "unresolved_failure",
+                     "stage":  "system_decomposition",
+                     "system_decomposition_errors":  [
+                                                         "Hierarchy must satisfy these deterministic checks: Hierarchy node chassis_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node body_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node battery_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node propulsion_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node suspension_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node steering_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node braking_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. Hierarchy node cabin_system is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. The explicit requirement \u0027two-seat\u0027 requires 2 distinct seat component nodes, but the hierarchy contains 0. Use one component node per physical item with unique stable IDs. The request explicitly names \u0027seat\u0027, but no physical component node covers that entity in its id, name, responsibility, or required features."
+                                                     ]
+                 },
+                 {
+                     "id":  "p0-auto-contextfix-20261231-920fcf9b",
+                     "failed_component_id":  null,
+                     "failed_component_plan":  null,
+                     "last_failed_raw_output":  null,
+                     "error":  "System hierarchy validation failed: Hierarchy node subsystem_chassis_2 is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children.",
+                     "partial_geometry":  null,
+                     "accepted_component_ids":  [
+                                                    null
+                                                ],
+                     "status":  "unresolved_failure",
+                     "stage":  "system_decomposition",
+                     "system_decomposition_errors":  [
+                                                         "Hierarchy must satisfy these deterministic checks: The explicit requirement \u0027two-seat\u0027 requires 2 distinct seat component nodes, but the hierarchy contains 1. Use one component node per physical item with unique stable IDs. The request explicitly names \u0027chassis\u0027, but no physical component node covers that entity in its id, name, responsibility, or required features.",
+                                                         "Hierarchy must satisfy these deterministic checks: Hierarchy node subsystem_chassis_2 is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children. The explicit requirement \u0027two-seat\u0027 requires 2 distinct seat component nodes, but the hierarchy contains 1. Use one component node per physical item with unique stable IDs.",
+                                                         "Hierarchy must satisfy these deterministic checks: Hierarchy node subsystem_chassis_2 is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children."
+                                                     ]
+                 }
+             ]
+}

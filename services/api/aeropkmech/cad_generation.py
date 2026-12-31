@@ -495,6 +495,15 @@ def _validate_plan_hierarchy(plan: CADAssemblyPlan, decomposition: SystemDecompo
             errors.append(f"CAD component {component_id} has nonphysical role {component.role!r}; each planned component must describe one physical part, not an assembly container.")
         if any(float(value) > 0 for value in component.internal_dimensions_mm.values()) and not (component.wall_thickness_mm and component.wall_thickness_mm > 0):
             errors.append(f"CAD component {component_id} specifies internal_dimensions_mm without a positive wall_thickness_mm. If this is not an explicitly requested hollow part, clear the internal dimensions; otherwise state a positive wall dimension in the plan.")
+        elif component.wall_thickness_mm and component.wall_thickness_mm > 0 and component.internal_dimensions_mm:
+            wall = float(component.wall_thickness_mm)
+            for long_name, short_name, wall_faces in (("length", "x", 2), ("width", "y", 2), ("height", "z", 1)):
+                outer = component.outer_dimensions_mm.get(long_name, component.outer_dimensions_mm.get(short_name))
+                inner = component.internal_dimensions_mm.get(long_name, component.internal_dimensions_mm.get(short_name))
+                if inner is not None and outer is not None:
+                    expected_inner = float(outer) - wall_faces * wall
+                    if abs(float(inner) - expected_inner) > 0.05:
+                        errors.append(f"CAD component {component_id} internal {long_name} {float(inner):g} mm contradicts outer {long_name} {float(outer):g} mm and wall {wall:g} mm; expected {expected_inner:g} mm for the planned open cavity.")
         for feature in component.features:
             normalized_feature = feature.lower().replace("-", "_").replace(" ", "_")
             peer_ids = [peer_id for peer_id in component_ids - {component_id}
@@ -591,6 +600,15 @@ def _system_decomposition_request(user_request: str, requirements: dict[str, Any
     """Build a retry context that preserves valid system nodes and states exact defects."""
     required_entities = [entity for entity, aliases in _ENGINEERING_ENTITY_ALIASES.items()
         if any(re.search(rf"\b{re.escape(alias)}\b", user_request, re.IGNORECASE) for alias in aliases)]
+    compact_hierarchy = None
+    if isinstance(previous_hierarchy, dict):
+        compact_hierarchy = {
+            "root_system_id": previous_hierarchy.get("root_system_id"),
+            "nodes": [{key: node[key] for key in ("id", "name", "kind", "parent_id", "required_features", "instance_count") if key in node}
+                for node in previous_hierarchy.get("nodes", []) if isinstance(node, dict)],
+            "relationships": [{key: relationship[key] for key in ("source_id", "target_id", "kind") if key in relationship}
+                for relationship in previous_hierarchy.get("relationships", []) if isinstance(relationship, dict)],
+        }
     return {
         "user_request": user_request,
         "requirements": requirements,
@@ -599,7 +617,7 @@ def _system_decomposition_request(user_request: str, requirements: dict[str, Any
             for noun, count, phrase in _explicit_physical_noun_counts(user_request)
         ],
         "explicit_physical_entities": required_entities,
-        "existing_hierarchy": previous_hierarchy,
+        "existing_hierarchy": compact_hierarchy,
         "correction_context": {
             "validation_errors": list(validation_errors),
             "instruction": "Preserve valid nodes, IDs, parent relationships, and requirements. Make only the changes needed to resolve these errors.",
@@ -718,6 +736,52 @@ def _component_operation_system(part: CADPlanComponent) -> str:
     return system
 
 
+def _component_operation_schema(part: CADPlanComponent) -> dict[str, Any]:
+    """Expose only operations compatible with the already validated component plan."""
+    schema = CADPartOperationResponse.model_json_schema()
+    hollow_box = (any(float(value) > 0 for value in part.internal_dimensions_mm.values())
+        and part.wall_thickness_mm is not None and part.wall_thickness_mm > 0)
+    if not hollow_box:
+        return schema
+    allowed = {"box", "boolean"}
+    operations = schema["properties"]["operations"]
+    items = operations["items"]
+    items["oneOf"] = [reference for reference in items["oneOf"]
+        if reference.get("$ref", "").rsplit("/", 1)[-1].removesuffix("Op").lower() in allowed]
+    items["discriminator"]["mapping"] = {
+        kind: reference for kind, reference in items["discriminator"]["mapping"].items() if kind in allowed
+    }
+    operations["minItems"] = 3  # outer box, cavity cutter, subtractive Boolean
+    return schema
+
+
+def _resolve_planned_cavity_center(operations: list[CADOperation], required_targets: dict[str, Any]) -> tuple[list[CADOperation], str | None]:
+    """Place one dimension-checked rectangular cavity cutter at its derived local center."""
+    cavity = required_targets.get("cavity_cutter")
+    if not isinstance(cavity, dict):
+        return operations, None
+    cuts = [operation for operation in operations if isinstance(operation, BooleanOp) and operation.operation == "subtract"]
+    if len(cuts) != 1:
+        raise ValueError(f"A single planned rectangular cavity needs one unambiguous subtractive Boolean; found {len(cuts)}.")
+    cut = cuts[0]
+    tool = next((operation for operation in operations if operation.id == cut.tool), None)
+    if not isinstance(tool, BoxOp):
+        raise ValueError(f"Planned cavity Boolean {cut.id} must subtract a compatible BoxOp cutter; selected tool {cut.tool!r} is not a box.")
+    expected = cavity.get("dimensions_mm", {})
+    expected_dimensions = (expected.get("length", expected.get("x")), expected.get("width", expected.get("y")), expected.get("height", expected.get("z")))
+    actual_dimensions = (tool.length, tool.width, tool.height)
+    if any(value is None for value in expected_dimensions) or any(abs(float(actual) - float(want)) > 0.05 for actual, want in zip(actual_dimensions, expected_dimensions)):
+        raise ValueError(f"Cavity cutter dimensions {actual_dimensions} do not match the validated internal dimensions {expected_dimensions}; leave cutter size for targeted SLM correction.")
+    center = cavity.get("center_mm")
+    if not isinstance(center, (list, tuple)) or len(center) != 3:
+        raise ValueError("Validated component plan lacks a three-axis derived cavity center.")
+    if all(abs(float(actual) - float(want)) <= 0.05 for actual, want in zip(tool.center, center)):
+        return operations, None
+    resolved_tool = tool.model_copy(update={"center": tuple(float(value) for value in center)})
+    resolved = [resolved_tool if operation.id == tool.id else operation for operation in operations]
+    return resolved, f"Placed subtractive box {tool.id} at validated component-local cavity center {list(center)} mm after matching its planned internal dimensions."
+
+
 def _generate_planned_document(
     provider: OllamaProvider,
     prompt: str,
@@ -758,7 +822,7 @@ def _generate_planned_document(
                 "correction_context": component_feedback,
                 "instruction": component_instruction,
             }
-            raw = __import__("asyncio").run(provider.generate(json.dumps(request, ensure_ascii=False), system=component_system, max_output_chars=10000, format_schema=CADPartOperationResponse.model_json_schema(), max_output_tokens=900))
+            raw = __import__("asyncio").run(provider.generate(json.dumps(request, ensure_ascii=False), system=component_system, max_output_chars=10000, format_schema=_component_operation_schema(part), max_output_tokens=900))
             attempt = {"component_id": part.id, "index": index, "raw_output": raw}
             attempts.append(attempt)
             try:
@@ -785,6 +849,9 @@ def _generate_planned_document(
                     if missing:
                         raise ValueError(f"Operation {op.id} references missing or forward operation id(s) {missing}; dependencies must refer to earlier operations in this component sequence.")
                     seen.add(op.id)
+                part_ops, cavity_resolution = _resolve_planned_cavity_center(part_ops, constraints[part.id])
+                if cavity_resolution:
+                    attempt["deterministic_geometry_resolutions"] = [cavity_resolution]
                 final = part_ops[-1]
                 component = {"id": part.id, "name": part.name, "operation": final.id, "translation": list(part.placement_translation_mm)}
                 subdocument = CADDocument.model_validate({"name": plan.name, "operations": [op.model_dump(mode="json") for op in part_ops], "components": [component], "model_notes": plan.assumptions})
