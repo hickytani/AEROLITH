@@ -280,9 +280,9 @@ class CADPlanResponse(StrictModel):
     plan: CADAssemblyPlan | None = None
 
 
-REQUIREMENTS_SYSTEM = """Interpret the natural-language engineering request into the supplied structured schema. Preserve explicit facts and units exactly. Separate explicit, derived, assumed, and unknown information. Do not invent performance requirements, materials, loads, safety factors, or analyses. Ask a clarification only when missing information prevents a meaningful conceptual geometry; otherwise list it as unknown and proceed with bounded assumptions. Keep at most six concise requirements. Group related dimensions in one requirement and do not repeat arithmetic already supplied as derived constraints. This stage does not generate CAD operations."""
+REQUIREMENTS_SYSTEM = """Interpret only the current natural-language engineering request and the supplied current-request constraints. Do not carry assumptions from any earlier design or example. Preserve explicit facts and units exactly. Separate explicit, derived, assumed, and unknown information. Do not invent performance requirements, materials, loads, safety factors, or analyses. Do not add enclosure, wall-thickness, cavity, or lid requirements unless the current request explicitly asks for them. Ask a clarification only when missing information prevents a meaningful conceptual geometry; otherwise list it as unknown and proceed with bounded assumptions. Keep at most six concise requirements. Group related dimensions in one requirement and do not repeat arithmetic already supplied as derived constraints. This stage does not generate CAD operations."""
 
-DECOMPOSITION_SYSTEM = """Decompose the requested engineering design into a generic hierarchy: system, subsystem, assembly, and component. Do not use a predefined project family or omit a major explicitly requested subsystem or physical item. Use stable lowercase IDs. Every component node represents exactly one physical part; set instance_count to 1 and give repeated physical parts distinct stable IDs so each can have its own placement. Keep assemblies and subsystems as containers, never physical CAD components. Each component node states its responsibility and required geometric features. Parent IDs define the tree; depends_on records ordering or interface dependencies. Relationships describe intended packaging or interfaces without claiming they are mechanically solved. The hierarchy must be sufficient to guide independent component geometry generation. Return only schema-conforming JSON."""
+DECOMPOSITION_SYSTEM = """Decompose only the current request into a generic hierarchy: system, subsystem, assembly, and physical component. Do not use a predefined product template and do not omit an explicitly requested physical item. Use stable lowercase IDs. Every component node represents exactly one physical part; set instance_count to 1 and give repeated physical parts distinct stable IDs so each can have its own placement. Keep assemblies and subsystems as containers, never physical CAD components. Each component node states its responsibility and required geometric features. Parent IDs define the tree; depends_on records ordering or interface dependencies. Relationships describe intended packaging or interfaces without claiming they are mechanically solved. Mark intentional nested packaging with a `contains` relationship and a clear description; do not label an unverified intersection as a fit. If correction_context contains validation errors, preserve valid prior nodes and IDs and make only the smallest changes needed to satisfy every listed error. The hierarchy must be sufficient to guide independent component geometry generation. Return only schema-conforming JSON."""
 
 
 def _validate_hierarchy(decomposition: SystemDecompositionResponse) -> list[str]:
@@ -427,15 +427,56 @@ def _validate_named_component_counts(decomposition: SystemDecompositionResponse,
     return errors
 
 
+_ENGINEERING_ENTITY_ALIASES: dict[str, tuple[str, ...]] = {
+    "wing": ("wing", "airfoil", "lifting surface"),
+    "fuselage": ("fuselage", "airframe body"),
+    "tail": ("tail", "empennage", "stabilizer", "fin"),
+    "landing gear": ("landing gear", "undercarriage", "gear leg", "strut"),
+    "engine": ("engine", "powerplant"),
+    "seat": ("seat", "seating position"),
+    "wheel": ("wheel", "tire", "tyre"),
+    "chassis": ("chassis", "frame", "subframe"),
+    "battery": ("battery", "energy storage pack"),
+    "propulsion": ("propulsion", "powertrain", "traction motor", "drive motor"),
+    "suspension": ("suspension", "spring", "damper", "shock absorber"),
+    "steering": ("steering", "steer rack", "steering column"),
+    "braking": ("braking", "brake", "disc rotor", "caliper"),
+    "cabin": ("cabin", "cockpit", "interior module"),
+}
+
+
+def _validate_explicit_entity_coverage(decomposition: SystemDecompositionResponse, prompt: str) -> list[str]:
+    """Require hierarchy leaves for major physical entities named by the user.
+
+    This is a reusable vocabulary check over user-stated nouns, not a product
+    template. It does not add requirements that are absent from the prompt.
+    """
+    components = [node for node in decomposition.nodes if node.kind == "component"]
+    component_text = [" ".join((node.id, node.name, node.responsibility, *node.required_features)).lower().replace("_", " ")
+        for node in components]
+    errors: list[str] = []
+    for entity, aliases in _ENGINEERING_ENTITY_ALIASES.items():
+        if not re.search(rf"\b{re.escape(entity)}\b", prompt, re.IGNORECASE):
+            continue
+        patterns = [re.compile(rf"\b{re.escape(alias).replace(r'\ ', r'\s+')}s?\b", re.IGNORECASE) for alias in aliases]
+        if not any(any(pattern.search(text) for pattern in patterns) for text in component_text):
+            errors.append(f"The request explicitly names '{entity}', but no physical component node covers that entity in its id, name, responsibility, or required features.")
+    return errors
+
+
 def _validate_decomposition_against_request(decomposition: SystemDecompositionResponse, prompt: str) -> list[str]:
     # A system request does not imply a single physical part just because the
     # user did not literally say “assembly” or “multiple components”.
     expected = _explicit_component_count(prompt, default_single=False)
     actual = sum(node.kind == "component" for node in decomposition.nodes)
     errors = []
+    for node in decomposition.nodes:
+        if node.kind == "component" and re.search(r"\b(?:subsystem|system)\b", f"{node.id} {node.name}".replace("_", " "), re.IGNORECASE):
+            errors.append(f"Hierarchy node {node.id} is named as a system or subsystem but marked as a physical component. Keep it as a container and give its required geometry to concrete physical component children.")
     if expected is not None and actual != expected:
         errors.append(f"The request specifies {expected} distinct physical component(s); the hierarchy contains {actual}. Assemblies and subsystems are containers, not additional physical CAD components. Preserve one component node per physical part and use geometry features inside each component.")
     errors.extend(_validate_named_component_counts(decomposition, prompt))
+    errors.extend(_validate_explicit_entity_coverage(decomposition, prompt))
     return errors
 
 
@@ -448,6 +489,18 @@ def _validate_plan_hierarchy(plan: CADAssemblyPlan, decomposition: SystemDecompo
     for component_id in set(actual) & set(expected):
         if actual[component_id].parent_id != expected[component_id].parent_id:
             errors.append(f"CAD component {component_id} must retain hierarchy parent {expected[component_id].parent_id!r}.")
+    component_ids = set(actual)
+    for component_id, component in actual.items():
+        if re.search(r"\b(container|system|subsystem|assembly)\b", component.role, re.IGNORECASE):
+            errors.append(f"CAD component {component_id} has nonphysical role {component.role!r}; each planned component must describe one physical part, not an assembly container.")
+        if any(float(value) > 0 for value in component.internal_dimensions_mm.values()) and not (component.wall_thickness_mm and component.wall_thickness_mm > 0):
+            errors.append(f"CAD component {component_id} specifies internal_dimensions_mm without a positive wall_thickness_mm. If this is not an explicitly requested hollow part, clear the internal dimensions; otherwise state a positive wall dimension in the plan.")
+        for feature in component.features:
+            normalized_feature = feature.lower().replace("-", "_").replace(" ", "_")
+            peer_ids = [peer_id for peer_id in component_ids - {component_id}
+                if normalized_feature == peer_id or re.search(rf"\b{re.escape(peer_id)}\b", feature.lower().replace(" ", "_"))]
+            if peer_ids:
+                errors.append(f"CAD component {component_id} lists sibling physical components {sorted(peer_ids)} as its own geometric features; keep each physical part's geometry on its own component node.")
     return errors
 
 
@@ -529,7 +582,43 @@ def _normalize_component_operation_response(raw: str, expected_component_id: str
     return response, normalized_response
 
 
-PLAN_SYSTEM = """Return one compact JSON object matching the supplied schema. Use mm and obey derived_request_constraints exactly. Axis convention is X=length, Y=width/depth, Z=height. Make one component record per separate physical part. If the request describes one integrated object, keep its base, legs, ribs, fins, bosses, and similar features inside one CAD component; do not turn features into separate parts. Component geometry is centered at its local origin; placement_translation_mm is applied once. A hollow open-top body has an internal cavity and a floor. A solid plate has empty internal_dimensions_mm, zero wall_thickness_mm, and no hollow feature. A removable lid is a separate solid plate. If lid thickness is an assumption, assumptions MUST contain the string 'lid_thickness_mm=<number>; included_in_overall_height=true'. Never place commentary or repeated instructions inside a dimension value. Do not emit CAD operations or claim engineering verification."""
+PLAN_SYSTEM = """Return one compact JSON object matching the supplied schema. Use mm and obey the current request's derived_request_constraints exactly. Axis convention is X=length, Y=width/depth, Z=height. Make one component record per separate physical part. If the request describes one integrated object, keep its base, legs, ribs, fins, bosses, and similar features inside one CAD component; do not turn features into separate parts. Component geometry is centered at its local origin; placement_translation_mm is applied once. Do not add an enclosure, cavity, wall thickness, hollow feature, or lid unless required by the current request. A nonempty internal_dimensions_mm means a hollow part and requires a positive wall_thickness_mm. If a hollow part is not explicitly requested and its wall is unspecified, leave internal_dimensions_mm empty instead of inventing a wall or cavity. Do not carry geometry assumptions over from another design. Never place commentary or repeated instructions inside a dimension value. Do not emit CAD operations or claim engineering verification."""
+
+
+def _system_decomposition_request(user_request: str, requirements: dict[str, Any],
+                                  previous_hierarchy: dict[str, Any] | None,
+                                  validation_errors: list[str]) -> dict[str, Any]:
+    """Build a retry context that preserves valid system nodes and states exact defects."""
+    required_entities = [entity for entity, aliases in _ENGINEERING_ENTITY_ALIASES.items()
+        if any(re.search(rf"\b{re.escape(alias)}\b", user_request, re.IGNORECASE) for alias in aliases)]
+    return {
+        "user_request": user_request,
+        "requirements": requirements,
+        "explicit_physical_component_counts": [
+            {"noun": noun, "count": count, "source_phrase": phrase}
+            for noun, count, phrase in _explicit_physical_noun_counts(user_request)
+        ],
+        "explicit_physical_entities": required_entities,
+        "existing_hierarchy": previous_hierarchy,
+        "correction_context": {
+            "validation_errors": list(validation_errors),
+            "instruction": "Preserve valid nodes, IDs, parent relationships, and requirements. Make only the changes needed to resolve these errors.",
+        } if validation_errors else None,
+    }
+
+
+def _validate_requirement_scope(requirements: EngineeringRequirementsResponse, user_request: str) -> list[str]:
+    """Reject remembered product assumptions that are outside this request."""
+    text = user_request.lower()
+    asks_for_enclosure = bool(re.search(r"\b(enclosure|housing|case|cabinet|hollow|cavity|lid|cover)\b", text))
+    if asks_for_enclosure:
+        return []
+    scoped_terms = ("enclosure", "housing", "wall thickness", "cavity", "lid thickness", "lid", "cover")
+    unrelated = [value for value in [*requirements.assumptions,
+        *(item.statement for item in requirements.requirements)]
+        if any(term in value.lower() for term in scoped_terms)]
+    return ["Current request does not ask for an enclosure, cavity, wall thickness, or lid; remove these unrelated assumptions: "
+        + ", ".join(unrelated)] if unrelated else []
 
 
 CAD_SYSTEM = """Build the operation sequence for the supplied validated design plan. Return a CADDocument in the response schema. Use numeric scalar values and mm. Coordinate convention: every primitive center is in that component's local coordinates; for a centered box use center [0,0,0]. CADComponent.translation applies the plan placement exactly once. Never put the assembly placement in an operation center. Make exactly one final CADComponent for each planned physical component, with matching id and name. For every planned hollow part, create a centered outer box, an inner box cutter with the planned internal dimensions and local center from required_operation_targets, then a boolean subtract outer minus cutter and use that boolean as the component's operation. The cutter top face is coplanar with the outer top; it must have no top gap. Do not create hollow cuts for a solid lid. A separate lid is one centered box. Never approximate a box with a sketch/extrude. Do not add other components. Separate parts must not overlap. Preserve all plan dimensions and placements. Add plan assumptions to model_notes verbatim. Use only schema-supported operations and return no prose or code."""
@@ -611,6 +700,24 @@ def _effective_component_translation(component: Any) -> tuple[float, float, floa
     return (translation.x, translation.y, translation.z)
 
 
+def _component_operation_system(part: CADPlanComponent) -> str:
+    system = ("Return only this component's operation list matching the schema. Use numeric scalars, never parameter references. "
+        "IDs are unique and dependencies point only to earlier operations. Extrude.profile must equal the exact id of an earlier SketchOp; "
+        "do not refer to a sketch that is absent from the sequence and do not append '.profile'. Boolean target and tool must equal earlier "
+        "solid operation IDs. Axis convention: X=length, Y=width/depth, Z=height; XY sketches span X/Y and extrude along Z; XZ sketches "
+        "span X/Z and extrude along Y. All primitive centers are component-local; placement is applied once after local geometry is built. "
+        "Generate geometry only for the current component and realize only features in its validated component plan. A simple solid uses one centered box. "
+        "Do not add a cavity, wall, hollow body, lid, or unrelated component geometry unless the validated component plan requires it.")
+    has_internal_geometry = any(float(value) > 0 for value in part.internal_dimensions_mm.values())
+    if has_internal_geometry and part.wall_thickness_mm is not None and part.wall_thickness_mm > 0:
+        system += (" The validated component plan specifies a hollow body; create the outer solid, the exact cavity cutter from "
+            "required_operation_targets, and subtract the cutter from the outer solid.")
+    elif has_internal_geometry:
+        system += (" The plan lists internal dimensions but does not specify positive wall thickness; do not invent a cavity cutter "
+            "or a wall dimension. Use the outer solid and preserve the missing wall thickness as unresolved.")
+    return system
+
+
 def _generate_planned_document(
     provider: OllamaProvider,
     prompt: str,
@@ -630,6 +737,17 @@ def _generate_planned_document(
             continue
         component_feedback = ""
         accepted: list[CADOperation] | None = None
+        component_system = _component_operation_system(part)
+        component_instruction = ("Generate only this component's operation list. Use numeric scalars. Return a sequence whose every referenced profile, target, tool, source, or path exists as an earlier operation id in this same sequence. "
+            "For an extrusion, first add a SketchOp with an inline closed profile and then reference that exact sketch id; never invent sketch ids or add '.profile'. "
+            "Realize only the current validated component plan, in one connected solid. The first outer primitive is centered at [0,0,0]. Do not emit the CAD component record.")
+        has_internal_geometry = any(float(value) > 0 for value in part.internal_dimensions_mm.values())
+        if has_internal_geometry and part.wall_thickness_mm is not None and part.wall_thickness_mm > 0:
+            component_instruction += " The plan explicitly includes a positive wall thickness; create its specified cavity and subtract it from the outer solid."
+        elif has_internal_geometry:
+            component_instruction += " Internal dimensions have no positive wall thickness. Do not create an inner cutter, cavity, or invented wall; preserve the outer geometry and leave this inconsistency visible to validation."
+        else:
+            component_instruction += " The plan has no internal dimensions; do not create a cavity or inner cutter."
         for index in range(MAX_CORRECTIONS + 1):
             normalized_response: dict[str, Any] | None = None
             request = {
@@ -638,9 +756,9 @@ def _generate_planned_document(
                 "required_operation_targets": constraints[part.id],
                 "coordinate_convention": "all operation centers are component-local; X=length, Y=width/depth, Z=height; XY sketches span X/Y and extrude along Z; XZ sketches span X/Z and extrude along Y; use [0,0,0] for a centered outer primitive; component placement is applied exactly once after all operations",
                 "correction_context": component_feedback,
-                "instruction": "Generate only this component's operation list. Use numeric values for every scalar; do not use parameter references. Realize every planned feature in one connected component solid. A simple block, plate, or lid uses one centered box. A composite bracket, frame, pedestal, ribbed part, or other multi-feature shape needs a sequence of schema-supported sketches, extrusions, primitives, and boolean unions/cuts as required; do not replace it with a bounding box. Every requested hole group must be modeled with HoleOp, using the exact requested diameter and count; place each start on the surface, point its axis inward, target the accumulated solid, and chain successive hole cuts. For a planned rectangular hollow body, create the outer box, exact cavity cutter and subtractive boolean from required_operation_targets. The first outer primitive is centered at [0,0,0]; later feature primitives may be offset in component-local coordinates. CADComponent.translation applies the assembly placement exactly once. Do not emit the CAD component record. Preserve the exact component_id.",
+                "instruction": component_instruction,
             }
-            raw = __import__("asyncio").run(provider.generate(json.dumps(request, ensure_ascii=False), system="Return only this component's operation list matching the schema. Use numeric scalars, never parameter references. IDs are unique and dependencies point only to earlier operation IDs. Extrude.profile must equal an earlier sketch operation's exact id; create that sketch first with a complete rectangle/circle/polygon/path profile, then reference only its id (never append '.profile'). Boolean target and tool must equal earlier solid operation IDs, never feature labels such as 'box', 'rectangle', or 'cutter' unless those are actual IDs. Axis convention: X=length, Y=width/depth, Z=height; XY sketches extrude along Z and XZ sketches extrude across Y. All primitive centers are component-local; CADComponent.translation is applied only after feature construction. A simple solid or lid can be one centered box. Composite planned features need multiple operations and boolean unions/cuts; do not use one bounding box in place of the requested shape. Every requested hole group must use HoleOp with its exact diameter/count, a start on the solid surface, an inward axis, and a target that chains from the accumulated solid. For a hollow rectangular box use the exact cutter center in required_operation_targets, then subtract.", max_output_chars=10000, format_schema=CADPartOperationResponse.model_json_schema(), max_output_tokens=900))
+            raw = __import__("asyncio").run(provider.generate(json.dumps(request, ensure_ascii=False), system=component_system, max_output_chars=10000, format_schema=CADPartOperationResponse.model_json_schema(), max_output_tokens=900))
             attempt = {"component_id": part.id, "index": index, "raw_output": raw}
             attempts.append(attempt)
             try:
@@ -718,9 +836,37 @@ def _generate_planned_document(
     return document, attempts
 
 
-def _validate_plan_document(plan: CADAssemblyPlan, document: CADDocument, result: dict[str, Any]) -> list[str]:
+def _explicitly_contained_overlap(pair: dict[str, Any], result: dict[str, Any], relationships: list[SystemRelationship] | None) -> bool:
+    kinds = {"contains", "contained by", "contained in", "inside", "nested in"}
+    component_a = pair.get("component_a")
+    component_b = pair.get("component_b")
+    if not component_a or not component_b or not relationships:
+        return False
+    declared = any({relation.source_id, relation.target_id} == {component_a, component_b}
+        and re.sub(r"[_-]+", " ", relation.kind.strip().lower()) in kinds for relation in relationships)
+    if not declared:
+        return False
+    first = result["components"].get(component_a)
+    second = result["components"].get(component_b)
+    if first is None or second is None:
+        return False
+    left, right = first.BoundingBox(), second.BoundingBox()
+    def within(inner, outer) -> bool:
+        return (inner.xmin >= outer.xmin - 0.05 and inner.xmax <= outer.xmax + 0.05
+            and inner.ymin >= outer.ymin - 0.05 and inner.ymax <= outer.ymax + 0.05
+            and inner.zmin >= outer.zmin - 0.05 and inner.zmax <= outer.zmax + 0.05)
+    bounds_contained = within(left, right) or within(right, left)
+    smaller_volume = min(float(first.Volume()), float(second.Volume()))
+    intersection_volume = float(pair.get("volume_mm3", 0.0))
+    return bounds_contained and smaller_volume > 1e-9 and abs(intersection_volume - smaller_volume) <= max(1e-5, smaller_volume * 1e-8)
+
+
+def _validate_plan_document(plan: CADAssemblyPlan, document: CADDocument, result: dict[str, Any], prompt: str | None = None,
+                            relationships: list[SystemRelationship] | None = None) -> list[str]:
     errors: list[str] = []
     for overlap in result.get("overlap_pairs", []):
+        if _explicitly_contained_overlap(overlap, result, relationships):
+            continue
         first = overlap.get("component_a", "component_a")
         second = overlap.get("component_b", "component_b")
         volume = overlap.get("volume_mm3")
@@ -783,11 +929,11 @@ def _validate_plan_document(plan: CADAssemblyPlan, document: CADDocument, result
         actual = result["bounds_mm"].get({"length":"x", "width":"y", "height":"z"}.get(dim, dim))
         if actual is not None and abs(actual - expected) > 0.05:
             errors.append(f"Assembled external {dim} is {actual:.3f} mm; plan requires {expected:.3f} mm.")
-    if result.get("overlap_pairs"):
-        errors.append(f"Components overlap: {result['overlap_pairs']}.")
     for assumption in plan.assumptions:
         if assumption not in document.model_notes:
             errors.append(f"Documented design assumption is missing from model_notes: {assumption}")
+    if prompt:
+        errors.extend(_validate_named_assembly_extents(plan, result, prompt))
     return errors
 
 
@@ -823,6 +969,119 @@ def _named_linear_measurements(text: str) -> dict[str, float]:
                 result[key] = float(match.group("value").replace(",", "")) * factors[unit_key]
                 break
     return result
+
+
+def _validate_named_assembly_extents(plan: CADAssemblyPlan, result: dict[str, Any], prompt: str) -> list[str]:
+    """Check explicitly named aircraft and axle dimensions on executed solids."""
+    dimensions = _named_linear_measurements(prompt)
+    if not dimensions:
+        return []
+    errors: list[str] = []
+    descriptions = {part.id: " ".join((part.id, part.name, part.role, *part.features)).lower().replace("_", " ")
+        for part in plan.components}
+    boxes = {key: shape.BoundingBox() for key, shape in result["components"].items()}
+
+    if "wingspan" in dimensions:
+        wing_ids = [part_id for part_id, description in descriptions.items()
+            if re.search(r"\b(wing|airfoil|lifting surface)\b", description) and part_id in boxes]
+        if not wing_ids:
+            errors.append("The request specifies a wingspan, but no generated physical wing component can be dimensionally verified.")
+        else:
+            minimum = min(boxes[part_id].ymin for part_id in wing_ids)
+            maximum = max(boxes[part_id].ymax for part_id in wing_ids)
+            actual = maximum - minimum
+            if abs(actual - dimensions["wingspan"]) > 0.05:
+                errors.append(f"Executed wing geometry spans {actual:.3f} mm; the request requires {dimensions['wingspan']:.3f} mm.")
+            centerline = (minimum + maximum) / 2
+            if abs(centerline) > 0.05:
+                errors.append(f"Executed wing geometry is not symmetric about the assembly Y=0 centerline; span midpoint is {centerline:.3f} mm.")
+    if "fuselage_length" in dimensions:
+        fuselage_ids = [part_id for part_id, description in descriptions.items()
+            if re.search(r"\b(fuselage|airframe body)\b", description) and part_id in boxes]
+        if not fuselage_ids:
+            errors.append("The request specifies fuselage length, but no generated fuselage component can be dimensionally verified.")
+        else:
+            minimum = min(boxes[part_id].xmin for part_id in fuselage_ids)
+            maximum = max(boxes[part_id].xmax for part_id in fuselage_ids)
+            actual = maximum - minimum
+            if abs(actual - dimensions["fuselage_length"]) > 0.05:
+                errors.append(f"Executed fuselage geometry measures {actual:.3f} mm along X; the request requires {dimensions['fuselage_length']:.3f} mm.")
+    return errors
+
+
+def _resolve_wheel_relationships(plan: CADAssemblyPlan, document: CADDocument, prompt: str) -> tuple[CADAssemblyPlan, CADDocument, list[str], list[str]]:
+    """Place semantically labelled wheels from wheelbase/track dimensions.
+
+    The SLM may identify physical components, but a stated axle spacing is
+    solved deterministically in the assembly frame. X is longitudinal and Y
+    is lateral; the selected datum and sign convention are persisted as an
+    explicit assumption.
+    """
+    named = _named_linear_measurements(prompt)
+    wheelbase = named.get("wheelbase")
+    track = named.get("track_width")
+    if wheelbase is None and track is None:
+        return plan, document, [], []
+    errors: list[str] = []
+    changes: list[str] = []
+    if wheelbase is not None and wheelbase <= 0:
+        errors.append("Wheelbase must be positive before resolving assembly placement.")
+    if track is not None and track <= 0:
+        errors.append("Track width must be positive before resolving assembly placement.")
+    if errors:
+        return plan, document, changes, errors
+
+    descriptors = {part.id: " ".join((part.id, part.name, part.role)).lower().replace("_", " ") for part in plan.components}
+    result = execute(document)
+    boxes = {component_id: shape.BoundingBox() for component_id, shape in result["components"].items()}
+    wheelish = {part.id for part in plan.components if re.search(r"\b(wheels?|tires?|tyres?|axles?)\b", descriptors[part.id])}
+    front = [part_id for part_id in wheelish if re.search(r"\bfront\b", descriptors[part_id]) and part_id in boxes]
+    rear = [part_id for part_id in wheelish if re.search(r"\brear\b", descriptors[part_id]) and part_id in boxes]
+    left = [part_id for part_id in wheelish if re.search(r"\bleft\b", descriptors[part_id]) and re.search(r"\b(wheels?|tires?|tyres?)\b", descriptors[part_id]) and part_id in boxes]
+    right = [part_id for part_id in wheelish if re.search(r"\bright\b", descriptors[part_id]) and re.search(r"\b(wheels?|tires?|tyres?)\b", descriptors[part_id]) and part_id in boxes]
+    deltas: dict[str, list[float]] = {part.id: [0.0, 0.0, 0.0] for part in plan.components}
+
+    if wheelbase is not None:
+        if not front or not rear:
+            errors.append(f"The request specifies a {wheelbase:g} mm wheelbase, but generated component names do not identify both front and rear wheel/axle groups.")
+        else:
+            for part_id in front:
+                deltas[part_id][0] = -((boxes[part_id].xmin + boxes[part_id].xmax) / 2)
+            for part_id in rear:
+                deltas[part_id][0] = wheelbase - ((boxes[part_id].xmin + boxes[part_id].xmax) / 2)
+            changes.append(f"Resolved front/rear wheel center planes to X=0 and X={wheelbase:g} mm from the stated wheelbase.")
+    if track is not None:
+        if not left or not right:
+            errors.append(f"The request specifies a {track:g} mm track width, but generated component names do not identify left and right wheel groups.")
+        else:
+            for part_id in left:
+                deltas[part_id][1] = track / 2 - ((boxes[part_id].ymin + boxes[part_id].ymax) / 2)
+            for part_id in right:
+                deltas[part_id][1] = -track / 2 - ((boxes[part_id].ymin + boxes[part_id].ymax) / 2)
+            changes.append(f"Resolved left/right wheel center planes to Y=+{track/2:g} and Y=-{track/2:g} mm from the stated track width.")
+    if errors:
+        return plan, document, changes, errors
+
+    plan_parts = []
+    for part in plan.components:
+        delta = deltas[part.id]
+        if any(abs(value) > 1e-9 for value in delta):
+            translation = tuple(float(value) + delta[index] for index, value in enumerate(part.placement_translation_mm))
+            part = part.model_copy(update={"placement_translation_mm": translation})
+        plan_parts.append(part)
+    doc_components = []
+    for component in document.components:
+        delta = deltas.get(component.id, [0.0, 0.0, 0.0])
+        translation = tuple(float(value) + delta[index] for index, value in enumerate(component.translation))
+        doc_components.append(component.model_copy(update={"translation": translation}))
+    assumptions = list(plan.assumptions)
+    placement_note = "Vehicle frame placement resolved from explicit dimensions: X=longitudinal with front wheel plane at 0 mm; Y=lateral with vehicle left positive."
+    if placement_note not in assumptions:
+        assumptions.append(placement_note)
+    resolved_plan = plan.model_copy(update={"components": plan_parts, "assumptions": assumptions})
+    resolved_document = document.model_copy(update={"components": doc_components,
+        "model_notes": list(dict.fromkeys([*document.model_notes, *assumptions]))})
+    return resolved_plan, resolved_document, changes, errors
 
 
 def _validate_plan_against_request(plan: CADAssemblyPlan, prompt: str, baseline: dict[str, Any] | None = None, allow_multiple_components: bool | None = None) -> list[str]:
@@ -1298,7 +1557,23 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
             derived_constraints["derived_component_constraints"] = {"body_external_dimensions_mm":{"length":overall["length"],"width":overall["width"],"height":body_height},"body_internal_dimensions_mm":{"length":overall["length"]-2*wall,"width":overall["width"]-2*wall,"height":body_height-wall},"lid_external_dimensions_mm":{"length":overall["length"],"width":overall["width"],"height":lid_thickness},"body_translation_mm":[0,0,body_height/2],"lid_translation_mm":[0,0,body_height+lid_thickness/2]}
     _persist_draft(record)
     try:
-        requirements = _generate_stage(provider, "requirements", {"user_request": request_text, "derived_numeric_constraints": derived_constraints, "existing_requirements": parent.get("requirements") if parent else None}, REQUIREMENTS_SYSTEM, EngineeringRequirementsResponse, record, 500)
+        requirement_request = {"user_request": request_text, "derived_numeric_constraints": derived_constraints,
+            "existing_requirements": parent.get("requirements") if parent else None}
+        requirements = None
+        requirement_errors: list[str] = []
+        for _ in range(3):
+            staged_requirement_request = dict(requirement_request)
+            staged_requirement_request["correction_context"] = {"validation_errors": requirement_errors,
+                "instruction": "Keep every relevant requirement; remove only unrelated assumptions identified by validation."} if requirement_errors else None
+            requirements = _generate_stage(provider, "requirements", staged_requirement_request,
+                REQUIREMENTS_SYSTEM, EngineeringRequirementsResponse, record, 500)
+            requirement_errors = _validate_requirement_scope(requirements, request_text)
+            if not requirement_errors:
+                break
+            record["stages"]["requirements"]["correction_errors"].append("Requirements must satisfy deterministic scope checks: " + " ".join(requirement_errors))
+            _persist_draft(record)
+        if requirements is None or requirement_errors:
+            raise ValueError("Requirements stage retained unrelated assumptions: " + " ".join(requirement_errors))
         record["requirements"] = requirements.model_dump(mode="json")
         if requirements.status == "needs_clarification":
             record.update(status="needs_clarification", current_stage="clarification", questions=requirements.questions or requirements.missing_information, elapsed_seconds=round(time.perf_counter()-start, 3))
@@ -1308,7 +1583,10 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
         decomposition = None
         hierarchy_errors: list[str] = []
         for _ in range(3):
-            decomposition = _generate_stage(provider, "system_decomposition", {"user_request": request_text, "requirements": record["requirements"], "existing_hierarchy": parent.get("hierarchy") if parent else None}, DECOMPOSITION_SYSTEM, SystemDecompositionResponse, record, 4000)
+            previous_hierarchy = decomposition.model_dump(mode="json") if decomposition else (parent.get("hierarchy") if parent else None)
+            decomposition = _generate_stage(provider, "system_decomposition",
+                _system_decomposition_request(request_text, record["requirements"], previous_hierarchy, hierarchy_errors),
+                DECOMPOSITION_SYSTEM, SystemDecompositionResponse, record, 4000)
             decomposition, hierarchy_normalizations = _normalize_hierarchy(decomposition)
             hierarchy_errors = _validate_hierarchy(decomposition) + _validate_decomposition_against_request(decomposition, request_text)
             if not hierarchy_errors:
@@ -1352,7 +1630,11 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
     _constrain_plan_component_schema(plan_schema, decomposition)
     assembly_schema = plan_schema.get("$defs", {}).get("CADAssemblyPlan", {})
     assumed_lid_thickness = derived_constraints.get("assumed_lid_thickness_mm")
+    plan_system = PLAN_SYSTEM
     if assumed_lid_thickness is not None:
+        plan_system += (" This request explicitly describes a lid with no thickness; use the documented assumption "
+            f"lid_thickness_mm={float(assumed_lid_thickness):g}; included_in_overall_height=true. Keep the lid "
+            "as a separate solid component.")
         lid_node_ids = [node.id for node in component_nodes if re.search(r"\b(lid|cover)\b", f"{node.id} {node.name} {node.responsibility}".lower())]
         component_definition = plan_schema.get("$defs", {}).get("CADPlanComponent", {})
         for lid_node_id in lid_node_ids:
@@ -1393,7 +1675,7 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
             plan_context = {"mandatory_derived_request_constraints": derived_constraints, "previous_validation_error": planning_errors[-1] if planning_errors else None}
             record["current_stage"] = "component_planning"
             _persist_draft(record)
-            plan_raw = __import__("asyncio").run(provider.generate(json.dumps({"request": plan_prompt, "correction_context": plan_context}, ensure_ascii=False), system=PLAN_SYSTEM, max_output_chars=24000, format_schema=plan_schema, max_output_tokens=3000))
+            plan_raw = __import__("asyncio").run(provider.generate(json.dumps({"request": plan_prompt, "correction_context": plan_context}, ensure_ascii=False), system=plan_system, max_output_chars=24000, format_schema=plan_schema, max_output_tokens=3000))
             planning_outputs.append(plan_raw)
             raw_plan_response = json.loads(plan_raw)
             if isinstance(raw_plan_response, dict) and isinstance(raw_plan_response.get("plan"), dict):
@@ -1449,8 +1731,13 @@ def create_draft(prompt: str, draft_id: str | None = None, output_id: str | None
         document, normalizations = _normalize_document(document, prompt)
         if normalizations: record["normalizations"] = normalizations
         _semantic_completeness(prompt, document)
+        plan, document, relationship_changes, relationship_errors = _resolve_wheel_relationships(plan, document, user_prompt if parent else prompt)
+        record["assembly_relationship_resolution"] = {"changes": relationship_changes, "errors": relationship_errors}
+        if relationship_errors:
+            raise ValueError("Assembly relationship resolution failed: " + " ".join(relationship_errors))
+        record["plan"] = plan.model_dump(mode="json")
         result = execute(document)
-        plan_errors = _validate_plan_document(plan, document, result)
+        plan_errors = _validate_plan_document(plan, document, result, user_prompt if parent else prompt, decomposition.relationships)
         if plan_errors: raise ValueError("Assembly plan checks failed: " + "; ".join(plan_errors))
         record.update(status="preview_ready", revision=(parent.get("revision", 1) + 1 if parent else 1), approved=False, document=document.model_dump(mode="json"), geometry={"bounds_mm": result["bounds_mm"], "volume_mm3": result["volume_mm3"], "solid_count": result["solid_count"], "overlap_pairs": result["overlap_pairs"]}, elapsed_seconds=round(time.perf_counter()-start, 3))
     except CADOperationGenerationError as exc:
@@ -1517,8 +1804,10 @@ def retry_failed_component(draft_id: str) -> dict[str, Any]:
     plan = CADAssemblyPlan.model_validate(record["plan"])
     partial = _recover_accepted_components(record, plan)
     started = time.perf_counter()
+    relationships: list[SystemRelationship] = []
     if isinstance(record.get("hierarchy"), dict):
         decomposition = SystemDecompositionResponse.model_validate(record["hierarchy"])
+        relationships = decomposition.relationships
         completeness_errors = _validate_hierarchy(decomposition) + _validate_decomposition_against_request(decomposition, record.get("prompt", ""))
         if completeness_errors:
             record.update(status="unresolved_failure", current_stage="system_completeness", error="Saved system hierarchy is incomplete under current requirement checks: " + " ".join(completeness_errors))
@@ -1540,8 +1829,13 @@ def retry_failed_component(draft_id: str) -> dict[str, Any]:
         document, attempts = _generate_planned_document(_provider(), record["prompt"], plan, existing_document=partial, prior_attempts=record.get("attempts", []))
         document, normalizations = _normalize_document(document, record["prompt"])
         _semantic_completeness(record["prompt"], document)
+        plan, document, relationship_changes, relationship_errors = _resolve_wheel_relationships(plan, document, record["prompt"])
+        record["assembly_relationship_resolution"] = {"changes": relationship_changes, "errors": relationship_errors}
+        if relationship_errors:
+            raise ValueError("Resumed assembly relationship resolution failed: " + " ".join(relationship_errors))
+        record["plan"] = plan.model_dump(mode="json")
         result = execute(document)
-        plan_errors = _validate_plan_document(plan, document, result)
+        plan_errors = _validate_plan_document(plan, document, result, record["prompt"], relationships)
         if plan_errors:
             raise ValueError("Resumed assembly plan checks failed: " + "; ".join(plan_errors))
         record.update(status="preview_ready", current_stage="complete", revision=record.get("revision", 1), approved=False,

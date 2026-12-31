@@ -1,0 +1,118 @@
+﻿{
+    "date":  "2026-12-31",
+    "runtime":  "Local Ollama qwen2.5-coder:3b; current source staged workflow",
+    "prompt":  "Design a four-seat twin-engine propeller aircraft with a wingspan of 12 metres, a fuselage length of 9 metres, a conventional tail configuration and tricycle landing gear.",
+    "acceptance":  {
+                       "step_export":  false,
+                       "reason":  "No run passed full component geometry, assembly relationship, completeness, and dimensional validation.",
+                       "complete_assembly":  false
+                   },
+    "runs":  [
+                 {
+                     "id":  "p0-aircraft-20261231-2e80f18a",
+                     "failed_component_id":  null,
+                     "failed_component_plan":  null,
+                     "last_failed_raw_output":  null,
+                     "error":  "System hierarchy validation failed: The explicit requirement \u0027four-seat\u0027 requires 4 distinct seat component nodes, but the hierarchy contains 0. Use one component node per physical item with unique stable IDs. The request explicitly names \u0027seat\u0027, but no physical component node covers that entity in its id, name, responsibility, or required features.",
+                     "partial_geometry":  null,
+                     "accepted_component_ids":  [
+                                                    null
+                                                ],
+                     "status":  "unresolved_failure",
+                     "stage":  "system_decomposition"
+                 },
+                 {
+                     "id":  "p0-aircraft-finaltry-20261231-20106fbb",
+                     "failed_component_id":  "aircraft_body",
+                     "failed_component_plan":  {
+                                                   "id":  "aircraft_body",
+                                                   "name":  "Aircraft Body",
+                                                   "role":  "container",
+                                                   "parent_id":  "aircraft_design",
+                                                   "outer_dimensions_mm":  {
+                                                                               "x":  6000.0,
+                                                                               "y":  3000.0,
+                                                                               "z":  1500.0
+                                                                           },
+                                                   "internal_dimensions_mm":  {
+                                                                                  "x":  4800.0,
+                                                                                  "y":  2400.0,
+                                                                                  "z":  1200.0
+                                                                              },
+                                                   "wall_thickness_mm":  null,
+                                                   "features":  [
+                                                                    "wing_1",
+                                                                    "wing_2",
+                                                                    "fuselage_1",
+                                                                    "fuselage_2"
+                                                                ],
+                                                   "placement_translation_mm":  [
+                                                                                    0.0,
+                                                                                    0.0,
+                                                                                    0.0
+                                                                                ]
+                                               },
+                     "last_failed_raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"aircraft_body\",\n  \"operations\": [\n    {\n      \"id\": \"box_outer\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1\",\n      \"distance\": 750.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 6000.0,\n        \"height\": 3000.0\n      }\n    },\n    {\n      \"id\": \"box_cavity_cutter\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_2\",\n      \"distance\": 1200.0,\n      \"symmetric\": false\n    },\n    {\n      \"id\": \"sketch_2\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 4800.0,\n        \"height\": 2400.0\n      }\n    },\n    {\n      \"id\": \"boolean_subtract_outer_minus_cutter\",\n      \"kind\": \"boolean\",\n      \"operation\": \"subtract\",\n      \"target\": \"box_outer\",\n      \"tool\": \"box_cavity_cutter\"\n    }\n  ]\n}",
+                     "error":  "Component aircraft_body failed after 6 SLM operation attempts: Component OCCT checks failed: Hollow component aircraft_body must use a dimensioned box cutter for its planned rectangular cavity.; Assembled external z is 750.000 mm; plan requires 1500.000 mm.",
+                     "partial_geometry":  null,
+                     "accepted_component_ids":  [
+                                                    null
+                                                ],
+                     "status":  "unresolved_failure",
+                     "stage":  "component_retry"
+                 },
+                 {
+                     "id":  "p0-aircraft-countctx-20261231-cecddc0d",
+                     "failed_component_id":  "engine_1",
+                     "failed_component_plan":  {
+                                                   "id":  "engine_1",
+                                                   "name":  "Engine 1",
+                                                   "role":  "power_source",
+                                                   "parent_id":  "aircraft_system",
+                                                   "outer_dimensions_mm":  {
+                                                                               "x":  200.0,
+                                                                               "y":  200.0,
+                                                                               "z":  50.0
+                                                                           },
+                                                   "internal_dimensions_mm":  {
+
+                                                                              },
+                                                   "wall_thickness_mm":  null,
+                                                   "features":  [
+
+                                                                ],
+                                                   "placement_translation_mm":  [
+                                                                                    6750.0,
+                                                                                    8400.0,
+                                                                                    150.0
+                                                                                ]
+                                               },
+                     "last_failed_raw_output":  "{\n  \"status\": \"ready\",\n  \"component_id\": \"engine_1\",\n  \"operations\": [\n    {\n      \"id\": \"sketch_1\",\n      \"kind\": \"sketch\",\n      \"profile\": {\n        \"kind\": \"rectangle\",\n        \"width\": 200,\n        \"height\": 50\n      },\n      \"origin\": [0, 0, 0]\n    },\n    {\n      \"id\": \"extrude_1\",\n      \"kind\": \"extrude\",\n      \"profile\": \"sketch_1\",\n      \"distance\": 9000,\n      \"symmetric\": false\n    }\n  ]\n}",
+                     "error":  "Component engine_1 failed after 6 SLM operation attempts: Component OCCT checks failed: Assembled external y is 50.000 mm; plan requires 200.000 mm.; Assembled external z is 9000.000 mm; plan requires 50.000 mm.",
+                     "partial_geometry":  {
+                                              "bounds_mm":  {
+                                                                "x":  12000.0,
+                                                                "y":  4000.0,
+                                                                "z":  300.0
+                                                            },
+                                              "volume_mm3":  5958000000.0,
+                                              "solid_count":  4,
+                                              "overlap_pairs":  [
+                                                                    {
+                                                                        "component_a":  "wing_assembly",
+                                                                        "component_b":  "fuselage_assembly",
+                                                                        "volume_mm3":  540000000.0
+                                                                    }
+                                                                ]
+                                          },
+                     "accepted_component_ids":  [
+                                                    "wing_assembly",
+                                                    "fuselage_assembly",
+                                                    "tail_assembly",
+                                                    "landing_gear_assembly"
+                                                ],
+                     "status":  "unresolved_failure",
+                     "stage":  "component_retry"
+                 }
+             ]
+}

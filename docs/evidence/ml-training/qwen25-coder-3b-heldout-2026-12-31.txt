@@ -1,0 +1,41 @@
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:16<00:16, 16.70s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:20<00:00,  8.91s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:20<00:00, 10.08s/it]
+/home/hickytani/aerolith-training-venv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:631: UserWarning: `do_sample` is set to `False`. However, `temperature` is set to `0.7` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `temperature`.
+  warnings.warn(
+/home/hickytani/aerolith-training-venv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:636: UserWarning: `do_sample` is set to `False`. However, `top_p` is set to `0.8` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_p`.
+  warnings.warn(
+/home/hickytani/aerolith-training-venv/lib/python3.12/site-packages/transformers/generation/configuration_utils.py:653: UserWarning: `do_sample` is set to `False`. However, `top_k` is set to `20` -- this flag is only used in sample-based generation modes. You should set `do_sample=True` or unset `top_k`.
+  warnings.warn(
+{
+  "status": "PAIRED_HELD_OUT_EVALUATION",
+  "dataset_version": "engineering-v2.2.0",
+  "split": "test",
+  "count": 19,
+  "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "base_revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+  "adapter": "/mnt/c/Users/prasu/Downloads/aeromech/.local-models/runs/qwen2.5-coder-3b-aerolith-wsl",
+  "started_at": "2026-12-31T05:26:43.118071+00:00",
+  "finished_at": "2026-12-31T05:46:21.234800+00:00",
+  "peak_gpu_allocated_mib": 2448.0,
+  "peak_gpu_reserved_mib": 2530.0,
+  "promote_candidate": true,
+  "scope_note": "This measures structured held-out field accuracy only; it is not a geometric CAD acceptance score."
+}
+{
+  "baseline": {
+    "json_valid_rate": 0.0,
+    "exact_expected_subset_accuracy": 0.0,
+    "valid": 0,
+    "exact": 0,
+    "count": 19,
+    "mean_latency_seconds": 26.584161838631548
+  },
+  "candidate": {
+    "json_valid_rate": 0.0,
+    "exact_expected_subset_accuracy": 0.0,
+    "valid": 0,
+    "exact": 0,
+    "count": 19,
+    "mean_latency_seconds": 35.37575465315788
+  }
+}

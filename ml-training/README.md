@@ -47,6 +47,39 @@ unavailable service, absent model, resource exhaustion, runtime crash, timeout
 and invalid output. Readiness does not claim inference success. Every proposal
 remains uncommitted until reviewed.
 
+### RTX 3050 in WSL2
+
+For an existing WSL2 Linux distribution with the NVIDIA WSL driver bridge,
+`bash scripts/setup_wsl_cuda.sh` creates `$HOME/aerolith-training-venv` and
+installs the pinned CUDA 12.4 PyTorch and Linux QLoRA stack there. It does not
+change the Windows application environment or install/update drivers. The
+script checks Python 3.11/3.12, matching Python headers and `nvidia-smi`, then
+runs a CUDA tensor and bitsandbytes 4-bit operation smoke check. On Ubuntu,
+missing headers are provided by `python3.12-dev`. Run experiments with
+that venv's Python, for example:
+
+```bash
+cd /mnt/c/Users/prasu/Downloads/aeromech
+$HOME/aerolith-training-venv/bin/python ml-training/scripts/train_qlora.py \
+  ml-training/configs/qwen2.5-coder-3b-aerolith-wsl.json
+```
+
+The 3B configuration uses NF4 double quantization, rank-4 LoRA, batch 1,
+gradient accumulation 4, gradient checkpointing, paged 8-bit AdamW and a
+5,100 MiB process cap. It audits tokenizer lengths before training and refuses
+to run if more than the configured fraction of training examples would be
+truncated. Memory thresholds are explicit per configuration and still checked
+against live GPU, RAM and disk telemetry; they do not bypass the peak cap.
+
+The 2026-12-31 bounded run completed 25 optimizer steps in 639 seconds on the
+RTX 3050. Measured peak allocated/reserved VRAM was 3,156.5/3,702.0 MiB, and
+none of the 51 training records exceeded the configured 512-token sequence
+length. The paired 19-record held-out evaluator measured 0/19 exact expected
+field matches for both base and adapter; mean latency was 26.58 seconds for
+the base and 35.38 seconds for the adapter. The adapter was rejected and is
+not promoted. This structured-output check does not claim geometric accuracy.
+Raw results are under `docs/evidence/ml-training/`.
+
 ## Base model candidates
 
 - **Primary candidate: Qwen/Qwen3-4B**, model card says Apache-2.0, 4B

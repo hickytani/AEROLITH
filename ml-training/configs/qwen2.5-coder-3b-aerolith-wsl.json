@@ -1,0 +1,34 @@
+{
+  "config_version": "1.0",
+  "experiment_id": "qwen2.5-coder-3b-aerolith-wsl",
+  "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "base_revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+  "dataset_version": "engineering-v2.2.0",
+  "dataset_path": "../../data/learning/engineering-v2.2.0",
+  "output_dir": "../../.local-models/runs/qwen2.5-coder-3b-aerolith-wsl",
+  "hardware": {
+    "min_vram_mib": 4096,
+    "min_ram_gib": 7.0,
+    "min_available_ram_gib": 3.0,
+    "min_free_disk_gib": 20.0
+  },
+  "lora": {
+    "rank": 4,
+    "alpha": 8,
+    "dropout": 0.05,
+    "target_modules": ["q_proj", "v_proj"]
+  },
+  "training": {
+    "seed": 42,
+    "max_steps": 25,
+    "learning_rate": 0.00005,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "max_seq_length": 512,
+    "max_truncated_fraction": 0.05,
+    "max_gpu_memory_mib": 5100,
+    "logging_steps": 1,
+    "save_steps": 25,
+    "val_samples": 19
+  }
+}

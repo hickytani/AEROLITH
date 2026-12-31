@@ -1,0 +1,425 @@
+{
+  "ready": true,
+  "gpu": {
+    "available": true,
+    "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "vram_mib": 6144,
+    "free_vram_mib_at_check": 5789,
+    "driver": "581.95"
+  },
+  "system_ram_gib": 7.75,
+  "available_ram_gib_at_check": 7.14,
+  "free_disk_gib": 327.94,
+  "thresholds": {
+    "vram_mib": 4096,
+    "ram_gib": 7.0,
+    "available_ram_gib": 3.0,
+    "free_disk_gib": 20.0
+  },
+  "blockers": [],
+  "training_started": false,
+  "note": "Preflight is conservative; it does not establish CUDA/PyTorch compatibility or guarantee training fits.",
+  "training_runtime": {
+    "torch_version": "2.6.0+cu124",
+    "torch_cuda_available": true,
+    "cuda_bf16_supported": true,
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+    "bitsandbytes_installed": true
+  }
+}
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files:  50%|█████     | 1/2 [02:53<02:53, 173.60s/it]Fetching 2 files: 100%|██████████| 2/2 [06:17<00:00, 188.87s/it]Fetching 2 files: 100%|██████████| 2/2 [06:17<00:00, 188.88s/it]
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:54<00:54, 54.27s/it]Loading checkpoint shards: 100%|██████████| 2/2 [01:08<00:00, 30.97s/it]Loading checkpoint shards: 100%|██████████| 2/2 [01:08<00:00, 34.46s/it]
+/mnt/c/Users/prasu/Downloads/aeromech/ml-training/scripts/train_qlora.py:111: FutureWarning: `tokenizer` is deprecated and removed starting from version 0.16.0 for `SFTTrainer.__init__`. Use `processing_class` instead.
+  trainer = SFTTrainer(model=model, tokenizer=tokenizer, train_dataset=Dataset.from_list(data), peft_config=LoraConfig(
+{
+  "status": "FAILED_OR_NOT_STARTED",
+  "error": "SFTTrainer.__init__() got an unexpected keyword argument 'max_seq_length'",
+  "model_promoted": false
+}
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+{
+  "ready": true,
+  "gpu": {
+    "available": true,
+    "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "vram_mib": 6144,
+    "free_vram_mib_at_check": 5898,
+    "driver": "581.95"
+  },
+  "system_ram_gib": 7.75,
+  "available_ram_gib_at_check": 7.21,
+  "free_disk_gib": 324.92,
+  "thresholds": {
+    "vram_mib": 4096,
+    "ram_gib": 7.0,
+    "available_ram_gib": 3.0,
+    "free_disk_gib": 20.0
+  },
+  "blockers": [],
+  "training_started": false,
+  "note": "Preflight is conservative; it does not establish CUDA/PyTorch compatibility or guarantee training fits.",
+  "training_runtime": {
+    "torch_version": "2.6.0+cu124",
+    "torch_cuda_available": true,
+    "cuda_bf16_supported": true,
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+    "bitsandbytes_installed": true
+  }
+}
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:15<00:15, 15.64s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:19<00:00,  8.77s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:19<00:00,  9.80s/it]
+Converting train dataset to ChatML:   0%|          | 0/51 [00:00<?, ? examples/s]Converting train dataset to ChatML: 100%|██████████| 51/51 [00:00<00:00, 3277.75 examples/s]
+Applying chat template to train dataset:   0%|          | 0/51 [00:00<?, ? examples/s]Applying chat template to train dataset: 100%|██████████| 51/51 [00:00<00:00, 23357.67 examples/s]
+Tokenizing train dataset:   0%|          | 0/51 [00:00<?, ? examples/s]Tokenizing train dataset: 100%|██████████| 51/51 [00:00<00:00, 1756.90 examples/s]
+Truncating train dataset:   0%|          | 0/51 [00:00<?, ? examples/s]Truncating train dataset: 100%|██████████| 51/51 [00:00<00:00, 11767.49 examples/s]
+No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+{
+  "status": "FAILED_OR_NOT_STARTED",
+  "error": "No valid checkpoint found in output directory (/mnt/c/Users/prasu/Downloads/aeromech/.local-models/runs/qwen2.5-coder-3b-aerolith-wsl)",
+  "model_promoted": false
+}
+Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+{
+  "ready": true,
+  "gpu": {
+    "available": true,
+    "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "vram_mib": 6144,
+    "free_vram_mib_at_check": 5912,
+    "driver": "581.95"
+  },
+  "system_ram_gib": 7.75,
+  "available_ram_gib_at_check": 7.21,
+  "free_disk_gib": 313.4,
+  "thresholds": {
+    "vram_mib": 4096,
+    "ram_gib": 7.0,
+    "available_ram_gib": 3.0,
+    "free_disk_gib": 20.0
+  },
+  "blockers": [],
+  "training_started": false,
+  "note": "Preflight is conservative; it does not establish CUDA/PyTorch compatibility or guarantee training fits.",
+  "training_runtime": {
+    "torch_version": "2.6.0+cu124",
+    "torch_cuda_available": true,
+    "cuda_bf16_supported": true,
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+    "bitsandbytes_installed": true
+  }
+}
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:12<00:12, 12.52s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:16<00:00,  7.49s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:16<00:00,  8.24s/it]
+Converting train dataset to ChatML:   0%|          | 0/51 [00:00<?, ? examples/s]Converting train dataset to ChatML: 100%|██████████| 51/51 [00:00<00:00, 4524.98 examples/s]
+Applying chat template to train dataset:   0%|          | 0/51 [00:00<?, ? examples/s]Applying chat template to train dataset: 100%|██████████| 51/51 [00:00<00:00, 23929.91 examples/s]
+Tokenizing train dataset:   0%|          | 0/51 [00:00<?, ? examples/s]Tokenizing train dataset: 100%|██████████| 51/51 [00:00<00:00, 1048.23 examples/s]
+Truncating train dataset:   0%|          | 0/51 [00:00<?, ? examples/s]Truncating train dataset: 100%|██████████| 51/51 [00:00<00:00, 4631.98 examples/s]
+No label_names provided for model class `PeftModelForCausalLM`. Since `PeftModel` hides base models input arguments, if label_names is not given, label_names can't be set automatically within `Trainer`. Note that empty label_names list will be used instead.
+  0%|          | 0/25 [00:00<?, ?it/s]`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+  4%|▍         | 1/25 [00:39<15:54, 39.77s/it]                                                4%|▍         | 1/25 [00:39<15:54, 39.77s/it]  8%|▊         | 2/25 [01:15<14:21, 37.45s/it]                                                8%|▊         | 2/25 [01:15<14:21, 37.45s/it] 12%|█▏        | 3/25 [01:50<13:20, 36.36s/it]                                               12%|█▏        | 3/25 [01:50<13:20, 36.36s/it] 16%|█▌        | 4/25 [02:26<12:36, 36.03s/it]                                               16%|█▌        | 4/25 [02:26<12:36, 36.03s/it] 20%|██        | 5/25 [02:59<11:40, 35.04s/it]                                               20%|██        | 5/25 [02:59<11:40, 35.04s/it] 24%|██▍       | 6/25 [03:34<11:07, 35.11s/it]                                               24%|██▍       | 6/25 [03:34<11:07, 35.11s/it] 28%|██▊       | 7/25 [04:08<10:22, 34.56s/it]                                               28%|██▊       | 7/25 [04:08<10:22, 34.56s/it] 32%|███▏      | 8/25 [04:46<10:05, 35.64s/it]                                               32%|███▏      | 8/25 [04:46<10:05, 35.64s/it] 36%|███▌      | 9/25 [05:23<09:40, 36.27s/it]                                               36%|███▌      | 9/25 [05:23<09:40, 36.27s/it] 40%|████      | 10/25 [05:57<08:50, 35.38s/it]                                                40%|████      | 10/25 [05:57<08:50, 35.38s/it] 44%|████▍     | 11/25 [06:30<08:06, 34.75s/it]                                                44%|████▍     | 11/25 [06:30<08:06, 34.75s/it] 48%|████▊     | 12/25 [07:06<07:35, 35.03s/it]                                                48%|████▊     | 12/25 [07:06<07:35, 35.03s/it] 52%|█████▏    | 13/25 [07:31<06:25, 32.12s/it]                                                52%|█████▏    | 13/25 [07:31<06:25, 32.12s/it] 56%|█████▌    | 14/25 [08:07<06:07, 33.40s/it]                                                56%|█████▌    | 14/25 [08:07<06:07, 33.40s/it] 60%|██████    | 15/25 [08:44<05:42, 34.27s/it]                                                60%|██████    | 15/25 [08:44<05:42, 34.27s/it] 64%|██████▍   | 16/25 [09:26<05:30, 36.74s/it]                                                64%|██████▍   | 16/25 [09:26<05:30, 36.74s/it] 68%|██████▊   | 17/25 [09:52<04:28, 33.59s/it]                                                68%|██████▊   | 17/25 [09:52<04:28, 33.59s/it] 72%|███████▏  | 18/25 [09:59<02:58, 25.47s/it]                                                72%|███████▏  | 18/25 [09:59<02:58, 25.47s/it] 76%|███████▌  | 19/25 [10:05<01:57, 19.56s/it]                                                76%|███████▌  | 19/25 [10:05<01:57, 19.56s/it] 80%|████████  | 20/25 [10:10<01:16, 15.36s/it]                                                80%|████████  | 20/25 [10:10<01:16, 15.36s/it] 84%|████████▍ | 21/25 [10:15<00:48, 12.22s/it]                                                84%|████████▍ | 21/25 [10:15<00:48, 12.22s/it] 88%|████████▊ | 22/25 [10:20<00:30, 10.05s/it]                                                88%|████████▊ | 22/25 [10:20<00:30, 10.05s/it] 92%|█████████▏| 23/25 [10:25<00:17,  8.56s/it]                                                92%|█████████▏| 23/25 [10:25<00:17,  8.56s/it] 96%|█████████▌| 24/25 [10:31<00:07,  7.54s/it]                                                96%|█████████▌| 24/25 [10:31<00:07,  7.54s/it]100%|██████████| 25/25 [10:35<00:00,  6.74s/it]                                               100%|██████████| 25/25 [10:35<00:00,  6.74s/it]                                               100%|██████████| 25/25 [10:39<00:00,  6.74s/it]100%|██████████| 25/25 [10:39<00:00, 25.57s/it]
+{'loss': 2.4618, 'grad_norm': 0.24294866621494293, 'learning_rate': 5e-05, 'mean_token_accuracy': 0.5513775423169136, 'epoch': 0.08}
+{'loss': 2.3257, 'grad_norm': 0.25517702102661133, 'learning_rate': 4.8e-05, 'mean_token_accuracy': 0.5719699561595917, 'epoch': 0.16}
+{'loss': 2.4278, 'grad_norm': 0.2206631898880005, 'learning_rate': 4.600000000000001e-05, 'mean_token_accuracy': 0.5529286563396454, 'epoch': 0.24}
+{'loss': 2.5571, 'grad_norm': 0.24486665427684784, 'learning_rate': 4.4000000000000006e-05, 'mean_token_accuracy': 0.5484249219298363, 'epoch': 0.31}
+{'loss': 2.3998, 'grad_norm': 0.2739347219467163, 'learning_rate': 4.2e-05, 'mean_token_accuracy': 0.5631873533129692, 'epoch': 0.39}
+{'loss': 2.7814, 'grad_norm': 0.2864793837070465, 'learning_rate': 4e-05, 'mean_token_accuracy': 0.4912195950746536, 'epoch': 0.47}
+{'loss': 2.6494, 'grad_norm': 0.2979336678981781, 'learning_rate': 3.8e-05, 'mean_token_accuracy': 0.5413528978824615, 'epoch': 0.55}
+{'loss': 2.2794, 'grad_norm': 0.24587392807006836, 'learning_rate': 3.6e-05, 'mean_token_accuracy': 0.5895668640732765, 'epoch': 0.63}
+{'loss': 2.1836, 'grad_norm': 0.2953397333621979, 'learning_rate': 3.4000000000000007e-05, 'mean_token_accuracy': 0.5981958657503128, 'epoch': 0.71}
+{'loss': 3.0704, 'grad_norm': 0.34956735372543335, 'learning_rate': 3.2000000000000005e-05, 'mean_token_accuracy': 0.45232172310352325, 'epoch': 0.78}
+{'loss': 2.6435, 'grad_norm': 0.3201011121273041, 'learning_rate': 3e-05, 'mean_token_accuracy': 0.5168051794171333, 'epoch': 0.86}
+{'loss': 2.1639, 'grad_norm': 0.2665543258190155, 'learning_rate': 2.8000000000000003e-05, 'mean_token_accuracy': 0.5754025802016258, 'epoch': 0.94}
+{'loss': 2.4283, 'grad_norm': 0.32526618242263794, 'learning_rate': 2.6000000000000002e-05, 'mean_token_accuracy': 0.5669027864933014, 'epoch': 1.0}
+{'loss': 2.2925, 'grad_norm': 0.2993878126144409, 'learning_rate': 2.4e-05, 'mean_token_accuracy': 0.5841565057635307, 'epoch': 1.08}
+{'loss': 2.021, 'grad_norm': 0.2816413342952728, 'learning_rate': 2.2000000000000003e-05, 'mean_token_accuracy': 0.6289740949869156, 'epoch': 1.16}
+{'loss': 2.0151, 'grad_norm': 0.24829193949699402, 'learning_rate': 2e-05, 'mean_token_accuracy': 0.6401856541633606, 'epoch': 1.24}
+{'loss': 2.3165, 'grad_norm': 0.28186747431755066, 'learning_rate': 1.8e-05, 'mean_token_accuracy': 0.5606144592165947, 'epoch': 1.31}
+{'loss': 2.9041, 'grad_norm': 0.3578870892524719, 'learning_rate': 1.6000000000000003e-05, 'mean_token_accuracy': 0.4859032556414604, 'epoch': 1.39}
+{'loss': 2.5828, 'grad_norm': 0.35571756958961487, 'learning_rate': 1.4000000000000001e-05, 'mean_token_accuracy': 0.5248362049460411, 'epoch': 1.47}
+{'loss': 2.1642, 'grad_norm': 0.3426090180873871, 'learning_rate': 1.2e-05, 'mean_token_accuracy': 0.5976626873016357, 'epoch': 1.55}
+{'loss': 2.4308, 'grad_norm': 0.37895697355270386, 'learning_rate': 1e-05, 'mean_token_accuracy': 0.5593712329864502, 'epoch': 1.63}
+{'loss': 2.8202, 'grad_norm': 0.40533584356307983, 'learning_rate': 8.000000000000001e-06, 'mean_token_accuracy': 0.49930229038000107, 'epoch': 1.71}
+{'loss': 2.8995, 'grad_norm': 0.4060533046722412, 'learning_rate': 6e-06, 'mean_token_accuracy': 0.49688471108675003, 'epoch': 1.78}
+{'loss': 2.5015, 'grad_norm': 0.35268017649650574, 'learning_rate': 4.000000000000001e-06, 'mean_token_accuracy': 0.5555726960301399, 'epoch': 1.86}
+{'loss': 3.0607, 'grad_norm': 0.41242489218711853, 'learning_rate': 2.0000000000000003e-06, 'mean_token_accuracy': 0.47385240346193314, 'epoch': 1.94}
+{'train_runtime': 639.1462, 'train_samples_per_second': 0.156, 'train_steps_per_second': 0.039, 'train_loss': 2.4952256011962892, 'epoch': 1.94}
+{
+  "status": "TRAINING_COMPLETED_EVALUATION_REQUIRED",
+  "base_model": "Qwen/Qwen2.5-Coder-3B-Instruct",
+  "base_revision": "488639f1ff808d1d3d0ba301aef8c11461451ec5",
+  "dataset": {
+    "dataset_version": "engineering-v2.2.0",
+    "counts": {
+      "train": 51,
+      "validation": 19,
+      "test": 19
+    },
+    "sha256": {
+      "train": "54fdcf5823910671d7a81f56fab70c4002ffbb34d3f9405806a731eaafec0484",
+      "validation": "328558c91262948408758cb906d69e802e51a5f0566cd86f17527ba0e9d23e61",
+      "test": "721d56cc2b6297626208503e9b2044f6c330aed060002a763f4a682cfff1ce62"
+    },
+    "examples": 89
+  },
+  "config_sha256": "0b5742971f8ae45373e6f70d58d2d5454580d2ca0b633e14824bc843079cbc90",
+  "started_at": "2026-12-31T05:14:52.705678+00:00",
+  "finished_at": "2026-12-31T05:25:34.031920+00:00",
+  "seed": 42,
+  "metrics": [
+    {
+      "loss": 2.4618,
+      "grad_norm": 0.24294866621494293,
+      "learning_rate": 5e-05,
+      "mean_token_accuracy": 0.5513775423169136,
+      "epoch": 0.0784313725490196,
+      "step": 1
+    },
+    {
+      "loss": 2.3257,
+      "grad_norm": 0.25517702102661133,
+      "learning_rate": 4.8e-05,
+      "mean_token_accuracy": 0.5719699561595917,
+      "epoch": 0.1568627450980392,
+      "step": 2
+    },
+    {
+      "loss": 2.4278,
+      "grad_norm": 0.2206631898880005,
+      "learning_rate": 4.600000000000001e-05,
+      "mean_token_accuracy": 0.5529286563396454,
+      "epoch": 0.23529411764705882,
+      "step": 3
+    },
+    {
+      "loss": 2.5571,
+      "grad_norm": 0.24486665427684784,
+      "learning_rate": 4.4000000000000006e-05,
+      "mean_token_accuracy": 0.5484249219298363,
+      "epoch": 0.3137254901960784,
+      "step": 4
+    },
+    {
+      "loss": 2.3998,
+      "grad_norm": 0.2739347219467163,
+      "learning_rate": 4.2e-05,
+      "mean_token_accuracy": 0.5631873533129692,
+      "epoch": 0.39215686274509803,
+      "step": 5
+    },
+    {
+      "loss": 2.7814,
+      "grad_norm": 0.2864793837070465,
+      "learning_rate": 4e-05,
+      "mean_token_accuracy": 0.4912195950746536,
+      "epoch": 0.47058823529411764,
+      "step": 6
+    },
+    {
+      "loss": 2.6494,
+      "grad_norm": 0.2979336678981781,
+      "learning_rate": 3.8e-05,
+      "mean_token_accuracy": 0.5413528978824615,
+      "epoch": 0.5490196078431373,
+      "step": 7
+    },
+    {
+      "loss": 2.2794,
+      "grad_norm": 0.24587392807006836,
+      "learning_rate": 3.6e-05,
+      "mean_token_accuracy": 0.5895668640732765,
+      "epoch": 0.6274509803921569,
+      "step": 8
+    },
+    {
+      "loss": 2.1836,
+      "grad_norm": 0.2953397333621979,
+      "learning_rate": 3.4000000000000007e-05,
+      "mean_token_accuracy": 0.5981958657503128,
+      "epoch": 0.7058823529411765,
+      "step": 9
+    },
+    {
+      "loss": 3.0704,
+      "grad_norm": 0.34956735372543335,
+      "learning_rate": 3.2000000000000005e-05,
+      "mean_token_accuracy": 0.45232172310352325,
+      "epoch": 0.7843137254901961,
+      "step": 10
+    },
+    {
+      "loss": 2.6435,
+      "grad_norm": 0.3201011121273041,
+      "learning_rate": 3e-05,
+      "mean_token_accuracy": 0.5168051794171333,
+      "epoch": 0.8627450980392157,
+      "step": 11
+    },
+    {
+      "loss": 2.1639,
+      "grad_norm": 0.2665543258190155,
+      "learning_rate": 2.8000000000000003e-05,
+      "mean_token_accuracy": 0.5754025802016258,
+      "epoch": 0.9411764705882353,
+      "step": 12
+    },
+    {
+      "loss": 2.4283,
+      "grad_norm": 0.32526618242263794,
+      "learning_rate": 2.6000000000000002e-05,
+      "mean_token_accuracy": 0.5669027864933014,
+      "epoch": 1.0,
+      "step": 13
+    },
+    {
+      "loss": 2.2925,
+      "grad_norm": 0.2993878126144409,
+      "learning_rate": 2.4e-05,
+      "mean_token_accuracy": 0.5841565057635307,
+      "epoch": 1.0784313725490196,
+      "step": 14
+    },
+    {
+      "loss": 2.021,
+      "grad_norm": 0.2816413342952728,
+      "learning_rate": 2.2000000000000003e-05,
+      "mean_token_accuracy": 0.6289740949869156,
+      "epoch": 1.156862745098039,
+      "step": 15
+    },
+    {
+      "loss": 2.0151,
+      "grad_norm": 0.24829193949699402,
+      "learning_rate": 2e-05,
+      "mean_token_accuracy": 0.6401856541633606,
+      "epoch": 1.2352941176470589,
+      "step": 16
+    },
+    {
+      "loss": 2.3165,
+      "grad_norm": 0.28186747431755066,
+      "learning_rate": 1.8e-05,
+      "mean_token_accuracy": 0.5606144592165947,
+      "epoch": 1.3137254901960784,
+      "step": 17
+    },
+    {
+      "loss": 2.9041,
+      "grad_norm": 0.3578870892524719,
+      "learning_rate": 1.6000000000000003e-05,
+      "mean_token_accuracy": 0.4859032556414604,
+      "epoch": 1.392156862745098,
+      "step": 18
+    },
+    {
+      "loss": 2.5828,
+      "grad_norm": 0.35571756958961487,
+      "learning_rate": 1.4000000000000001e-05,
+      "mean_token_accuracy": 0.5248362049460411,
+      "epoch": 1.4705882352941178,
+      "step": 19
+    },
+    {
+      "loss": 2.1642,
+      "grad_norm": 0.3426090180873871,
+      "learning_rate": 1.2e-05,
+      "mean_token_accuracy": 0.5976626873016357,
+      "epoch": 1.5490196078431373,
+      "step": 20
+    },
+    {
+      "loss": 2.4308,
+      "grad_norm": 0.37895697355270386,
+      "learning_rate": 1e-05,
+      "mean_token_accuracy": 0.5593712329864502,
+      "epoch": 1.6274509803921569,
+      "step": 21
+    },
+    {
+      "loss": 2.8202,
+      "grad_norm": 0.40533584356307983,
+      "learning_rate": 8.000000000000001e-06,
+      "mean_token_accuracy": 0.49930229038000107,
+      "epoch": 1.7058823529411766,
+      "step": 22
+    },
+    {
+      "loss": 2.8995,
+      "grad_norm": 0.4060533046722412,
+      "learning_rate": 6e-06,
+      "mean_token_accuracy": 0.49688471108675003,
+      "epoch": 1.784313725490196,
+      "step": 23
+    },
+    {
+      "loss": 2.5015,
+      "grad_norm": 0.35268017649650574,
+      "learning_rate": 4.000000000000001e-06,
+      "mean_token_accuracy": 0.5555726960301399,
+      "epoch": 1.8627450980392157,
+      "step": 24
+    },
+    {
+      "loss": 3.0607,
+      "grad_norm": 0.41242489218711853,
+      "learning_rate": 2.0000000000000003e-06,
+      "mean_token_accuracy": 0.47385240346193314,
+      "epoch": 1.9411764705882353,
+      "step": 25
+    },
+    {
+      "train_runtime": 639.1462,
+      "train_samples_per_second": 0.156,
+      "train_steps_per_second": 0.039,
+      "total_flos": 179382088335360.0,
+      "train_loss": 2.4952256011962892,
+      "epoch": 1.9411764705882353,
+      "step": 25
+    }
+  ],
+  "hardware": {
+    "ready": true,
+    "gpu": {
+      "available": true,
+      "name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+      "vram_mib": 6144,
+      "free_vram_mib_at_check": 5912,
+      "driver": "581.95"
+    },
+    "system_ram_gib": 7.75,
+    "available_ram_gib_at_check": 7.21,
+    "free_disk_gib": 313.4,
+    "thresholds": {
+      "vram_mib": 4096,
+      "ram_gib": 7.0,
+      "available_ram_gib": 3.0,
+      "free_disk_gib": 20.0
+    },
+    "blockers": [],
+    "training_started": false,
+    "note": "Preflight is conservative; it does not establish CUDA/PyTorch compatibility or guarantee training fits.",
+    "training_runtime": {
+      "torch_version": "2.6.0+cu124",
+      "torch_cuda_available": true,
+      "cuda_bf16_supported": true,
+      "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+      "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+      "bitsandbytes_installed": true
+    }
+  },
+  "sequence_audit": {
+    "records": 51,
+    "max_seq_length": 512,
+    "longest_untruncated_tokens": 160,
+    "records_truncated": 0,
+    "max_tokens_removed": -352
+  },
+  "compute_dtype": "torch.bfloat16",
+  "peak_memory": {
+    "allocated_mib": 3156.5,
+    "reserved_mib": 3702.0,
+    "configured_cap_mib": 5100
+  },
+  "promotion": "NOT_PROMOTED"
+}

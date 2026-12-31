@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import pytest
+from aeropkmech.cad_operations import CADDocument
 
 from aeropkmech.cad_generation import (
     CADToolPlan,
@@ -15,6 +16,7 @@ from aeropkmech.cad_generation import (
     CADPlanResponse,
     CADOperationGenerationError,
     SystemDecompositionResponse,
+    SystemRelationship,
     create_direct_draft,
     create_tool_plan_draft,
     _compile_tool_plan,
@@ -27,12 +29,18 @@ from aeropkmech.cad_generation import (
     _validate_decomposition_against_request,
     _validate_hierarchy,
     _validate_named_component_counts,
+    _resolve_wheel_relationships,
+    _validate_named_assembly_extents,
     _validate_plan_hierarchy,
     _normalize_plan_hierarchy,
     _constrain_plan_component_schema,
     _generate_planned_document,
     _resolve_component_axis_swap,
     _validate_plan_document,
+    _system_decomposition_request,
+    PLAN_SYSTEM,
+    _validate_requirement_scope,
+    _component_operation_system,
 )
 
 
@@ -727,4 +735,217 @@ def test_modification_prompt_uses_component_summary_and_preserves_parent_revisio
     serialized_request = json.loads(seen["prompt"])["request"]
     assert "private_low_level_detail" not in serialized_request
     assert '"id": "enclosure"' in serialized_request
+
+
+def test_explicit_aircraft_system_entities_cannot_be_silently_omitted():
+    prompt = "Design a four-seat twin-engine aircraft with wings, a fuselage, conventional tail configuration, and tricycle landing gear."
+
+    def node(item_id, name):
+        return {"id": item_id, "name": name, "kind": "component", "parent_id": "aircraft_system",
+            "responsibility": f"Provides the {name} function", "required_features": [name], "depends_on": []}
+
+    root = {"id": "aircraft_system", "name": "Aircraft", "kind": "system", "responsibility": "Complete aircraft", "required_features": [], "depends_on": []}
+    valid_nodes = [root, node("left_engine", "Left engine"), node("right_engine", "Right engine"),
+        *(node(f"seat_{index}", f"Seat {index}") for index in range(1, 5)),
+        node("main_wing", "Main wing"), node("fuselage", "Fuselage"), node("tail", "Tail assembly"),
+        node("landing_gear", "Landing gear")]
+    valid = SystemDecompositionResponse.model_validate({"status": "ready", "root_system_id": "aircraft_system",
+        "nodes": valid_nodes, "relationships": []})
+    assert _validate_decomposition_against_request(valid, prompt) == []
+
+    incomplete = valid.model_copy(update={"nodes": [item for item in valid.nodes if item.id not in {"tail", "landing_gear"}]})
+    errors = _validate_decomposition_against_request(incomplete, prompt)
+    assert any("explicitly names 'tail'" in error for error in errors)
+    assert any("explicitly names 'landing gear'" in error for error in errors)
+
+
+def test_generic_subsystem_cannot_be_treated_as_a_physical_geometry_component():
+    hierarchy = SystemDecompositionResponse.model_validate({"status": "ready", "root_system_id": "aircraft",
+        "nodes": [{"id": "aircraft", "name": "Aircraft", "kind": "system", "responsibility": "Root aircraft system", "required_features": [], "depends_on": []},
+            {"id": "aircraft_subsystem", "name": "Aircraft Subsystem", "kind": "component", "parent_id": "aircraft",
+                "responsibility": "Provides overall aircraft geometry", "required_features": [], "depends_on": []}], "relationships": []})
+    errors = _validate_decomposition_against_request(hierarchy, "Design an aircraft with a 9000 mm fuselage.")
+    assert any("named as a system or subsystem" in error for error in errors)
+
+
+def test_decomposition_retry_passes_prior_hierarchy_and_targeted_validation_errors():
+    prior = {"nodes": [{"id": "wing_left", "kind": "component"}, {"id": "engine_left", "kind": "component"}]}
+    errors = ["The explicit requirement 'four-seat' requires 4 distinct seat component nodes, but the hierarchy contains 0."]
+    request = _system_decomposition_request("Design a four-seat aircraft.", {"requirements": []}, prior, errors)
+    assert request["existing_hierarchy"] is prior
+    assert request["correction_context"]["validation_errors"] == errors
+    assert "Preserve valid nodes" in request["correction_context"]["instruction"]
+    assert request["explicit_physical_component_counts"] == [{"noun": "seat", "count": 4, "source_phrase": "four-seat"}]
+    assert request["explicit_physical_entities"] == ["seat"]
+
+
+def test_generic_plan_context_does_not_inject_unrequested_enclosure_or_lid_defaults():
+    constraints = _derived_request_constraints(
+        "Design a four-seat twin-engine aircraft with wingspan 12000 mm and fuselage length 9000 mm."
+    )
+    assert constraints["wall_thickness_mm"] is None
+    assert constraints["assumed_lid_thickness_mm"] is None
+    assert "Do not add an enclosure, cavity, wall thickness, hollow feature, or lid unless required by the current request." in PLAN_SYSTEM
+    assert "included_in_overall_height=true" not in PLAN_SYSTEM
+    response = EngineeringRequirementsResponse.model_validate({"status": "ready", "intended_function": "design aircraft",
+        "requirements": [], "assumptions": ["wall_thickness_mm", "lid_thickness_mm"],
+        "missing_information": [], "required_analyses": []})
+    errors = _validate_requirement_scope(response, "Design a four-seat twin-engine aircraft.")
+    assert len(errors) == 1 and "unrelated assumptions" in errors[0]
+    assert _validate_requirement_scope(response, "Design an enclosure with a removable lid.") == []
+
+
+def test_component_operation_context_only_requests_hollow_geometry_when_plan_has_a_wall():
+    base = {"id": "fuselage", "name": "Fuselage", "role": "airframe body", "parent_id": None,
+        "outer_dimensions_mm": {"length": 9000, "width": 1200, "height": 1100},
+        "internal_dimensions_mm": {"length": 8800, "width": 1000, "height": 900},
+        "wall_thickness_mm": None, "features": ["fuselage"], "placement_translation_mm": [0, 0, 0]}
+    unspecified = CADAssemblyPlan.model_validate({"name": "Concept", "coordinate_convention": "local_component_center_then_one_assembly_translation",
+        "overall_dimensions_mm": {}, "components": [base]})
+    context = _component_operation_system(unspecified.components[0])
+    assert "do not invent a cavity cutter or a wall dimension" in context
+    assert "For a hollow rectangular box" not in context
+    specified = CADAssemblyPlan.model_validate({"name": "Concept", "coordinate_convention": "local_component_center_then_one_assembly_translation",
+        "overall_dimensions_mm": {}, "components": [base | {"wall_thickness_mm": 5.0}]})
+    assert "The validated component plan specifies a hollow body" in _component_operation_system(specified.components[0])
+
+
+def test_component_plan_rejects_assembly_roles_and_features_owned_by_sibling_parts():
+    hierarchy = SystemDecompositionResponse.model_validate({"status": "ready", "root_system_id": "aircraft",
+        "nodes": [{"id": "aircraft", "name": "Aircraft", "kind": "system", "responsibility": "Root aircraft", "required_features": [], "depends_on": []},
+            {"id": "aircraft_body", "name": "Aircraft Body", "kind": "component", "parent_id": "aircraft", "responsibility": "Body part", "required_features": [], "depends_on": []},
+            {"id": "wing_left", "name": "Left Wing", "kind": "component", "parent_id": "aircraft", "responsibility": "Left wing", "required_features": [], "depends_on": []}], "relationships": []})
+    plan = CADAssemblyPlan.model_validate({"name": "Aircraft", "coordinate_convention": "local_component_center_then_one_assembly_translation",
+        "overall_dimensions_mm": {}, "components": [
+            {"id": "aircraft_body", "name": "Aircraft Body", "role": "container", "parent_id": "aircraft",
+                "outer_dimensions_mm": {"length": 100, "width": 50, "height": 20}, "internal_dimensions_mm": {"length": 80}, "wall_thickness_mm": None,
+                "features": ["wing_left"], "placement_translation_mm": [0, 0, 0]},
+            {"id": "wing_left", "name": "Left Wing", "role": "lifting surface", "parent_id": "aircraft",
+                "outer_dimensions_mm": {"length": 80, "width": 20, "height": 5}, "internal_dimensions_mm": {}, "wall_thickness_mm": None,
+                "features": ["wing"], "placement_translation_mm": [0, 0, 0]}]})
+    errors = _validate_plan_hierarchy(plan, hierarchy)
+    assert any("nonphysical role 'container'" in error for error in errors)
+    assert any("sibling physical components ['wing_left']" in error for error in errors)
+    assert any("internal_dimensions_mm without a positive wall_thickness_mm" in error for error in errors)
+
+
+def test_explicit_automobile_subsystems_cannot_be_silently_omitted():
+    prompt = ("Design a two-seat electric sports automobile with wheels, chassis, battery, rear propulsion, "
+        "suspension, steering, braking, and cabin components.")
+
+    def node(item_id, name):
+        return {"id": item_id, "name": name, "kind": "component", "parent_id": "vehicle_system",
+            "responsibility": f"Provides the {name} function", "required_features": [name], "depends_on": []}
+
+    root = {"id": "vehicle_system", "name": "Automobile", "kind": "system", "responsibility": "Complete vehicle", "required_features": [], "depends_on": []}
+    valid_nodes = [root, node("seat_left", "Left seat"), node("seat_right", "Right seat"), node("wheel_front_left", "Front left wheel"),
+        node("wheel_front_right", "Front right wheel"), node("wheel_rear_left", "Rear left wheel"), node("wheel_rear_right", "Rear right wheel"),
+        node("chassis_frame", "Chassis frame"), node("battery_pack", "Battery pack"), node("rear_traction_motor", "Rear traction motor"),
+        node("suspension_module", "Suspension module"), node("steering_rack", "Steering rack"), node("brake_calipers", "Brake calipers"),
+        node("cabin_module", "Cabin module")]
+    valid = SystemDecompositionResponse.model_validate({"status": "ready", "root_system_id": "vehicle_system",
+        "nodes": valid_nodes, "relationships": []})
+    assert _validate_decomposition_against_request(valid, prompt) == []
+
+    incomplete = valid.model_copy(update={"nodes": [item for item in valid.nodes if item.id not in {"suspension_module", "steering_rack"}]})
+    errors = _validate_decomposition_against_request(incomplete, prompt)
+    assert any("explicitly names 'suspension'" in error for error in errors)
+    assert any("explicitly names 'steering'" in error for error in errors)
+
+
+def test_explicit_wheelbase_and_track_resolve_actual_wheel_placements_deterministically():
+    prompt = "Design a two-seat electric car with a wheelbase of 2700 mm and track width of 1600 mm."
+    wheel_names = [("front_left", "Front left wheel", 250, 70), ("front_right", "Front right wheel", 250, -90),
+        ("rear_left", "Rear left wheel", 2400, 60), ("rear_right", "Rear right wheel", 2400, -75)]
+    operations = [{"id": item_id, "kind": "box", "length": 500, "width": 200, "height": 400} for item_id, *_ in wheel_names]
+    initial_translations = {item_id: (x, y, 0) for item_id, _name, x, y in wheel_names}
+    document = CADDocument.model_validate({"name": "Wheel positioning fixture", "operations": operations,
+        "components": [{"id": item_id, "name": name, "operation": item_id, "translation": initial_translations[item_id]}
+            for item_id, name, *_ in wheel_names]})
+    plan = CADAssemblyPlan.model_validate({"name": "Wheel positioning fixture",
+        "coordinate_convention": "local_component_center_then_one_assembly_translation",
+        "overall_dimensions_mm": {}, "components": [{"id": item_id, "name": name, "role": "wheel",
+            "parent_id": None, "outer_dimensions_mm": {"length": 500, "width": 200, "height": 400},
+            "internal_dimensions_mm": {}, "wall_thickness_mm": 0, "features": ["wheel"],
+            "placement_translation_mm": initial_translations[item_id]} for item_id, name, *_ in wheel_names]})
+
+    resolved_plan, resolved_document, changes, errors = _resolve_wheel_relationships(plan, document, prompt)
+    assert errors == []
+    assert len(changes) == 2
+    resolved = {part.id: part.placement_translation_mm for part in resolved_plan.components}
+    assert resolved["front_left"] == pytest.approx((0, 800, 0))
+    assert resolved["front_right"] == pytest.approx((0, -800, 0))
+    assert resolved["rear_left"] == pytest.approx((2700, 800, 0))
+    assert resolved["rear_right"] == pytest.approx((2700, -800, 0))
+    assert resolved_document.model_notes == resolved_plan.assumptions
+    geometry = __import__("aeropkmech.cad_operations", fromlist=["execute"]).execute(resolved_document)
+    assert geometry["bounds_mm"]["x"] == pytest.approx(3200)
+    assert geometry["bounds_mm"]["y"] == pytest.approx(1800)
+
+
+def test_wheelbase_or_track_constraints_reject_ambiguous_component_side_labels():
+    prompt = "Set wheelbase to 2700 mm and track width to 1600 mm."
+    operations = [{"id": item_id, "kind": "box", "length": 20, "width": 20, "height": 20}
+        for item_id in ("front_axle", "rear_axle")]
+    document = CADDocument.model_validate({"name": "Incomplete wheel set", "operations": operations,
+        "components": [{"id": item_id, "name": item_id.replace("_", " "), "operation": item_id}
+            for item_id in ("front_axle", "rear_axle")]})
+    plan = CADAssemblyPlan.model_validate({"name": "Incomplete wheel set",
+        "coordinate_convention": "local_component_center_then_one_assembly_translation", "overall_dimensions_mm": {},
+        "components": [{"id": item_id, "name": item_id.replace("_", " "), "role": "axle", "parent_id": None,
+            "outer_dimensions_mm": {"length": 20, "width": 20, "height": 20}, "internal_dimensions_mm": {},
+            "wall_thickness_mm": 0, "features": ["axle"], "placement_translation_mm": (0, 0, 0)}
+            for item_id in ("front_axle", "rear_axle")]})
+    _, unchanged, _, errors = _resolve_wheel_relationships(plan, document, prompt)
+    assert len(errors) == 1 and "left and right wheel groups" in errors[0]
+    assert unchanged == document
+
+
+def test_aircraft_wingspan_and_fuselage_dimensions_are_checked_on_executed_solids():
+    from aeropkmech.cad_operations import execute
+
+    prompt = "Design an aircraft with wingspan 12000 mm and fuselage length 9000 mm."
+    operations = [{"id": "main_wing", "kind": "box", "length": 500, "width": 12000, "height": 150},
+        {"id": "fuselage", "kind": "box", "length": 9000, "width": 1200, "height": 1100}]
+    document = CADDocument.model_validate({"name": "Aircraft dimensional fixture", "operations": operations,
+        "components": [{"id": "main_wing", "name": "Main wing", "operation": "main_wing"},
+            {"id": "fuselage", "name": "Fuselage", "operation": "fuselage"}]})
+    plan = CADAssemblyPlan.model_validate({"name": "Aircraft dimensional fixture",
+        "coordinate_convention": "local_component_center_then_one_assembly_translation", "overall_dimensions_mm": {},
+        "components": [{"id": "main_wing", "name": "Main wing", "role": "lifting surface", "parent_id": None,
+            "outer_dimensions_mm": {"length": 500, "width": 12000, "height": 150}, "internal_dimensions_mm": {},
+            "wall_thickness_mm": 0, "features": ["main wing"], "placement_translation_mm": (0, 0, 0)},
+            {"id": "fuselage", "name": "Fuselage", "role": "airframe body", "parent_id": None,
+            "outer_dimensions_mm": {"length": 9000, "width": 1200, "height": 1100}, "internal_dimensions_mm": {},
+            "wall_thickness_mm": 0, "features": ["fuselage body"], "placement_translation_mm": (0, 0, 0)}]})
+    result = execute(document)
+    assert _validate_named_assembly_extents(plan, result, prompt) == []
+
+    wrong = document.model_copy(update={"operations": [document.operations[0].model_copy(update={"width": 11000.0}), document.operations[1]]})
+    wrong_result = execute(wrong)
+    errors = _validate_named_assembly_extents(plan, wrong_result, prompt)
+    assert any("wing geometry spans 11000.000 mm" in error for error in errors)
+
+
+def test_only_explicitly_declared_full_containment_may_explain_component_overlap():
+    from aeropkmech.cad_operations import execute
+
+    document = CADDocument.model_validate({"name": "Packaged battery concept", "operations": [
+        {"id": "chassis", "kind": "box", "length": 4000, "width": 1800, "height": 500},
+        {"id": "battery", "kind": "box", "length": 1500, "width": 800, "height": 200}],
+        "components": [{"id": "chassis", "name": "Chassis", "operation": "chassis"},
+            {"id": "battery", "name": "Battery pack", "operation": "battery"}]})
+    plan = CADAssemblyPlan.model_validate({"name": "Packaged battery concept",
+        "coordinate_convention": "local_component_center_then_one_assembly_translation", "overall_dimensions_mm": {},
+        "components": [{"id": "chassis", "name": "Chassis", "role": "frame", "outer_dimensions_mm": {"length": 4000, "width": 1800, "height": 500}, "internal_dimensions_mm": {}, "wall_thickness_mm": 0, "features": [], "placement_translation_mm": [0, 0, 0]},
+            {"id": "battery", "name": "Battery pack", "role": "energy storage", "outer_dimensions_mm": {"length": 1500, "width": 800, "height": 200}, "internal_dimensions_mm": {}, "wall_thickness_mm": 0, "features": [], "placement_translation_mm": [0, 0, 0]}]})
+    result = execute(document)
+    assert result["overlap_pairs"]
+    assert any("positive-volume overlap" in error for error in _validate_plan_document(plan, document, result))
+    relationship = SystemRelationship(source_id="chassis", target_id="battery", kind="contains", description="The battery pack is packaged inside the chassis envelope.")
+    assert _validate_plan_document(plan, document, result, relationships=[relationship]) == []
+
+    outside = document.model_copy(update={"components": [document.components[0], document.components[1].model_copy(update={"translation": (1900.0, 0.0, 0.0)})]})
+    partial = execute(outside)
+    assert any("positive-volume overlap" in error for error in _validate_plan_document(plan, outside, partial, relationships=[relationship]))
 
